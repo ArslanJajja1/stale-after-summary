@@ -32,3 +32,7 @@ Drafts live on a branch named `step-N`. `main` holds approved work only.
 - OpenRouter is not reachable from Claude's sandboxes, so paid runs execute on the
   researcher's Windows machine.
 - The paper is compiled with `latexmk -pdf main.tex` inside `paper/`.
+- Claude's session can push branches but **not tags**. At each approval, Claude merges into
+  `main` and records the commit hash and file fingerprints in `PROJECT_LOG.md`. The researcher
+  creates the `step-N-approved` tag on GitHub (Releases → Draft a new release → new tag,
+  target = that commit).

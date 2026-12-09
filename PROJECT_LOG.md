@@ -71,6 +71,14 @@ pre-registration draft v2:
 `PREREGISTRATION.md` (tag `step-1-approved`) on OSF Registries with an embargo, to be lifted
 when the paper is posted. When done, add the registration DOI here and in Appendix A.
 
+**Frozen file fingerprint:** `PREREGISTRATION.md` at commit
+`8bdf8f1eecf2bafb1c0e0dcdab5106b7aa2039af` (merge of step-1 into main, 2026-12-10 00:49 +05:00)
+has SHA-256 `41ae09b5fa048d7cdb63904f1a68473554ded4487c3d502373dbaa61d5bbb9ca`.
+
+**Tag note:** Claude's session cannot push git tags to GitHub (blocked by the session proxy).
+The researcher creates the tag `step-1-approved` on that commit from the GitHub website
+(Releases → Draft a new release).
+
 **OSF registration DOI:** pending.
 
 **Approval:** approved by the researcher on 2026-12-10. `PREREGISTRATION.md` v2 is frozen at
