@@ -55,4 +55,19 @@ section.
 - ~~Affiliation and email for the title block.~~ Done 2026-12-10: Muhammad Arslan Haroon and Dr. Anam Mustaqeem (co-author), FOIT, University of Central Punjab; contact official.arslan.haroon@gmail.com.
 - Are all six hypotheses worth keeping as confirmatory, or should some move to exploratory?
 
+**Internal review (2026-12-10):** a senior-reviewer pass found 4 must-fix issues and
+several smaller ones. They are recorded in `docs/step1_review.md`. All are fixed in
+pre-registration draft v2:
+- Labels defined for two-part current states (exception, scope narrowing).
+- New repeated-mention control R0r, so H1 is not confounded by repetition.
+- H5 restricted to dropped slots.
+- 20% development / 80% test split.
+- One primary test per hypothesis.
+- New hypothesis H7 (cross-boundary revisions).
+- Pre-specified budget-cut order.
+- Introduction novelty claim narrowed.
+
+**Open decision:** whether to also deposit the frozen pre-registration on OSF for a public
+timestamp (recommended, optional).
+
 **Approval:** pending.

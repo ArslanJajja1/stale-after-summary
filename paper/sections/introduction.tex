@@ -45,16 +45,21 @@ looks correct.
   \label{fig:example}
 \end{figure}
 
-Production compaction prompts already instruct the model to prune superseded details
-\citep{min2026sjc}, yet, to our knowledge, no study has measured whether compactors keep
-the \emph{current} state when information is revised. Existing compaction benchmarks mostly
-use tasks with a fixed objective and no user input during the run.
-\citet{salle2026compactionfriendly} identify exactly these properties as a reason why
-current benchmarks are lenient toward compaction. Work on stale information in agent
-memory studies retrieval-based memory stores rather than summaries
-\citep{chao2026stale}. \citet{kwon2026reclaim} show that a lossy memory can turn
-abstention into confident wrong answers, but they use deliberately planted errors rather
-than genuine user revisions.
+At least one widely used production compaction prompt explicitly asks the model to prune
+superseded details \citep{min2026sjc}. Prior work has also observed that summaries can
+misstate \emph{task progress}, for example by describing completed steps as pending or
+tentative findings as settled \citep{sun2026compactbench, chen2026compactbench}. To our
+knowledge, however, no study has measured what compactors do when the \emph{user} revises
+information during the conversation. Existing compaction benchmarks mostly use tasks with a
+fixed objective and no user input during the run, and \citet{salle2026compactionfriendly}
+identify exactly these properties as a reason why current benchmarks are lenient toward
+compaction. Work on stale information in agent memory studies retrieval-based memory stores
+rather than summaries \citep{chao2026stale}. \citet{kwon2026reclaim} show that a lossy
+memory can turn abstention into confident wrong answers, but they use deliberately planted
+errors rather than genuine user revisions.
+
+We therefore focus on interactive assistant conversations, where what the user said exists
+only in the dialogue and cannot be re-read from files once it has been compacted.
 
 We call the ability to carry the current state of revised information through compaction
 \emph{supersession fidelity}, and we study it directly. We ask four questions:
@@ -63,21 +68,27 @@ We call the ability to carry the current state of revised information through co
   \item \textbf{RQ1 (prevalence).} When information is revised during a conversation, how
   often does a summary keep the current value, the old value, both values unmarked, a
   blended value, or nothing?
-  \item \textbf{RQ2 (drivers).} How do the type of revision, its distance from the
-  compaction point, the conversation length and repeated compaction affect the outcome?
-  \item \textbf{RQ3 (reader behaviour).} When the current value is missing from the
-  summary, does the model abstain, or does it answer with a stale or invented value?
+  \item \textbf{RQ2 (drivers).} How do the type of revision, its position before the
+  compaction point, the conversation length, repeated compaction, and whether the old value
+  had already been summarized affect the outcome?
+  \item \textbf{RQ3 (reader behaviour).} When the summary says nothing about a fact, does
+  the model abstain or answer with a concrete value? When the summary is stale, does the
+  model pass the stale value on?
   \item \textbf{RQ4 (mitigation).} Does a summary format that records changes explicitly
   help, beyond the effect of a longer summary?
 \end{itemize}
 
 To answer these questions, we build a generator of synthetic multi-turn assistant
 conversations in which every tracked fact has a known history of revisions: updates,
-retractions, exceptions, scope changes and reversions. We compact these conversations with
-production compaction prompts across several open-weight and proprietary models
-\draftnote{prompt sources confirmed in Step 4}. We label each tracked fact in each summary,
-and we probe a reader model with direct questions. Our hypotheses and analysis plan were
-fixed before any experiment was run (Appendix~\ref{app:prereg}).
+retractions, exceptions, scope changes and reversions. Each revised fact is paired with a
+control fact that is mentioned equally often and at the same positions but never changes,
+so that the effect of revision is separated from the effect of repetition. We compact these
+conversations with production compaction prompts and a generic baseline prompt across
+several open-weight and proprietary models \draftnote{prompt sources confirmed in Step 4},
+over up to three successive rounds. We label each tracked fact in each summary, and we
+probe a fixed reader model with neutral questions. Our hypotheses and analysis plan were
+fixed before any experiment was run, and all confirmatory tests use held-out sessions
+(Appendix~\ref{app:prereg}).
 
 Our contributions are:
 \todo{finalize after results; numbers to be added in Step 8}
@@ -86,8 +97,9 @@ Our contributions are:
   (\lab{current}, \lab{stale}, \lab{both-unmarked}, \lab{blended}, \lab{dropped}), together
   with reader-side labels that separate abstention from stale and invented answers.
   \item An open, controlled benchmark of multi-turn conversations with known revision
-  histories, covering six revision types, three conversation lengths and up to three rounds
-  of compaction.
+  histories, covering six revision types with repetition-matched controls, three
+  conversation lengths, and up to three rounds of compaction, including revisions to
+  information that has already been summarized.
   \item An empirical study of production compaction prompts across open and proprietary
   models, with repeated runs and confidence intervals.
   \item A simple supersession-ledger summary format, evaluated against a length-matched
