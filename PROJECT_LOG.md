@@ -52,7 +52,7 @@ section.
 5. Three replicates per condition; up to three compaction rounds.
 
 **Open questions for the researcher:**
-- Affiliation and email for the title block.
+- ~~Affiliation and email for the title block.~~ Done 2026-12-10: Muhammad Arslan Haroon and Dr. Anam Mustaqeem (co-author), FOIT, University of Central Punjab; contact official.arslan.haroon@gmail.com.
 - Are all six hypotheses worth keeping as confirmatory, or should some move to exploratory?
 
 **Approval:** pending.

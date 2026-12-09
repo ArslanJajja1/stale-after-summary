@@ -7,7 +7,8 @@
 **Working title:** Stale After Summary: Do LLM Context Compactors Keep Track of What Is
 Still True?
 
-**Researcher:** Arslan Haroon · **Drafted:** 2026-12-09
+**Authors:** Muhammad Arslan Haroon, Dr. Anam Mustaqeem (FOIT, University of Central Punjab)
+· **Drafted:** 2026-12-09
 
 ---
 
