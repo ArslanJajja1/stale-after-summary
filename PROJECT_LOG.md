@@ -37,7 +37,7 @@ section.
 ## Step 1: Research questions and hypotheses (2026-12-09)
 
 **Built:**
-- `PREREGISTRATION.md`: definitions, outcome labels, RQ1 to RQ5, hypotheses H1 to H6,
+- `PREREGISTRATION.md`: definitions, outcome labels, RQ1 to RQ5, hypotheses H1 to H7 (v2),
   design, measures, analysis plan, scoring, exclusion rules.
 - `paper/sections/introduction.tex`: full Introduction draft with an illustrative Figure 1.
 - `paper/sections/appendix.tex`: Appendix A summarizes the pre-registration.
@@ -46,14 +46,14 @@ section.
 
 **Decisions made in this step (the researcher can change them before approval):**
 1. Scope: English, synthetic, everyday assistant conversations (not coding).
-2. Seven revision patterns (R0 control plus R1 to R6), each explicit or implicit.
+2. Eight fact patterns: two controls (R0 single, R0r repeated) plus revision types R1 to R6, each revision explicit or implicit.
 3. Five summary-side labels (C, S, B, M, D) and five reader-side labels.
 4. A fixed reader model for most hypotheses, so differences come from the compactor.
 5. Three replicates per condition; up to three compaction rounds.
 
 **Open questions for the researcher:**
 - ~~Affiliation and email for the title block.~~ Done 2026-12-10: Muhammad Arslan Haroon and Dr. Anam Mustaqeem (co-author), FOIT, University of Central Punjab; contact official.arslan.haroon@gmail.com.
-- Are all six hypotheses worth keeping as confirmatory, or should some move to exploratory?
+- Are all seven hypotheses (v2) worth keeping as confirmatory, or should some move to exploratory?
 
 **Internal review (2026-12-10):** a senior-reviewer pass found 4 must-fix issues and
 several smaller ones. They are recorded in `docs/step1_review.md`. All are fixed in
