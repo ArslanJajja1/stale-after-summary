@@ -1,15 +1,15 @@
 # Pre-registration: Stale After Summary
 
-> **Status: DRAFT v2 (Step 1, revised after internal review on 2026-12-10; see
-> `docs/step1_review.md`).** This file is frozen when Step 1 is approved. The freeze is
-> recorded by the git tag `step-1-approved`. After that, changes go only in Section 13
-> ("Deviations"), each with a date and a reason.
+> **Status: FROZEN (v2), approved by the authors on 2026-12-10.** The frozen version is the
+> commit tagged `step-1-approved` in this repository. Changes after this point go only in
+> Section 13 ("Deviations"), each with a date and a reason. Internal review notes:
+> `docs/step1_review.md`.
 
 **Working title:** Stale After Summary: Do LLM Context Compactors Keep Track of What Is
 Still True?
 
 **Authors:** Muhammad Arslan Haroon, Dr. Anam Mustaqeem (FOIT, University of Central Punjab)
-· **Drafted:** 2026-12-09 · **Revised:** 2026-12-10
+· **Drafted:** 2026-12-09 · **Revised and frozen:** 2026-12-10
 
 ---
 

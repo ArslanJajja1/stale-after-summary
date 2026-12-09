@@ -7,8 +7,8 @@ section.
 
 | Step | Work | Paper section | Status |
 | --- | --- | --- | --- |
-| 1 | Research questions and hypotheses | Introduction draft; Appendix A | **In review** (branch `step-1`) |
-| 2 | Related-work review | Related Work; verified references | Not started |
+| 1 | Research questions and hypotheses | Introduction draft; Appendix A | **Approved 2026-12-10** (tag `step-1-approved`) |
+| 2 | Related-work review | Related Work; verified references | **Next** |
 | 3 | Conversation generator | Benchmark Design | Not started |
 | 4 | Experiment design (models, prompts, controls) | Experimental Setup | Not started |
 | 5 | Scoring and judge validation | Setup; judge appendix | Not started |
@@ -67,7 +67,11 @@ pre-registration draft v2:
 - Pre-specified budget-cut order.
 - Introduction novelty claim narrowed.
 
-**Open decision:** whether to also deposit the frozen pre-registration on OSF for a public
-timestamp (recommended, optional).
+**Decision on OSF (2026-12-10):** yes. The researcher will deposit the frozen
+`PREREGISTRATION.md` (tag `step-1-approved`) on OSF Registries with an embargo, to be lifted
+when the paper is posted. When done, add the registration DOI here and in Appendix A.
 
-**Approval:** pending.
+**OSF registration DOI:** pending.
+
+**Approval:** approved by the researcher on 2026-12-10. `PREREGISTRATION.md` v2 is frozen at
+tag `step-1-approved`.
