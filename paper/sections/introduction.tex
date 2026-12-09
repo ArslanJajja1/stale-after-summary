@@ -48,15 +48,19 @@ looks correct.
 At least one widely used production compaction prompt explicitly asks the model to prune
 superseded details \citep{min2026sjc}. Prior work has also observed that summaries can
 misstate \emph{task progress}, for example by describing completed steps as pending or
-tentative findings as settled \citep{sun2026compactbench, chen2026compactbench}. To our
-knowledge, however, no study has measured what compactors do when the \emph{user} revises
-information during the conversation. Existing compaction benchmarks mostly use tasks with a
-fixed objective and no user input during the run, and \citet{salle2026compactionfriendly}
-identify exactly these properties as a reason why current benchmarks are lenient toward
-compaction. Work on stale information in agent memory studies retrieval-based memory stores
-rather than summaries \citep{chao2026stale}. \citet{kwon2026reclaim} show that a lossy
-memory can turn abstention into confident wrong answers, but they use deliberately planted
-errors rather than genuine user revisions.
+tentative findings as settled \citep{sun2026compactbench, chen2026compactbench}. Most
+compaction benchmarks, however, use tasks with a fixed objective and no user input during the
+run, and \citet{salle2026compactionfriendly} identify exactly these properties as a reason why
+current benchmarks are lenient toward compaction. Two recent efforts come closer to revised
+information. Supersede shows that a size-capped notes memory loses knowledge updates in chat
+histories \citep{patel2026supersede}. The open-source CompactBench leaderboard includes probes
+for decisions and rule scopes that change \citep{compactbench2026}. Neither examines what
+production compaction prompts write about revised information, separates summary failures
+from reader failures, or controls for how often and where a fact is mentioned. Work on stale
+information in agent memory studies retrieval-based memory stores rather than summaries
+\citep{chao2026stale}. \citet{kwon2026reclaim} show that a lossy memory can turn abstention
+into confident wrong answers, but they use deliberately planted errors rather than genuine
+user revisions.
 
 We therefore focus on interactive assistant conversations, where what the user said exists
 only in the dialogue and cannot be re-read from files once it has been compacted.
@@ -96,12 +100,12 @@ Our contributions are:
   \item A five-way outcome taxonomy for revised information under compaction
   (\lab{current}, \lab{stale}, \lab{both-unmarked}, \lab{blended}, \lab{dropped}), together
   with reader-side labels that separate abstention from stale and invented answers.
-  \item An open, controlled benchmark of multi-turn conversations with known revision
-  histories, covering six revision types with repetition-matched controls, three
-  conversation lengths, and up to three rounds of compaction, including revisions to
-  information that has already been summarized.
-  \item An empirical study of production compaction prompts across open and proprietary
-  models, with repeated runs and confidence intervals.
+  \item An open, controlled testbed of multi-turn conversations with known revision
+  histories. It is built for causal analysis rather than ranking: six revision types with
+  repetition-matched controls, varied factorially in position, conversation length, rounds
+  of compaction, and whether the old value had already been summarized.
+  \item A pre-registered empirical study of production compaction prompts across open and
+  proprietary models, with repeated runs and confidence intervals.
   \item A simple supersession-ledger summary format, evaluated against a length-matched
   control.
 \end{enumerate}

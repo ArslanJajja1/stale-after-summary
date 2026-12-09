@@ -8,7 +8,7 @@ section.
 | Step | Work | Paper section | Status |
 | --- | --- | --- | --- |
 | 1 | Research questions and hypotheses | Introduction draft; Appendix A | **Approved 2026-12-10** (tag `step-1-approved`) |
-| 2 | Related-work review | Related Work; verified references | **Next** |
+| 2 | Related-work review | Related Work; verified references | **In review** (branch `step-2`) |
 | 3 | Conversation generator | Benchmark Design | Not started |
 | 4 | Experiment design (models, prompts, controls) | Experimental Setup | Not started |
 | 5 | Scoring and judge validation | Setup; judge appendix | Not started |
@@ -79,7 +79,33 @@ has SHA-256 `41ae09b5fa048d7cdb63904f1a68473554ded4487c3d502373dbaa61d5bbb9ca`.
 The researcher creates the tag `step-1-approved` on that commit from the GitHub website
 (Releases → Draft a new release).
 
-**OSF registration DOI:** pending.
+**OSF registration DOI:** pending. OSF was down for maintenance on 2026-12-10; register later.
 
 **Approval:** approved by the researcher on 2026-12-10. `PREREGISTRATION.md` v2 is frozen at
 tag `step-1-approved`.
+
+## Step 2: Related work (2026-12-10)
+
+**Built:**
+- `paper/refs.bib`: 29 references, all checked against their source pages (the "verify"
+  notes are removed). Fixes: Chroma cited as a technical report; DOIs added.
+- `paper/sections/related_work.tex`: four themed paragraphs, a positioning paragraph, and
+  Table 1, which compares 8 works on 7 properties.
+- `paper/sections/introduction.tex`: novelty claim updated for Supersede and CompactBench;
+  contribution 2 reframed as a "testbed built for causal analysis".
+- `docs/step2_related_work_notes.md`: what each new paper means for us, and the
+  implications for later steps.
+
+**Key findings:**
+- **Supersede** (arXiv 2606.27472) and the open-source **CompactBench** overlap with parts
+  of our study. We are still new as a controlled, pre-registered explanation (summary-side
+  labels, matched controls, factorial drivers, production prompts across models,
+  length-matched mitigation). The pre-registration is unaffected.
+- **Implication for Step 3:** implicit revisions must still state the new value
+  (Reza 2026).
+- Two optional exploratory checks for later: CompactBench public cases, and the
+  LongMemEval knowledge-update subset.
+- Allowed domains can be set in claude.ai Settings → Capabilities. Adding `openrouter.ai`
+  may let Claude run experiments directly (to be tested in Step 6).
+
+**Approval:** pending.
