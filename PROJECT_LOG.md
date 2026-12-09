@@ -1,0 +1,77 @@
+# Project log
+
+Read this first to see where the project stands. Newest entries are at the bottom of each
+section.
+
+## Step status
+
+| Step | Work | Paper section | Status |
+| --- | --- | --- | --- |
+| 1 | Research questions and hypotheses | Introduction draft; Appendix A | **Approved 2026-12-10** (tag `step-1-approved`) |
+| 2 | Related-work review | Related Work; verified references | **Next** |
+| 3 | Conversation generator | Benchmark Design | Not started |
+| 4 | Experiment design (models, prompts, controls) | Experimental Setup | Not started |
+| 5 | Scoring and judge validation | Setup; judge appendix | Not started |
+| 6 | Pilot run (about $10 to $15) | Appendix: pilot and costs | Not started |
+| 7 | Full experiments | (results saved) | Not started |
+| 8 | Analysis and statistics | Results; Mitigation; Error Analysis | Not started |
+| 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
+| 10 | Release | Reproducibility; README; arXiv | Not started |
+
+## Budget
+
+| Date | Item | Cost (USD) | Running total |
+| --- | --- | --- | --- |
+| | (no paid runs yet) | 0.00 | 0.00 |
+
+## Setup notes (2026-12-09)
+
+- Project folder on the researcher's PC: `C:\Users\arslanharoon\Documents\Research\Stale-after-summary`.
+  It holds `.env` with the OpenRouter key. Claude never reads that file.
+- GitHub repository: `ArslanJajja1/stale-after-summary`. `main` holds approved work only.
+  Drafts use the branches `step-N`.
+- OpenRouter is blocked from both of Claude's sandboxes (cloud workspace and device shell).
+  Paid runs therefore execute on the researcher's Windows machine with Python.
+- The paper uses the official ACL LaTeX template, compiled in Claude's cloud workspace.
+
+## Step 1: Research questions and hypotheses (2026-12-09)
+
+**Built:**
+- `PREREGISTRATION.md`: definitions, outcome labels, RQ1 to RQ5, hypotheses H1 to H7 (v2),
+  design, measures, analysis plan, scoring, exclusion rules.
+- `paper/sections/introduction.tex`: full Introduction draft with an illustrative Figure 1.
+- `paper/sections/appendix.tex`: Appendix A summarizes the pre-registration.
+- `paper/refs.bib`: 12 references, marked "verify" until Step 2.
+- Placeholders for all other sections. The PDF compiles (3 pages).
+
+**Decisions made in this step (the researcher can change them before approval):**
+1. Scope: English, synthetic, everyday assistant conversations (not coding).
+2. Eight fact patterns: two controls (R0 single, R0r repeated) plus revision types R1 to R6, each revision explicit or implicit.
+3. Five summary-side labels (C, S, B, M, D) and five reader-side labels.
+4. A fixed reader model for most hypotheses, so differences come from the compactor.
+5. Three replicates per condition; up to three compaction rounds.
+
+**Open questions for the researcher:**
+- ~~Affiliation and email for the title block.~~ Done 2026-12-10: Muhammad Arslan Haroon and Dr. Anam Mustaqeem (co-author), FOIT, University of Central Punjab; contact official.arslan.haroon@gmail.com.
+- Are all seven hypotheses (v2) worth keeping as confirmatory, or should some move to exploratory?
+
+**Internal review (2026-12-10):** a senior-reviewer pass found 4 must-fix issues and
+several smaller ones. They are recorded in `docs/step1_review.md`. All are fixed in
+pre-registration draft v2:
+- Labels defined for two-part current states (exception, scope narrowing).
+- New repeated-mention control R0r, so H1 is not confounded by repetition.
+- H5 restricted to dropped slots.
+- 20% development / 80% test split.
+- One primary test per hypothesis.
+- New hypothesis H7 (cross-boundary revisions).
+- Pre-specified budget-cut order.
+- Introduction novelty claim narrowed.
+
+**Decision on OSF (2026-12-10):** yes. The researcher will deposit the frozen
+`PREREGISTRATION.md` (tag `step-1-approved`) on OSF Registries with an embargo, to be lifted
+when the paper is posted. When done, add the registration DOI here and in Appendix A.
+
+**OSF registration DOI:** pending.
+
+**Approval:** approved by the researcher on 2026-12-10. `PREREGISTRATION.md` v2 is frozen at
+tag `step-1-approved`.

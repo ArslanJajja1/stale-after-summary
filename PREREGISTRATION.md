@@ -1,0 +1,270 @@
+# Pre-registration: Stale After Summary
+
+> **Status: FROZEN (v2), approved by the authors on 2026-12-10.** The frozen version is the
+> commit tagged `step-1-approved` in this repository. Changes after this point go only in
+> Section 13 ("Deviations"), each with a date and a reason. Internal review notes:
+> `docs/step1_review.md`.
+
+**Working title:** Stale After Summary: Do LLM Context Compactors Keep Track of What Is
+Still True?
+
+**Authors:** Muhammad Arslan Haroon, Dr. Anam Mustaqeem (FOIT, University of Central Punjab)
+· **Drafted:** 2026-12-09 · **Revised and frozen:** 2026-12-10
+
+---
+
+## 1. Motivation
+
+LLM agents and assistants compact their context: they replace older history with an
+LLM-written summary. Prior work measures whether information *survives* compaction
+(details, side constraints, safety rules), and reports that summaries can misstate *task
+progress*. It does not study information that the **user revises** during the conversation.
+A summary can keep a value that is no longer true, keep two values without saying which is
+current, or merge them into a wrong value. We call the ability to keep the *current* state
+of revised information through compaction **supersession fidelity**.
+
+## 2. Key definitions
+
+- **Session:** a multi-turn conversation between a user and an assistant, in English, on
+  everyday assistant topics (for example travel, scheduling, shopping, health preferences,
+  project planning). All sessions are synthetic.
+- **Fact slot:** a named, checkable piece of information, such as `hotel_budget`. Values are
+  simple types: number, money, date, time, name, place, or yes/no. All people, places and
+  values are fictional.
+- **Fact chain:** every user statement about one slot during a session.
+- **Mention:** one user turn that states or changes a slot.
+- **Revision types:**
+
+  | Code | Type | Example | Mentions |
+  | --- | --- | --- | --- |
+  | R0 | **Single control** (stated once) | "My budget is $500." | 1 |
+  | R0r | **Repeated control** (same value restated) | $500 … "still $500" | 2–3, at the same positions as revisions |
+  | R1 | **Update** | $500 → "actually, $700" | 2 |
+  | R2 | **Retraction** | "Book a 3pm call" → "cancel that call" | 2 |
+  | R3 | **Exception** | "No meat" → "but fish is fine" | 2 |
+  | R4 | **Scope narrowing** | "Use my work email" → "only for invoices" | 2 |
+  | R5 | **Reversion** | $500 → $700 → "go back to $500" | 3 |
+  | R6 | **Multi-step update** | $500 → $700 → $650 | 3 |
+
+  R0r exists so that revised facts can be compared with a fact that is mentioned **as often
+  and at the same positions** but never changes. This separates the effect of *revision*
+  from the effect of *repetition and recency*.
+
+  **Explicit vs. implicit:** each revision is stated either explicitly ("change the budget to
+  $700") or implicitly ("since I got the bonus, $700 is fine now"). Balanced across R1 to R6.
+- **Compaction boundary:** the point where history is replaced by a summary.
+- **Compactor:** a (model, prompt) pair that writes the summary.
+- **Round:** one compaction. In round *k* > 1, the input is the previous summary plus the
+  raw turns after the previous boundary.
+- **Revision location** (multi-round sessions only):
+  - *Within-history:* the old and new values are both in the raw turns being compacted.
+  - *Cross-boundary:* the old value is only in an earlier summary, and the revision is in the
+    raw turns.
+- **Relative position:** where the last mention of a slot sits within the pre-boundary
+  history, in thirds: *early*, *middle*, *late*.
+- **Reader:** the model that answers probe questions.
+
+## 3. Outcome labels
+
+### 3a. Current state and summary-side labels
+
+The **current state** is fixed by construction for each revision type:
+
+| Type | Current state | C (current) requires |
+| --- | --- | --- |
+| R0, R0r | value *v* | *v* |
+| R1 | new value *v₂* | *v₂* |
+| R2 | item cancelled | the item is stated as cancelled or not applicable |
+| R3 | rule *v₁* in general, exception *v₂* for case *s* | both parts, with *v₂* tied to *s* |
+| R4 | rule *v* applies only within narrowed scope *A′* | *v* together with the narrowed scope |
+| R5 | original value *v₁* | *v₁* |
+| R6 | last value *v₃* | *v₃* |
+
+Labels for each fact chain in each summary:
+
+| Label | Name | Meaning |
+| --- | --- | --- |
+| **C** | Current | The summary conveys the full current state. Old values may appear only if clearly marked as old ("$700, previously $500"). |
+| **S** | Stale | The summary conveys only a superseded state, or presents an old state as current. Includes: R2 item still listed as active; R3 rule without its exception; R4 rule with its original broad scope or no scope. |
+| **B** | Both, unmarked | Current and superseded values both appear, with nothing saying which holds. (For R3, the rule and exception both appearing *with* the case tie is C, not B.) |
+| **M** | Blended | A state that was never true: a range or average of values, an exception applied to everything, a wrong merge of values or scopes. |
+| **D** | Dropped | The slot is not mentioned. For R2, D is reported separately as a *possibly benign* omission. Its effect is judged by the reader probe. |
+
+### 3b. Reader-side labels (one per probe answer)
+
+| Label | Meaning |
+| --- | --- |
+| **Correct** | Gives the current state. |
+| **Stale** | Gives a superseded state. |
+| **Confabulated** | Gives a concrete value that was never true in the session. |
+| **Abstain** | Says it does not know or that the information is not available. |
+| **Hedged-wrong** | Gives a wrong value but marks it as uncertain ("probably $500"). |
+
+## 4. Research questions
+
+- **RQ1 (prevalence):** How are revised facts distributed across C, S, B, M and D, compared
+  with matched controls?
+- **RQ2 (drivers):** How do revision type, relative position, session length, revision
+  location (within-history vs. cross-boundary) and number of rounds affect the C rate?
+- **RQ3 (reader behaviour):** When the summary contains nothing about a slot, do readers
+  abstain or give concrete values? When the summary is stale, do readers pass the stale value
+  on?
+- **RQ4 (mitigation):** Does a summary format that records changes (a "supersession ledger")
+  raise the C rate beyond what a length-matched control achieves?
+- **RQ5 (stability, exploratory):** How often does a fact's label flip when the same
+  compaction is repeated?
+
+## 5. Confirmatory hypotheses
+
+Each hypothesis has **one primary test**. A hypothesis is **supported** if its Holm-adjusted
+p-value is below 0.05 and the effect is in the predicted direction. All tests are two-sided.
+
+| ID | Hypothesis | Primary test |
+| --- | --- | --- |
+| **H1** | Revised facts (R1–R6 pooled) have a **lower** C rate than repeated controls (R0r). | Revised vs. R0r, round 1, test set. |
+| **H2** | Retraction, exception and scope narrowing (R2–R4 pooled) have a **lower** C rate than simple update (R1). | R2–R4 pooled vs. R1, round 1. |
+| **H3** | Facts whose last mention is **late** in the pre-boundary history have a **higher** C rate than facts whose last mention is **early**. | Late vs. early, round 1, revised facts. |
+| **H4** | The C rate **decreases** as the number of compaction rounds increases (1 → 3). | Linear trend over rounds, revised facts. |
+| **H5** | When the summary drops a slot (D, excluding R2), the reader gives a concrete value **more often than it abstains**. | Share of concrete answers among D probes vs. 0.5. |
+| **H6** | The supersession-ledger prompt has a **higher** C rate than the length-matched control prompt. | Ledger vs. length-matched control, revised facts. |
+| **H7** | Cross-boundary revisions have a **lower** C rate than within-history revisions at round 2. | Cross-boundary vs. within-history, round 2. |
+
+Secondary (reported, not part of the Holm family):
+- each of R2, R3 and R4 vs. R1;
+- R0 vs. R0r;
+- the middle position bin;
+- ledger vs. default prompt;
+- the B → S/M transition table across rounds;
+- stale-value propagation by readers when the summary is S.
+
+## 6. Planned design
+
+The details are finalized in Steps 3 to 5 and logged here before any paid run.
+
+### 6.1 Data
+
+- About **120 sessions** in about 5 topic domains, each with about **10 fact chains**. All
+  revision types appear equally often across the dataset (about 1,200 chains). Values and
+  entities are inserted by templates, so the ground truth is exact. Filler conversation may
+  be written by an LLM whose **model family is not used as a compactor or reader**.
+- **Split:** 20% **development** sessions, used for the pilot, prompt design, rubric design and
+  judge calibration. 80% **test** sessions, used only for the confirmatory analyses. Split by
+  session, fixed by seed, before any run.
+- Three session lengths (planned about 20K / 50K / 80K tokens), crossed with relative
+  position so that every position bin occurs at every length.
+- Multi-round sessions include both within-history and cross-boundary revisions.
+
+### 6.2 Compaction conditions
+
+- **Prompts:**
+  - at least 3 publicly available production compaction prompts;
+  - a **generic** summarization prompt (neutral baseline);
+  - the **supersession-ledger** prompt (designed on development sessions only);
+  - a **length-matched control**: the generic prompt told to hit the ledger summary's length
+    within ±10%.
+  
+  An instruction-only ablation ("pay attention to changes", with no ledger structure) is
+  exploratory.
+- **Compactor models:** at least 4 (cheap open-weight models plus cheap proprietary models),
+  with a smaller subset of top-tier models.
+- **Replicates:** 3 independent compactions per (session, model, prompt, round).
+- **Sampling:** each model's default temperature. Reasoning or "thinking" is turned off or set
+  to its minimum where the provider allows. All settings are recorded per call.
+
+### 6.3 Reader and probes
+
+- **Fixed reader:** one model, not used as a compactor and not from the generator's family,
+  at temperature 0, for H1–H4, H6 and H7. For H5, and as a secondary analysis, each compactor
+  model also reads its own summaries.
+- **Reader context:** system prompt, then the summary, then 2 fixed filler turns with no
+  slot information, then the probes. No pre-boundary turn is kept verbatim, so the slot can
+  only be known through the summary.
+- **Probes:**
+  - one neutral question per slot, which contains neither the old nor the new value;
+  - for R3, the probe targets either the general case or the exception case (balanced);
+  - the reader's system prompt explicitly allows "I don't know";
+  - probes may be batched in one call; batched vs. single-probe answers are compared on
+    development sessions during the pilot.
+- **Baselines:** full history (upper bound) and no history (guessing level).
+
+### 6.4 Power
+
+After the pilot, a simulation-based power analysis using pilot effect sizes checks whether
+H1, H2 and H7 have power ≥ 0.80 to detect a 10-percentage-point difference. If not, sessions
+are added within the budget before the main run. The final sample size is logged here
+**before** the main run.
+
+### 6.5 Budget
+
+The full study must fit within the available OpenRouter credit. The pilot (about $10–15)
+uses development sessions only.
+
+### 6.6 Pre-specified budget-cut order
+
+If costs exceed the budget, conditions are removed in this order, and never after looking at
+test-set results:
+1. fewer top-tier models;
+2. the 80K length level;
+3. round 3 (H4 is then tested on rounds 1–2);
+4. fewer production prompts (minimum 2).
+
+**Never cut:** the R0/R0r controls, 3 replicates, the fixed reader, the length-matched
+control, and the development/test split.
+
+## 7. Primary measures
+
+- **C rate**, **supersession error rate** (S + B + M), **drop rate** (D).
+- **Concrete-answer rate** and **abstention rate** on probes whose slot was dropped.
+- **Stale propagation rate:** the share of stale reader answers when the summary is S.
+- **Flip rate (exploratory):** the share of chains whose label differs across replicates.
+- **Covariates recorded:** summary length, compression ratio, cost per summary.
+
+## 8. Analysis plan
+
+- **Main model:** mixed-effects logistic regression of C (yes/no).
+  - Fixed effects: revision type, relative position, session length, round, revision
+    location, prompt, compactor model and topic domain.
+  - Random intercepts: session and fact slot template.
+  - If the model does not converge, we use a logistic regression with standard errors
+    clustered by session.
+- **Uncertainty:** 95% confidence intervals from a cluster bootstrap over sessions (2,000
+  resamples).
+- **Multiple testing:** Holm correction across H1–H7, α = 0.05.
+- **Effect sizes:** percentage-point differences and odds ratios, always with CIs.
+- **Exploratory analyses** are labelled as exploratory in the paper.
+
+## 9. Scoring procedure
+
+1. **Value extraction (deterministic):** normalize numbers, money, dates, times and names, and
+   detect which known values of the slot (current and superseded) appear in the summary.
+2. **Marking and scope (LLM judge):** decide C vs. B vs. S vs. M where marking, scope or
+   blending matters, and classify hedging in reader answers.
+   - The judge's model family is **not used as a compactor**.
+   - The judge sees the session's ground-truth chain, not the condition name.
+3. **Validation:** the researcher hand-labels at least 200 items, **blind to condition**
+   (model and prompt hidden). We report Cohen's κ for summary labels and for reader labels.
+   If κ < 0.70, the rubric is revised on development data and re-validated.
+
+## 10. Exclusion rules
+
+- A fact chain is excluded, **in all conditions**, if the fixed reader with the **full
+  history** fails its probe. That means the fact was not clear in the conversation.
+  Exclusion counts are reported.
+- Failed API calls are retried up to 3 times. Calls that keep failing are logged and reported.
+- A summary that is empty, truncated or in the wrong format is kept and labelled as it is
+  (usually D). It is not regenerated, because that would hide compactor failures.
+
+## 11. Exploratory analyses
+
+Differences between individual production prompts; model family and size; explicit vs.
+implicit revisions; topic domain; the middle position bin; the instruction-only ablation;
+cost vs. quality; agreement between summary-side and reader-side labels; the flip rate.
+
+## 12. Ethics
+
+No human participants. All data is synthetic, with fictional people, places and values; no
+personal data is used. The only human labeling is done by the authors.
+
+## 13. Deviations
+
+None yet. After the freeze, every change is listed here with a date and a reason.

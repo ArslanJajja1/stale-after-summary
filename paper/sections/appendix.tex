@@ -1,0 +1,86 @@
+% ---------------------------------------------------------------
+% Appendix  (Appendix A drafted in Step 1, revised after internal review)
+% ---------------------------------------------------------------
+\section{Pre-registered Hypotheses and Definitions}
+\label{app:prereg}
+
+We fixed the research questions, hypotheses, outcome labels and analysis plan before running
+any experiment. The full document is \texttt{PREREGISTRATION.md} in our repository; its
+frozen version is the commit tagged \texttt{step-1-approved}, and the same document is
+deposited on OSF Registries \todo{add OSF registration DOI}. Any later change is listed, with a
+date and a reason, in Appendix~\ref{app:deviations}.
+
+\paragraph{Revision types.}
+Each tracked fact (a \emph{fact slot}, such as a hotel budget) follows one pattern:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+  \item \textbf{R0}: single control, stated once.
+  \item \textbf{R0r}: repeated control, restated unchanged at the same positions where
+  revisions occur.
+  \item \textbf{R1}: update.
+  \item \textbf{R2}: retraction.
+  \item \textbf{R3}: exception.
+  \item \textbf{R4}: scope narrowing.
+  \item \textbf{R5}: reversion.
+  \item \textbf{R6}: multi-step update.
+\end{itemize}
+Revisions are stated explicitly or implicitly. In multi-round sessions, a revision is
+\emph{within-history} if both values are in the raw turns being compacted, and
+\emph{cross-boundary} if the old value survives only in an earlier summary.
+
+\paragraph{Current state.}
+For R0, R0r, R1, R5 and R6, the current state is a single value. For R2 it is
+``cancelled''. For R3 it is a general rule plus an exception tied to a specific case. For R4
+it is a rule together with its narrowed scope.
+
+\paragraph{Summary-side labels.}
+For every fact slot in every summary:
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+  \item \lab{current} (C): the full current state is conveyed; old values may appear only if
+  marked as old.
+  \item \lab{stale} (S): only a superseded state is conveyed, or a superseded state is
+  presented as current.
+  \item \lab{both-unmarked} (B): current and superseded values appear with nothing saying
+  which holds.
+  \item \lab{blended} (M): the summary states something that was never true, such as a range,
+  an exception applied to everything, or a wrong merge.
+  \item \lab{dropped} (D): the slot is absent. For retractions, D is reported separately as
+  possibly benign.
+\end{itemize}
+
+\paragraph{Reader-side labels.}
+For every probe answer: correct, stale, confabulated (a concrete value never true in the
+session), abstain, or hedged-wrong (a wrong value marked as uncertain). The reader is
+explicitly allowed to answer ``I don't know''.
+
+\paragraph{Confirmatory hypotheses (one primary test each).}
+\begin{enumerate}[label=\textbf{H\arabic*},leftmargin=*,itemsep=1pt]
+  \item Revised facts (R1--R6) have a lower C rate than repeated controls (R0r).
+  \item Retraction, exception and scope narrowing (R2--R4, pooled) have a lower C rate than
+  simple update (R1).
+  \item Facts last mentioned late before the boundary have a higher C rate than facts last
+  mentioned early.
+  \item The C rate decreases as the number of compaction rounds increases from 1 to 3.
+  \item When a summary drops a slot, the reader gives a concrete value more often than it
+  abstains.
+  \item A supersession-ledger prompt yields a higher C rate than a length-matched control
+  prompt.
+  \item Cross-boundary revisions have a lower C rate than within-history revisions at round 2.
+\end{enumerate}
+
+\paragraph{Analysis plan.}
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+  \item Sessions are split 20\% development and 80\% test before any run. All confirmatory
+  tests use test sessions only.
+  \item Mixed-effects logistic regression of C, with fixed effects for the design factors
+  and domain, and random intercepts for session and fact-slot template.
+  \item 95\% cluster-bootstrap confidence intervals over sessions (2,000 resamples).
+  \item Two-sided tests with a Holm correction across H1--H7 at $\alpha = 0.05$. A
+  hypothesis is supported if its adjusted $p < 0.05$ and the effect is in the predicted
+  direction.
+  \item A pre-specified order for cutting conditions if the budget is exceeded.
+\end{itemize}
+
+\section{Deviations from the Pre-registration}
+\label{app:deviations}
+
+None so far.
