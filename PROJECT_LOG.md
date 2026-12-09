@@ -1,0 +1,58 @@
+# Project log
+
+Read this first to see where the project stands. Newest entries are at the bottom of each
+section.
+
+## Step status
+
+| Step | Work | Paper section | Status |
+| --- | --- | --- | --- |
+| 1 | Research questions and hypotheses | Introduction draft; Appendix A | **In review** (branch `step-1`) |
+| 2 | Related-work review | Related Work; verified references | Not started |
+| 3 | Conversation generator | Benchmark Design | Not started |
+| 4 | Experiment design (models, prompts, controls) | Experimental Setup | Not started |
+| 5 | Scoring and judge validation | Setup; judge appendix | Not started |
+| 6 | Pilot run (about $10 to $15) | Appendix: pilot and costs | Not started |
+| 7 | Full experiments | (results saved) | Not started |
+| 8 | Analysis and statistics | Results; Mitigation; Error Analysis | Not started |
+| 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
+| 10 | Release | Reproducibility; README; arXiv | Not started |
+
+## Budget
+
+| Date | Item | Cost (USD) | Running total |
+| --- | --- | --- | --- |
+| | (no paid runs yet) | 0.00 | 0.00 |
+
+## Setup notes (2026-12-09)
+
+- Project folder on the researcher's PC: `C:\Users\arslanharoon\Documents\Research\Stale-after-summary`.
+  It holds `.env` with the OpenRouter key. Claude never reads that file.
+- GitHub repository: `ArslanJajja1/stale-after-summary`. `main` holds approved work only.
+  Drafts use the branches `step-N`.
+- OpenRouter is blocked from both of Claude's sandboxes (cloud workspace and device shell).
+  Paid runs therefore execute on the researcher's Windows machine with Python.
+- The paper uses the official ACL LaTeX template, compiled in Claude's cloud workspace.
+
+## Step 1: Research questions and hypotheses (2026-12-09)
+
+**Built:**
+- `PREREGISTRATION.md`: definitions, outcome labels, RQ1 to RQ5, hypotheses H1 to H6,
+  design, measures, analysis plan, scoring, exclusion rules.
+- `paper/sections/introduction.tex`: full Introduction draft with an illustrative Figure 1.
+- `paper/sections/appendix.tex`: Appendix A summarizes the pre-registration.
+- `paper/refs.bib`: 12 references, marked "verify" until Step 2.
+- Placeholders for all other sections. The PDF compiles (3 pages).
+
+**Decisions made in this step (the researcher can change them before approval):**
+1. Scope: English, synthetic, everyday assistant conversations (not coding).
+2. Seven revision patterns (R0 control plus R1 to R6), each explicit or implicit.
+3. Five summary-side labels (C, S, B, M, D) and five reader-side labels.
+4. A fixed reader model for most hypotheses, so differences come from the compactor.
+5. Three replicates per condition; up to three compaction rounds.
+
+**Open questions for the researcher:**
+- Affiliation and email for the title block.
+- Are all six hypotheses worth keeping as confirmatory, or should some move to exploratory?
+
+**Approval:** pending.

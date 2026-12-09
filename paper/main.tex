@@ -1,0 +1,53 @@
+% Stale After Summary -- main paper file (ACL format)
+% Build: latexmk -pdf main.tex
+\documentclass[11pt]{article}
+
+% "preprint" shows authors and page numbers. Switch to "review" for anonymous submission.
+\usepackage[preprint]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+% \usepackage{inconsolata} % not installed here; ACL template default
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+% Draft helpers: notes are shown in red and removed before submission.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\draftnote}[1]{\textcolor{blue}{[Note: #1]}}
+
+% Outcome labels used throughout the paper
+\newcommand{\lab}[1]{\textsc{#1}}
+
+\title{Stale After Summary: Do LLM Context Compactors\\Keep Track of What Is Still True?}
+
+\author{Arslan Haroon \\
+  \todo{affiliation} \\
+  \texttt{\todo{email}}}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/benchmark}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/mitigation}
+\input{sections/analysis}
+\input{sections/conclusion}
+\input{sections/limitations}
+\input{sections/ethics}
+
+\bibliography{refs}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}
