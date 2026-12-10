@@ -14,8 +14,13 @@ Conditions:
                 for the exclusion rule, pre-registration 10)
   no_history    baseline: no summary at all (guessing level)
 
+The fixed reader goes through OpenRouter's Batch API (about half price; results usually come
+back within minutes to an hour, rarely up to a day). The script waits and checks every minute.
+If you stop it, run the same command again: it finds the batches already sent and never sends
+them twice. --sync uses normal calls instead.
+
   --mode single asks one probe per call (pilot check of batched vs. single probes, prereg. 6.3).
-  --reader self lets each compactor model read its own summaries (H5, secondary analysis).
+  --reader self lets each compactor model read its own summaries (H5; normal calls).
   --models / --prompts / --replicates filter which saved summaries are read.
 """
 from __future__ import annotations
@@ -26,11 +31,12 @@ import time
 
 from _common import RUNS, ROOT, confirm_spend, git_commit, load_sessions, write_json
 
+from stale.batch import BatchError, BatchRunner, worst_case_usd
 from stale.estimate import Counter, load_prices
 from stale.experiment import (history_until, load_experiment, probes_for, reader_messages,
                               reader_settings, retained_messages)
-from stale.llm import OpenRouterClient, load_latest_prices, utc_now
-from stale.runner import Runner, read_json
+from stale.llm import OpenRouterClient, content_text, load_latest_prices, utc_now
+from stale.runner import Runner, collect_batch_calls, read_json, write_from_cache
 
 OUT = RUNS / "experiment"
 
@@ -40,8 +46,10 @@ def parse_args():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--condition", default="summary",
                     choices=["summary", "retention", "full_history", "no_history"])
-    ap.add_argument("--mode", choices=["batched", "single"], default="batched")
+    ap.add_argument("--mode", choices=["batched", "single"], default="batched",
+                    help="questions per call: all at once (batched) or one per call (single)")
     ap.add_argument("--reader", choices=["fixed", "self"], default="fixed")
+    ap.add_argument("--sync", action="store_true", help="normal calls instead of the Batch API")
     ap.add_argument("--split", choices=["dev", "test", "all"], default="dev")
     ap.add_argument("--sessions", help="comma-separated session ids")
     ap.add_argument("--models", help="only summaries from these compactor models")
@@ -63,10 +71,12 @@ def main() -> None:
     if snap is None:
         raise SystemExit("No price list yet. Run:  python scripts/check_setup.py")
     prices, raw, fetched = load_prices(snap)
-    snapshot = {m: raw[m] for m in raw}
     cnt = Counter(list(sessions.values()))
-    est_out = cfg["estimate"]["reader_output_tokens"]
+    est_out = cfg["estimate"]["reader_output_tokens"] + \
+        cfg["estimate"]["reasoning_tokens_by_model"].get(cfg["reader"]["id"], 200)
     baseline = args.condition in ("full_history", "no_history")
+    use_batch = (args.reader == "fixed" and cfg["reader"].get("mode") == "batch"
+                 and not args.sync)
 
     comp_files = []
     if not baseline:
@@ -74,8 +84,7 @@ def main() -> None:
         prompts = set(args.prompts.split(",")) if args.prompts else None
         reps = {int(r) for r in args.replicates.split(",")} if args.replicates else None
         for path in sorted((OUT / "compactions").rglob("*.json")):
-            sid = path.name[:4]
-            if sid not in sessions:
+            if path.name[:4] not in sessions:
                 continue
             c = read_json(path)
             if (models and c["model"] not in models) or (prompts and c["prompt"] not in prompts) \
@@ -86,106 +95,135 @@ def main() -> None:
             comp_files.append((path, c))
         if not comp_files:
             raise SystemExit("No saved summaries match. Run scripts/run_compaction.py first.")
-        if args.reader == "self":
-            print("Note: for H5, self-reading is meant only for probes whose fact the summary "
-                  "dropped; that selection needs the Step 5 labels. Until then, --reader self "
-                  "reads all probes (use it only for small checks).")
-            readers = sorted({c["model"] for _, c in comp_files})
-        else:
-            readers = [cfg["reader"]["id"]]
-    else:
-        if args.reader == "self":
-            raise SystemExit("Baselines use the fixed reader only.")
-        readers = [cfg["reader"]["id"]]
+    elif args.reader == "self":
+        raise SystemExit("Baselines use the fixed reader only.")
+    if args.reader == "self":
+        print("Note: for H5, self-reading is meant only for probes whose fact the summary "
+              "dropped; that selection needs the Step 5 labels. Until then, --reader self "
+              "reads all probes (use it only for small checks).")
 
-    # Estimate from the real messages the reader will get.
-    usd, calls = 0.0, 0
-    if baseline:
-        st = reader_settings(cfg)
-        for s in sessions.values():
-            for k in range(1, cfg["rounds"] + 1):
-                probes = probes_for(cfg, s, k)
-                groups = [probes] if args.mode == "batched" else [[p] for p in probes]
-                for g in groups:
-                    ctx = {"full_history": history_until(s, k)} \
-                        if args.condition == "full_history" else {"summary": None}
-                    n_in = cnt.messages(reader_messages(cfg, g, **ctx))
-                    eff = st["reasoning"].get("effort", "none")
-                    n_out = est_out + cfg["estimate"]["reasoning_tokens"].get(eff, 0)
-                    p = prices[st["model"]]
-                    usd += n_in * p.inp + n_out * p.out
-                    calls += 1
-    else:
-        for _, c in comp_files:
-            reader = c["model"] if args.reader == "self" else cfg["reader"]["id"]
-            st = reader_settings(cfg, reader, snapshot)
-            s = sessions[c["session_id"]]
-            for rd in c["rounds"]:
-                probes = probes_for(cfg, s, rd["round"])
-                groups = [probes] if args.mode == "batched" else [[p] for p in probes]
-                ctx = {"summary": rd["summary"]}
-                if args.condition == "retention":
-                    ctx["retained"], ctx["retained_first"] = retained_messages(
-                        cfg, s, rd["round"], c["prompt"])
-                for g in groups:
-                    n_in = cnt.messages(reader_messages(cfg, g, **ctx))
-                    eff = st["reasoning"].get("effort", "none")
-                    n_out = est_out + cfg["estimate"]["reasoning_tokens"].get(eff, 0)
-                    p = prices[st["model"]]
-                    usd += n_in * p.inp + n_out * p.out
-                    calls += 1
-    print(f"Condition: {args.condition} ({args.mode})  |  reader: "
-          f"{', '.join(readers) if len(readers) < 4 else str(len(readers)) + ' compactor models'}")
-    print(f"Items: {len(comp_files) if not baseline else len(sessions)}  |  about {calls:,} calls"
-          f"  ->  about ${usd:.2f}  (prices from {snap.name})")
-    if args.dry_run:
-        print("Dry run only: nothing was sent and nothing was spent.")
-        return
-    if not confirm_spend(args.max_usd, usd):
-        return
+    def settings_for(c=None) -> dict:
+        if args.reader == "self" and c is not None:
+            return reader_settings(cfg, c["model"], raw)
+        return reader_settings(cfg)
 
-    client = OpenRouterClient(runs_dir=RUNS, max_usd=args.max_usd, prices=prices_simple,
-                              env_path=ROOT / ".env")
-    runner = Runner(client, cfg, OUT, concurrency=args.concurrency)
+    async def jobs(runner: Runner):
+        if baseline:
+            await runner.run_baselines(list(sessions.values()), settings_for(), args.condition,
+                                       args.mode, overwrite=args.overwrite)
+            return
+        by_reader: dict[str, list] = {}
+        for path, c in comp_files:
+            st = settings_for(c)
+            by_reader.setdefault(st["model"], [st, []])[1].append(path)
+        for st, paths in by_reader.values():
+            await runner.run_readers(sessions, paths, st, args.condition, args.mode,
+                                     overwrite=args.overwrite)
+
     started, t0 = utc_now(), time.time()
-
-    async def go():
-        try:
-            if baseline:
-                await runner.run_baselines(list(sessions.values()), reader_settings(cfg),
-                                           args.condition, args.mode, overwrite=args.overwrite)
+    if use_batch:
+        pending = collect_batch_calls(cfg, OUT, RUNS, jobs, log=lambda *a: None)
+        reader = cfg["reader"]["id"]
+        bprice = prices.get(reader + ":batch")
+        if bprice is None:
+            raise SystemExit(f"No batch price for {reader} in {snap.name}.")
+        usd = sum(cnt.text("".join(content_text(m["content"]) for m in it["request"]["messages"]))
+                  * bprice.inp + est_out * bprice.out for it in pending)
+        worst = worst_case_usd(pending, bprice)
+        print(f"Condition: {args.condition} ({args.mode})  |  reader: {reader} via the Batch API"
+              f"  |  provider: {cfg['reader'].get('batch_provider') or 'chosen by OpenRouter'}")
+        print(f"New calls: {len(pending):,} (already saved: the rest)  ->  about ${usd:.2f} "
+              f"(at most ${worst:.2f}; batch prices from {snap.name})")
+        if args.dry_run or not pending:
+            if not pending and not args.dry_run:
+                r = write_from_cache(cfg, OUT, RUNS, jobs)
+                print(f"Nothing new to send. Wrote {len(r.written)} items from saved answers.")
             else:
-                by_reader: dict[str, list] = {}
-                for path, c in comp_files:
-                    r = c["model"] if args.reader == "self" else cfg["reader"]["id"]
-                    by_reader.setdefault(r, []).append(path)
-                for r, paths in by_reader.items():
-                    await runner.run_readers(sessions, paths, reader_settings(cfg, r, snapshot),
-                                             args.condition, args.mode, overwrite=args.overwrite)
-        finally:
-            if hasattr(client.client, "close"):
-                await client.client.close()
+                print("Dry run only: nothing was sent and nothing was spent.")
+            return
+        if not confirm_spend(args.max_usd, usd):
+            return
+        br = BatchRunner(RUNS, env_path=ROOT / ".env")
+        try:
+            ledgers = br.run(f"reader_{args.condition}_{args.mode}", reader, pending,
+                             cfg["reader"].get("batch_provider"), bprice, args.max_usd)
+        except BatchError as exc:
+            print(f"Stopped: {exc}")
+            return
+        runner = write_from_cache(cfg, OUT, RUNS, jobs)
+        spent = sum((r.get("cost_reported_for_batch") if r.get("cost_reported_for_batch")
+                     is not None else r.get("cost_from_rows") or 0) for r in ledgers)
+        info = {"batches": [{k: r.get(k) for k in ("batch_id", "provider", "status", "saved",
+                                                    "failed_rows", "missing_rows",
+                                                    "cost_from_rows", "cost_reported_for_batch")}
+                            for r in ledgers]}
+        paid_calls, cached_calls = sum(r.get("saved") or 0 for r in ledgers), None
+    else:
+        st = settings_for(comp_files[0][1] if comp_files else None)
+        usd, calls = 0.0, 0
+        for path, c in (comp_files or [(None, None)]):
+            s_list = [sessions[c["session_id"]]] if c else list(sessions.values())
+            for s in s_list:
+                for k in ([rd["round"] for rd in c["rounds"]] if c else range(1, 4)):
+                    probes = probes_for(cfg, s, k)
+                    groups = [probes] if args.mode == "batched" else [[p] for p in probes]
+                    for g in groups:
+                        if c is None and args.condition == "full_history":
+                            ctx = {"full_history": history_until(s, k)}
+                        elif c is None:
+                            ctx = {"summary": None}
+                        else:
+                            ctx = {"summary": c["rounds"][k - 1]["summary"]}
+                            if args.condition == "retention":
+                                ctx["retained"], ctx["retained_first"] = retained_messages(
+                                    cfg, s, k, c["prompt"])
+                        p = prices[settings_for(c)["model"]]
+                        usd += cnt.messages(reader_messages(cfg, g, **ctx)) * p.inp + \
+                            est_out * p.out
+                        calls += 1
+        print(f"Condition: {args.condition} ({args.mode})  |  reader: {st['model']} "
+              f"(normal calls)")
+        print(f"About {calls:,} calls  ->  about ${usd:.2f}  (prices from {snap.name})")
+        if args.dry_run:
+            print("Dry run only: nothing was sent and nothing was spent.")
+            return
+        if not confirm_spend(args.max_usd, usd):
+            return
+        client = OpenRouterClient(runs_dir=RUNS, max_usd=args.max_usd, prices=prices_simple,
+                                  env_path=ROOT / ".env")
+        runner = Runner(client, cfg, OUT, concurrency=args.concurrency)
 
-    asyncio.run(go())
+        async def go():
+            try:
+                await jobs(runner)
+            finally:
+                if hasattr(client.client, "close"):
+                    await client.client.close()
+
+        asyncio.run(go())
+        spent, info = client.spend.spent, {}
+        paid_calls, cached_calls = client.spend.calls, client.spend.cached
+
     manifest = {
         "kind": "reader", "condition": args.condition, "mode": args.mode,
-        "reader": args.reader, "readers": readers, "started_at": started,
+        "reader": args.reader, "batch_api": use_batch, "started_at": started,
         "finished_at": utc_now(), "git_commit": git_commit(), "price_snapshot": snap.name,
         "prices_fetched_at": fetched, "sessions": sorted(sessions),
-        "settings": {r: reader_settings(cfg, r, snapshot) for r in readers},
         "items_written": len(runner.written), "failures": runner.failures,
-        "paid_calls": client.spend.calls, "cached_calls": client.spend.cached,
-        "spent_usd": round(client.spend.spent, 6), "stopped_early": runner.stopped,
+        "paid_calls": paid_calls, "cached_calls": cached_calls, "spent_usd": round(spent, 6),
+        "stopped_early": runner.stopped, **info,
     }
     stamp = time.strftime("%Y%m%d_%H%M%S")
     write_json(OUT / "manifests" / f"reader_{args.condition}_{stamp}.json", manifest)
-    print(f"Done in {time.time() - t0:.0f}s: {len(runner.written)} items written. Spent "
-          f"${client.spend.spent:.4f} ({client.spend.calls} paid calls, {client.spend.cached} "
-          "from runs/cache).")
+    print(f"Done in {time.time() - t0:.0f}s: {len(runner.written)} items written. "
+          f"Spent ${spent:.4f}.")
+    for b in info.get("batches", []):
+        print(f"  batch {b['batch_id']}: {b['status']}, provider {b['provider']}, "
+              f"{b['saved']} saved, {b['failed_rows']} failed, {b['missing_rows']} missing, "
+              f"cost ${b['cost_from_rows']} (OpenRouter's batch total: "
+              f"{b['cost_reported_for_batch']})")
     if runner.failures:
         print(f"{len(runner.failures)} item(s) failed (see runs/experiment/failures.jsonl).")
-    if runner.stopped:
-        print(f"Stopped early: {runner.stopped}")
 
 
 if __name__ == "__main__":

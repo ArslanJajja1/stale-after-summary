@@ -15,7 +15,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .experiment import (cells, family_of, history_until, model_entry, probes_for,
+from .experiment import (cells, family_of, history_until, model_entry, prompt_replicates,
+                         probes_for,
                          retained_messages, segment_messages)
 
 OVERHEAD = 4  # tokens per chat message
@@ -55,6 +56,23 @@ def load_prices(snapshot_path: str | Path) -> tuple[dict[str, Price], dict, str]
         out[m["id"]] = price
         raw[m["id"]] = m
     return out, raw, data.get("fetched_at", "")
+
+
+def effective_prices(cfg: dict, prices: dict[str, Price]) -> dict[str, Price]:
+    """Model prices for the endpoints the design uses (fixed provider and tier, from the config),
+    keeping the model list's long-prompt tiers and cache-write prices."""
+    from .experiment import all_models
+
+    out = dict(prices)
+    for m in all_models(cfg):
+        if m.get("price") and m["id"] in prices:
+            base = prices[m["id"]]
+            i, o, c = m["price"]
+            out[m["id"]] = Price(i / 1e6, o / 1e6, c / 1e6, base.cache_write, base.tiers)
+    reader = cfg["reader"]["id"]
+    if cfg["reader"].get("mode") == "batch" and reader + ":batch" in prices:
+        out[reader] = prices[reader + ":batch"]
+    return out
 
 
 class Counter:
@@ -232,7 +250,7 @@ def baseline_tally(cfg: dict, sessions: list[dict], cnt: Counter, rounds: int,
 
 def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: str = "full",
              include_exploratory: bool = True, replicates: int | None = None,
-             rounds: int | None = None, hit_rate: float | dict = 0.8,
+             rounds: int | None = None, hit_rate: float | dict | None = None,
              model_swap: dict[str, str] | None = None,
              the_cells: list[tuple[str, str]] | None = None,
              extras: bool = True) -> Estimate:
@@ -244,10 +262,12 @@ def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: st
     if the_cells is None:
         the_cells = cells(cfg, include_exploratory=include_exploratory, plan=plan)
     the_cells = [(model_swap.get(m, m), p) for m, p in the_cells]
-    shared = {}
+    if hit_rate is None:
+        hit_rate = est.get("cache_hit_rate", 0.8)
+    shared = {}  # round-1 calls per (session, model) that send the same prefix
     for m, p in the_cells:
         if cfg["prompts"][p]["layout"] != "gemini_cli":
-            shared[m] = shared.get(m, 0) + 1
+            shared[m] = shared.get(m, 0) + prompt_replicates(cfg, p, replicates)
     reader = cfg["reader"]["id"]
     r_out = est["reader_output_tokens"] + (est.get("reasoning_tokens_by_model") or {}).get(
         reader, est["reasoning_tokens"][cfg["reader"]["reasoning"]["effort"]])
@@ -255,16 +275,18 @@ def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: st
     out = Estimate()
     for m, p in the_cells:
         gem = cfg["prompts"][p]["layout"] == "gemini_cli"
-        n_shared = replicates if gem else shared[m] * replicates
+        reps_p = prompt_replicates(cfg, p, replicates)
+        n_shared = reps_p if gem else shared[m]
         tiers = prices[m].tiers
         factor = est.get("tokenizer_factor", {}).get(family_of(m), 1.0)
-        comp = compaction_tally(cfg, sessions, cnt, m, p, n_shared, replicates, rounds,
+        comp = compaction_tally(cfg, sessions, cnt, m, p, n_shared, reps_p, rounds,
                                 _get(hit_rate, m, 0.8),
                                 tier_at=tiers[0][0] if tiers else None, factor=factor)
-        rd = reader_tally(cfg, sessions, cnt, p, replicates, rounds, r_out)
+        rd = reader_tally(cfg, sessions, cnt, p, reps_p, rounds, r_out)
         summ = est["summary_tokens"].get(p, est["summary_tokens"]["default"])
-        jt = Tally(inp=rd.calls * (summ + est["judge_input_overhead_tokens"]),
-                   out=rd.calls * est["judge_output_tokens"], calls=rd.calls)
+        share = cfg.get("judge", {}).get("share_of_items", 1.0)
+        jt = Tally(inp=rd.calls * share * (summ + est["judge_input_overhead_tokens"]),
+                   out=rd.calls * share * est["judge_output_tokens"], calls=rd.calls * share)
         row = {"model": m, "prompt": p,
                "exploratory": bool(cfg["prompts"][p].get("exploratory")),
                "flagship": any(f["id"] == m for f in cfg["models"]["flagship"]),

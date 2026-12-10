@@ -96,13 +96,31 @@ def model_entry(cfg: dict, model: str) -> dict:
 
 
 def cells(cfg: dict, include_exploratory: bool = True, plan: str = "full") -> list[tuple[str, str]]:
-    """(model, prompt) pairs of the design. plan='budget' drops the flagship models."""
+    """(model, prompt) pairs of the full grid. plan='budget' drops the flagship models."""
     prompts = [p for p, v in cfg["prompts"].items()
                if include_exploratory or not v.get("exploratory")]
     out = [(m["id"], p) for m in cfg["models"]["grid"] for p in prompts]
     if plan == "full":
         out += [(m["id"], m["prompt"]) for m in cfg["models"]["flagship"]]
     return out
+
+
+def plan_parts(cfg: dict, include_exploratory: bool = True) -> dict[str, list[tuple[str, str]]]:
+    """The chosen plan: 'core' cells run on all sessions of a split, 'extension' cells only on
+    the plan's extension sessions."""
+    prompts = [p for p, v in cfg["prompts"].items()
+               if include_exploratory or not v.get("exploratory")]
+    pl = cfg["plan"]
+    core = [(m, p) for m in pl["core_models"] for p in prompts]
+    ext = [(m, p) for m in pl["extension_models"] for p in prompts]
+    ext += [(m["id"], m["prompt"]) for m in cfg["models"]["flagship"]]
+    return {"core": core, "extension": ext}
+
+
+def prompt_replicates(cfg: dict, prompt: str, n: int) -> int:
+    """Replicates for a prompt: n, or fewer where the design says so (exploratory prompt)."""
+    cap = cfg["prompts"][prompt].get("replicates")
+    return min(n, cap) if cap else n
 
 
 # ---------------------------------------------------------------------------
@@ -197,6 +215,22 @@ def reasoning_for(cfg: dict, model: str) -> dict:
     return dict(model_entry(cfg, model).get("reasoning") or {})
 
 
+def routing(provider: str | None, service_tier: str | None) -> dict:
+    out = {}
+    if provider:
+        out["provider"] = {"only": [provider], "allow_fallbacks": False}
+    if service_tier:
+        out["service_tier"] = service_tier
+    return out
+
+
+def request_options(cfg: dict, model: str) -> dict:
+    """Extra request fields for a compactor: reasoning setting, fixed provider, service tier."""
+    e = model_entry(cfg, model)
+    return {"reasoning": reasoning_for(cfg, model),
+            **routing(e.get("provider"), e.get("service_tier"))}
+
+
 # ---------------------------------------------------------------------------
 # Running one chain (three rounds)
 # ---------------------------------------------------------------------------
@@ -216,7 +250,8 @@ def call_info(record: dict) -> dict:
     cdetails = u.get("completion_tokens_details") or {}
     choice = (resp.get("choices") or [{}])[0]
     return {"request_hash": record.get("request_hash"), "model_resolved": resp.get("model"),
-            "provider": resp.get("provider"), "finish_reason": choice.get("finish_reason"),
+            "provider": resp.get("provider"), "service_tier": resp.get("service_tier"),
+            "mode": record.get("mode", "sync"), "finish_reason": choice.get("finish_reason"),
             "prompt_tokens": u.get("prompt_tokens"), "cached_tokens": details.get("cached_tokens"),
             "cache_write_tokens": details.get("cache_write_tokens"),
             "completion_tokens": u.get("completion_tokens"),
@@ -236,7 +271,7 @@ async def compaction_round(client, cfg: dict, session: dict, model: str, prompt_
     cache_index = len(msgs) - 2 if reuse else None
     salt = f"{session['session_id']}|{model}|{prompt_id}|rep{replicate}|round{k}"
     kw = dict(purpose="compaction", max_tokens=cfg["summary_max_tokens"],
-              extra_body={"reasoning": reasoning_for(cfg, model)})
+              extra_body=request_options(cfg, model))
     rec = await client.chat(model, prepare(cfg, model, msgs, cache_index), salt=salt + "|pass1",
                             **kw)
     calls = [call_info(rec)]
@@ -300,7 +335,7 @@ async def run_chain(client, cfg: dict, session: dict, model: str, prompt_id: str
     return {"schema": "stale-compaction/1", "session_id": session["session_id"],
             "split": session["split"], "length_level": session["length_level"],
             "domain": session["domain"], "model": model, "prompt": prompt_id,
-            "replicate": replicate, "reasoning": reasoning_for(cfg, model),
+            "replicate": replicate, "options": request_options(cfg, model),
             "token_method": tokens.method(), "rounds": out}
 
 
@@ -407,17 +442,20 @@ def reader_settings(cfg: dict, model: str | None = None, snapshot: dict | None =
     rc = cfg["reader"]
     if model is None or model == rc["id"]:
         return {"model": rc["id"], "temperature": rc["temperature"],
-                "reasoning": dict(rc["reasoning"]), "max_tokens": rc["max_tokens"]}
+                "reasoning": dict(rc["reasoning"]), "max_tokens": rc["max_tokens"],
+                "routing": routing(rc.get("batch_provider"), None)}
     params = (snapshot or {}).get(model, {}).get("supported_parameters") or []
+    e = model_entry(cfg, model)
     return {"model": model, "temperature": 0 if "temperature" in params else None,
-            "reasoning": reasoning_for(cfg, model), "max_tokens": rc["max_tokens"]}
+            "reasoning": reasoning_for(cfg, model), "max_tokens": rc["max_tokens"],
+            "routing": routing(e.get("provider"), e.get("service_tier"))}
 
 
 async def _ask(client, settings: dict, msgs: list[dict], purpose: str, salt: str):
+    extra = {"reasoning": settings["reasoning"], **(settings.get("routing") or {})}
     return await client.chat(settings["model"], msgs, purpose=purpose,
                              max_tokens=settings["max_tokens"], temperature=settings["temperature"],
-                             json_mode=True, extra_body={"reasoning": settings["reasoning"]},
-                             salt=salt)
+                             json_mode=True, extra_body=extra, salt=salt)
 
 
 async def read_round(client, cfg: dict, settings: dict, probes: list[dict], salt: str,

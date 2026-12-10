@@ -18,7 +18,7 @@ import json
 import time
 from pathlib import Path
 
-from .experiment import run_baseline, run_chain, run_reader
+from .experiment import prompt_replicates, run_baseline, run_chain, run_reader
 from .llm import BudgetExceeded
 
 FATAL_CODES = ("(401)", "(402)", "(403)")
@@ -81,6 +81,7 @@ class Runner:
         self.failures: list[dict] = []
         self.written: list[str] = []
         self.stopped: str | None = None
+        self.write = True  # False while only collecting calls for a batch
 
     # -- failure handling ---------------------------------------------------------------
     def _failed(self, what: str, exc: Exception) -> None:
@@ -88,6 +89,7 @@ class Runner:
         self.failures.append({"item": what, "error": msg[:2000],
                               "time": time.strftime("%Y-%m-%dT%H:%M:%S")})
         self.log(f"  FAILED {what}: {msg[:200]}")
+        self.out.mkdir(parents=True, exist_ok=True)
         with (self.out / "failures.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps(self.failures[-1]) + "\n")
         if isinstance(exc, BudgetExceeded):
@@ -103,7 +105,8 @@ class Runner:
         """All chains of one session and one model."""
         sid = session["session_id"]
         todo = [(p, r) for p in prompts for r in replicates
-                if overwrite or not compaction_path(self.out, model, p, sid, r).exists()]
+                if r <= prompt_replicates(self.cfg, p, max(replicates))
+                and (overwrite or not compaction_path(self.out, model, p, sid, r).exists())]
         if not todo or self.stopped:
             return
         loop = asyncio.get_running_loop()
@@ -155,8 +158,9 @@ class Runner:
                             f.set_exception(RuntimeError("the ledger chain failed"))
                 self._failed(f"{sid} {model} {prompt} rep{rep}", exc)
                 return
-            write_json(compaction_path(self.out, model, prompt, sid, rep), chain)
-            self.written.append(f"{sid} {model} {prompt} rep{rep}")
+            if self.write:
+                write_json(compaction_path(self.out, model, prompt, sid, rep), chain)
+                self.written.append(f"{sid} {model} {prompt} rep{rep}")
 
         # Warm the cache: round 1 of the first chain of each layout goes first.
         firsts, seen = [], set()
@@ -222,8 +226,9 @@ class Runner:
             except Exception as exc:  # noqa: BLE001
                 self._failed(f"reader {path.name} {comp['model']} {comp['prompt']}", exc)
                 return
-            write_json(out, res)
-            self.written.append(str(out))
+            if self.write:
+                write_json(out, res)
+                self.written.append(str(out))
 
         await asyncio.gather(*(one(p) for p in comp_files))
 
@@ -240,8 +245,9 @@ class Runner:
             except Exception as exc:  # noqa: BLE001
                 self._failed(f"baseline {kind} {s['session_id']}", exc)
                 return
-            write_json(out, res)
-            self.written.append(str(out))
+            if self.write:
+                write_json(out, res)
+                self.written.append(str(out))
 
         await asyncio.gather(*(one(s) for s in sessions))
 
@@ -279,7 +285,7 @@ def cache_report(out: Path, models: list[str] | None = None) -> list[dict]:
 def quality_report(out: Path, models: list[str] | None = None) -> dict:
     """Counts of summaries that need a look: empty, cut off, or with leftover thinking text."""
     rep = {"summaries": 0, "empty": [], "cut_off": [], "think_tags": [], "length_missed": [],
-           "words": {}, "reasoning_tokens": {}}
+           "words": {}, "reasoning_tokens": {}, "served_by": {}}
     for path in (Path(out) / "compactions").rglob("*.json"):
         c = read_json(path)
         if models and c["model"] not in models:
@@ -298,6 +304,29 @@ def quality_report(out: Path, models: list[str] | None = None) -> dict:
             if lm and not lm["within"]:
                 rep["length_missed"].append(name)
             rep["words"].setdefault(f"{c['model']} {c['prompt']}", []).append(rd["words"])
+            for call in rd["calls"]:
+                key = f"{c['model']} -> {call.get('provider')} ({call.get('service_tier')})"
+                rep["served_by"][key] = rep["served_by"].get(key, 0) + 1
             rt = [call.get("reasoning_tokens") or 0 for call in rd["calls"]]
             rep["reasoning_tokens"].setdefault(c["model"], []).extend(rt)
     return rep
+
+
+def collect_batch_calls(cfg: dict, out: Path, runs_dir: Path, jobs, log=print) -> list[dict]:
+    """Pass 1 of a batch job: run the jobs with a Collector; return the calls not yet saved."""
+    from .batch import Collector
+
+    collector = Collector(runs_dir)
+    r = Runner(collector, cfg, out, log=log)
+    r.write = False
+    asyncio.run(jobs(r))
+    return list(collector.pending.values())
+
+
+def write_from_cache(cfg: dict, out: Path, runs_dir: Path, jobs, log=print) -> "Runner":
+    """Pass 3 of a batch job: run the jobs again; every answer now comes from runs/cache."""
+    from .batch import CacheOnly
+
+    r = Runner(CacheOnly(runs_dir), cfg, out, log=log, max_failures=10**9)
+    asyncio.run(jobs(r))
+    return r

@@ -51,6 +51,21 @@ def load_api_key(env_path: str | Path = ".env") -> str:
     return key
 
 
+def build_request(model: str, messages: list[dict], max_tokens: int,
+                  temperature: float | None = None, json_mode: bool = False,
+                  extra_body: dict | None = None) -> dict:
+    """The request as it is sent and cached (same for normal and batch calls)."""
+    request = {"model": model, "messages": messages, "max_tokens": max_tokens}
+    if temperature is not None:
+        request["temperature"] = temperature
+    if json_mode:
+        request["response_format"] = {"type": "json_object"}
+    body = {"usage": {"include": True}}
+    body.update(extra_body or {})
+    request["extra_body"] = body
+    return request
+
+
 def request_hash(request: dict, salt: str = "") -> str:
     blob = json.dumps(request, sort_keys=True, ensure_ascii=False) + "|" + salt
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
@@ -122,6 +137,9 @@ class OpenRouterClient:
             "prompt_tokens": usage.get("prompt_tokens"),
             "completion_tokens": usage.get("completion_tokens"),
             "cost_usd": record["cost_usd"],
+            "mode": record.get("mode", "sync"),
+            "service_tier": record["response"].get("service_tier"),
+            "batch_id": record.get("batch_id"),
         }
         with self.ledger.open("a", encoding="utf-8") as f:
             f.write(json.dumps(line) + "\n")
@@ -139,14 +157,7 @@ class OpenRouterClient:
     async def chat(self, model: str, messages: list[dict], purpose: str, *, max_tokens: int,
                    temperature: float | None = None, json_mode: bool = False,
                    extra_body: dict | None = None, salt: str = "") -> dict:
-        request = {"model": model, "messages": messages, "max_tokens": max_tokens}
-        if temperature is not None:
-            request["temperature"] = temperature
-        if json_mode:
-            request["response_format"] = {"type": "json_object"}
-        body = {"usage": {"include": True}}
-        body.update(extra_body or {})
-        request["extra_body"] = body
+        request = build_request(model, messages, max_tokens, temperature, json_mode, extra_body)
         h = request_hash(request, salt)
         hit = self.cached(request, salt)
         if hit is not None:
@@ -180,7 +191,7 @@ class OpenRouterClient:
                    (usage.get("completion_tokens") or 0) * p.completion
         record = {"request": request, "request_hash": h, "salt": salt, "purpose": purpose,
                   "started_at": started, "finished_at": utc_now(), "response": raw,
-                  "cost_usd": cost}
+                  "cost_usd": cost, "mode": "sync"}
         self._save(h, record)
         self._log(record)
         async with self.spend.lock:

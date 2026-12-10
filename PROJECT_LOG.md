@@ -327,4 +327,20 @@ $0.02), after the researcher's approval, run on the researcher's laptop.
   that snapshot..."), so its final summary was a short chat reply. Gemini CLI keeps the check
   answer, so this is kept as the tool would; the first snapshots are saved in `runs/cache`.
 
+**Researcher's decision (2026-12-10): version 1.** The 4 core models (Haiku 5.5, GPT-6 Luna,
+DeepSeek, Qwen) run every prompt on all 96 test sessions; Gemini 3.8 Flash (every prompt) and
+the 3 flagships (own prompts) run on 16 random test sessions; each model on one fixed provider,
+in the Flex tier where offered; the exploratory prompt runs 1 replicate; the reader runs through
+the Batch API; **an AI judge labels every item** (no rule-based labels; simple value matching
+only flags disagreements for the hand check). Logged in PREREGISTRATION 13.2 items 8–11.
+Estimate: main run about $138, pilot about $4, whole study about $144 (about $131 if Haiku's
+long-prompt price does not apply).
+
+**Built for it:** fixed providers and Flex tiers in the requests; the Batch API path
+(`src/stale/batch.py`: send once with a ledger, wait, save like a normal call); the reader script
+uses it; `--preset tiers` check; `check_experiment.py --endpoints`; 86 offline tests pass.
+
+**Next:** free endpoint check, then the small paid check of providers/tiers (about $0.33) and of
+the batch reader (about $0.01), run on the researcher's laptop.
+
 **Spending so far:** Step 3 $1.9094; Step 4 $0.5098.

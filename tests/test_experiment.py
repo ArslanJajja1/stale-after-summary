@@ -333,7 +333,8 @@ def test_reader_and_baselines_run(tmp_path, xcfg, sessions):
     comp = asyncio.run(ex.run_chain(c, xcfg, s, LUNA, "codex_cli", 1))
     st = ex.reader_settings(xcfg)
     assert st == {"model": "z-ai/glm-5.3-flash", "temperature": 0,
-                  "reasoning": {"effort": "low"}, "max_tokens": xcfg["reader"]["max_tokens"]}
+                  "reasoning": {"effort": "low"}, "max_tokens": xcfg["reader"]["max_tokens"],
+                  "routing": {}}
     res = asyncio.run(ex.run_reader(c, xcfg, s, comp, st))
     assert [len(r["answers"]) for r in res["rounds"]] == [10, 14, 14]
     assert all(a["answer"] == "I don't know" for r in res["rounds"] for a in r["answers"])
@@ -390,3 +391,37 @@ def test_long_prompt_price_tier(xcfg, sessions):
     high = estimate(xcfg, ss, prices, the_cells=cell, hit_rate=0, extras=False).rows[0]
     assert base["long_prompt_calls"] == 0 and high["long_prompt_calls"] == 3  # round 1 x 3 reps
     assert high["compaction_usd"] > 2 * base["compaction_usd"]
+
+
+def test_fixed_provider_and_flex_tier_are_sent(tmp_path, xcfg, sessions):
+    fake = FakeProvider()
+    asyncio.run(ex.run_chain(client(tmp_path, fake), xcfg, sessions["s006"], LUNA, "generic", 1,
+                             rounds=1))
+    eb = fake.requests[0]["extra_body"]
+    assert eb["provider"] == {"only": ["openai"], "allow_fallbacks": False}
+    assert eb["service_tier"] == "flex" and eb["reasoning"] == {"effort": "none"}
+    fake2 = FakeProvider()
+    asyncio.run(ex.run_chain(client(tmp_path / "h", fake2), xcfg, sessions["s006"], HAIKU,
+                             "generic", 1, rounds=1))
+    assert "service_tier" not in fake2.requests[0]["extra_body"]
+
+
+def test_exploratory_prompt_runs_one_replicate(tmp_path, xcfg, sessions):
+    fake = FakeProvider()
+    out = tmp_path / "exp"
+    out.mkdir()
+    r = Runner(client(tmp_path, fake), xcfg, out, log=lambda *a: None)
+    asyncio.run(r.run_compactions([sessions["s006"]], [(HAIKU, "generic"),
+                                                      (HAIKU, "instruction_only")],
+                                  [1, 2, 3], 1))
+    names = sorted(x.split()[-2] + x.split()[-1] for x in r.written)
+    assert names == ["genericrep1", "genericrep2", "genericrep3", "instruction_onlyrep1"]
+
+
+def test_plan_parts(xcfg):
+    parts = ex.plan_parts(xcfg)
+    assert len(parts["core"]) == 4 * 7
+    assert ("google/gemini-3.8-flash", "gemini_cli") in parts["extension"]
+    assert ("anthropic/claude-sonnet-5.5", "anthropic_api") in parts["extension"]
+    assert len(parts["extension"]) == 7 + 3
+    assert len(xcfg["plan"]["extension_sessions"]) == 16

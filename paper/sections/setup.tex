@@ -79,43 +79,49 @@ Instruction only & generic + 1 sentence & exploratory \\
 \subsection{Compactor models}
 \label{sec:models}
 
-The grid crosses every prompt with five current fast models from five companies
-(Table~\ref{tab:models}): three proprietary models from the companies whose compaction tools
-we test, and two open-weight models. Each production prompt is therefore also run on its own
-company's model (a \emph{native} pairing).
-In addition, each company's top-tier model is run with its own tool's prompt. All models are
-accessed through OpenRouter~\citep{openrouter2026}. Following the pre-registration, we use each
-model's default temperature and turn reasoning off; where a model cannot turn it off, we set
-the lowest level it allows. Every request and response is stored, including the provider that
-served it and the exact model version returned.
+Four current fast models from four companies form the \emph{core} grid
+(Table~\ref{tab:models}): two proprietary models from companies whose compaction tools we
+test, and two open-weight models. Every prompt runs on every core model on all 96 test
+sessions, so each production prompt is also run on its own company's model where that model is
+in the core (a \emph{native} pairing). The \emph{extension} adds Google's fast model on every
+prompt and each company's top-tier model with its own tool's prompt. Because these models cost
+far more per call, the extension runs on 16 test sessions drawn at random, one from each domain
+$\times$ length cell plus one extra; all extension models share these sessions.
+
+All models are accessed through OpenRouter~\citep{openrouter2026}. Each model is always served
+by the same provider, without fallback, and where the provider offers a lower-priority
+\emph{Flex} tier (the same model at a lower price), we use it; the serving provider and tier of
+every call are recorded. Following the pre-registration, we use each model's default
+temperature and turn reasoning off; where a model cannot turn it off, we set the lowest level it
+allows. Every request and response is stored, including the exact model version returned.
 
 \begin{table}[t]
 \centering
-\small
-\begin{tabular}{@{}l r l@{}}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}l l r@{}}
 \toprule
-Model (OpenRouter ID) & \$ in / out & Reasoning \\
+Model & Served by & \$ in / out \\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Grid: all prompts}} \\
-\texttt{claude-haiku-5.5} & 0.10 / 0.50 & off \\
-\texttt{gpt-6-luna} & 0.10 / 0.50 & off \\
-\texttt{gemini-3.8-flash} & 0.83 / 4.13 & low$^\ast$ \\
-\texttt{deepseek-v4.1-flash} & 0.05 / 0.25 & off \\
-\texttt{qwen4-35b-a3b} & 0.02 / 0.14 & off \\
+\multicolumn{3}{@{}l}{\emph{Core: all prompts, 96 sessions}} \\
+\texttt{claude-haiku-5.5} & Anthropic & 0.10 / 0.50 \\
+\texttt{gpt-6-luna} & OpenAI, Flex & 0.05 / 0.25 \\
+\texttt{deepseek-v4.1} & DeepInfra, Flex & 0.08 / 0.24 \\
+\texttt{qwen4-35b-a3b} & Prime Int., Flex & 0.03 / 0.18 \\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Top tier: own company's prompt}} \\
-\texttt{claude-sonnet-5.5} & 2.00 / 10.0 & low$^\ast$ \\
-\texttt{gpt-6.2-sol} & 2.00 / 10.0 & low$^\ast$ \\
-\texttt{gemini-3.1-pro-preview} & 2.00 / 12.0 & low$^\ast$ \\
+\multicolumn{3}{@{}l}{\emph{Extension: 16 sessions}} \\
+\texttt{gemini-3.8-flash} (all) & AI Studio, Flex & 0.38 / 1.88 \\
+\texttt{claude-sonnet-5.5} (own) & Anthropic & 2.00 / 10.0 \\
+\texttt{gpt-6.2-sol} (own) & OpenAI & 2.00 / 10.0 \\
+\texttt{gemini-3.1-pro} (own) & AI Studio, Flex & 1.00 / 6.00 \\
 \bottomrule
 \end{tabular}
-\caption{Compactor models, with OpenRouter prices per million input and output tokens on
-10 December 2026. $^\ast$Reasoning cannot be turned off; lowest level used.}
+\caption{Compactor models, serving provider and tier, and price per million input and output
+tokens on 10 December 2026. ``All'': every prompt; ``own'': the company's own production
+prompt. Reasoning is off for the core models; the extension models cannot turn it off and run
+at the lowest level.}
 \label{tab:models}
 \end{table}
-
-\draftnote{Which top-tier models are run is fixed after the pilot, following the
-pre-registered budget-cut order; this paragraph and Table~\ref{tab:models} are updated then.}
 
 \subsection{Reader and probes}
 \label{sec:reader}
@@ -126,7 +132,8 @@ compactor and did not write the filler, at temperature 0 with reasoning at its l
 Its context is a system prompt that allows ``I don't know'', the summary, a fixed
 acknowledgement, two fixed small-talk exchanges with no slot information, and then all of the
 round's probes in one message, in a fixed random order, answered in JSON. No turn of the
-original conversation is shown. On development sessions we compare batched with one-probe-per-call
+original conversation is shown. Reader calls go through OpenRouter's batch interface on one fixed
+provider; each answer is stored like a normal response. On development sessions we compare batched with one-probe-per-call
 answers before the main run.
 
 Two baselines use the same reader: the full conversation instead of a summary (an upper
@@ -139,7 +146,7 @@ fact the summary dropped.
 \label{sec:exploratory}
 
 Two conditions are exploratory and outside the hypothesis tests. The \emph{instruction-only}
-prompt adds one sentence to the generic prompt asking the model to state the current version
+prompt (one replicate) adds one sentence to the generic prompt asking the model to state the current version
 of anything the user changed, cancelled, made an exception to or limited, without the ledger
 structure. \emph{Tool-faithful retention} shows the reader, in addition to the summary, what
 Codex CLI and Gemini CLI keep word for word: the most recent user messages up to 20{,}000
@@ -152,5 +159,9 @@ of it.
 \subsection{Scoring}
 \label{sec:scoring}
 
-\todo{Step 5: deterministic value extraction, the LLM judge, labels C/S/B/M/D and reader
-labels, judge validation against hand labels.}
+An LLM judge labels every summary (C/S/B/M/D for every slot) and every reader answer. It sees
+the session's ground-truth chains but not the condition, and its model family is not used as a
+compactor. A deterministic value extractor runs alongside it only as a cross-check: items where
+the two disagree are listed for the hand validation.
+
+\todo{Step 5: judge model, rubric, and agreement with the researcher's blind hand labels.}

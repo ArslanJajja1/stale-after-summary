@@ -1,6 +1,7 @@
 """Check the experiment design before any paid run (free; no API calls).
 
     python scripts/check_experiment.py
+    python scripts/check_experiment.py --endpoints   # also checks providers and Flex tiers online
 
 Checks that every prompt file exists and has the parts the runner fills in, that every model is
 in OpenRouter's saved model list with a price, that each model's reasoning setting is "off" or
@@ -18,7 +19,92 @@ from stale.experiment import EFFORT_ORDER, all_models, family_of, load_experimen
 from stale.llm import load_latest_prices
 
 
+def _endpoint_rows(data: dict) -> list[dict]:
+    d = data.get("data", data)
+    return d.get("endpoints", []) if isinstance(d, dict) else []
+
+
+def _tier(e: dict) -> str | None:
+    t = e.get("service_tier")
+    if t:
+        return t
+    text = f"{e.get('tag', '')} {e.get('name', '')}".lower()
+    for word in ("flex", "priority", "fast", "ultrafast"):
+        if f"/{word}" in text or f" {word}" in text:
+            return word
+    return None
+
+
+def _per_m(x) -> str:
+    try:
+        return f"{float(x) * 1e6:.4g}"
+    except (TypeError, ValueError):
+        return "-"
+
+
+def check_endpoints(cfg: dict) -> int:
+    """Download each model's endpoint list (free) and check the configured provider and tier."""
+    import datetime
+    import json
+
+    import httpx
+
+    problems = 0
+    saved = {}
+    ids = [m["id"] for m in all_models(cfg)] + [cfg["reader"]["id"], cfg["reader"]["id"] + ":batch"]
+    ids += [j + ":batch" for j in cfg["judge"]["candidates"]]
+    for mid in ids:
+        try:
+            r = httpx.get(f"https://openrouter.ai/api/v1/models/{mid}/endpoints", timeout=30)
+            data = r.json() if r.status_code == 200 else {}
+        except Exception as exc:  # noqa: BLE001
+            print(f"{mid}: could not download ({exc})")
+            continue
+        saved[mid] = data
+        rows = _endpoint_rows(data)
+        entry = next((m for m in all_models(cfg) if m["id"] == mid), None)
+        want_p = entry.get("provider") if entry else (cfg["reader"].get("batch_provider")
+                                                       if mid.endswith(":batch") else None)
+        want_t = entry.get("service_tier") if entry else None
+        match = []
+        for e in rows:
+            tag = (e.get("tag") or "").lower()
+            name = (e.get("provider_name") or e.get("name") or "").lower()
+            if want_p and not (tag.split("/")[0] == want_p or name.replace(" ", "-") == want_p):
+                continue
+            if (want_t or None) != (_tier(e) or None):
+                continue
+            match.append(e)
+        if want_p and not match:
+            problems += 1
+            print(f"PROBLEM {mid}: no endpoint for provider {want_p!r} tier {want_t or 'standard'}."
+                  " Available endpoints:")
+        else:
+            print(f"OK {mid}: {want_p or 'any provider'} ({want_t or 'standard'})")
+        show = rows if (want_p and not match) or not want_p else match
+        for e in show:
+            pr = e.get("pricing") or {}
+            print(f"    tag={e.get('tag')!s:32} provider={e.get('provider_name')!s:22} "
+                  f"tier={_tier(e)!s:9} in={_per_m(pr.get('prompt'))} out="
+                  f"{_per_m(pr.get('completion'))} cache={_per_m(pr.get('input_cache_read'))}"
+                  f" ctx={e.get('context_length')}")
+        if entry and entry.get("price") and match:
+            pr = match[0].get("pricing") or {}
+            got = [float(pr.get(k) or 0) * 1e6 for k in ("prompt", "completion", "input_cache_read")]
+            if any(abs(a - b) > 1e-9 + 0.02 * b for a, b in zip(got[:2], entry["price"][:2])):
+                print(f"    note: config price {entry['price']} differs from today's {got}")
+    stamp = datetime.date.today().strftime("%Y%m%d")
+    out = RUNS / f"endpoints_{stamp}.json"
+    out.write_text(json.dumps(saved, indent=1), encoding="utf-8")
+    print(f"Saved the endpoint lists to {out}")
+    return problems
+
+
 def main() -> int:
+    if "--endpoints" in sys.argv:
+        problems = check_endpoints(load_experiment())
+        print(f"\n{problems} problem(s)." if problems else "\nAll providers and tiers found.")
+        return 1 if problems else 0
     cfg = load_experiment()
     t = cfg["_texts"]
     problems, notes = [], []

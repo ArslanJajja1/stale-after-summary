@@ -412,3 +412,29 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
    compactor model reads its own summaries only for probes whose slot the summary dropped (label
    D), because H5 is defined on exactly these probes. Reason: the other probes do not enter H5,
    and reading them would add cost without adding to the analysis.
+8. **2026-12-10, plan fixed within the budget (6.5, 6.6), before any compaction data.** The
+   four core models (`anthropic/claude-haiku-5.5`, `openai/gpt-6-luna`,
+   `deepseek/deepseek-v4.1-flash-1017`, `qwen/qwen4-35b-a3b`) run every prompt on all 96 test
+   sessions. `google/gemini-3.8-flash` (every prompt) and the three top-tier models (each with
+   its own company's production prompt) run on 16 test sessions drawn at random, one from each
+   domain x length cell plus one extra cell (seed 20261210): s003, s012, s021, s031, s033, s043,
+   s052, s059, s064, s078, s085, s090, s091, s099, s107, s114. Reason: the full grid on all
+   sessions costs about four times the available budget. This applies cut 1 of 6.6 (fewer
+   top-tier models) as fewer sessions for the more expensive models instead of removing them;
+   all three lengths, all three rounds, the controls and the split are kept. The hypotheses are
+   tested on all data as planned, and again on the four core models alone as a check.
+9. **2026-12-10, exploratory prompt, before any data.** The exploratory instruction-only prompt
+   (6.2) runs one replicate. All other prompts keep three replicates (6.6).
+10. **2026-12-10, serving, before any data.** Each model is always sent to the same provider
+    (no fallbacks). Where a provider sells a cheaper "Flex" service tier (same model, lower
+    priority), it is used: GPT-6 Luna (OpenAI), Gemini 3.8 Flash and Gemini 3.1 Pro (Google AI
+    Studio), DeepSeek (DeepInfra), Qwen (Prime Intellect). The provider and tier that served each
+    call are recorded. The fixed reader runs through OpenRouter's Batch API on one fixed
+    provider (named here after the batch test, before the main run).
+11. **2026-12-10, judging (9), before any data.** By the researcher's decision, the AI judge
+    labels every summary (C/S/B/M/D for every slot) and every reader answer, not only the items
+    where marking, scope or blending matters. The deterministic value extraction of 9.1 is still
+    computed, but only as an automatic cross-check: items where it disagrees with the judge are
+    listed for the hand validation; it does not set any label. The judge runs through the Batch
+    API; its model is chosen and validated in Step 5 (κ ≥ 0.70, 9.3).
+
