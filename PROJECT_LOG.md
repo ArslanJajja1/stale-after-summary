@@ -394,3 +394,20 @@ mention of the old one" as correct.
 - 90 offline tests pass.
 
 **Approval:** approved by the researcher on 2026-12-11.
+
+**Approval record:** merge commit `e11b1cd227e74a64c876b5c5194754ecc845876f` on `main`.
+- SHA-256 of `PREREGISTRATION.md` (Sections 1 to 12 unchanged since `step-1-approved`; Section
+  13 updated, items up to 15): `e1df88559f728fc2a9f3f66b1009e628ad644278caac8ce48e8e352c6cceef14`.
+- SHA-256 of `configs/experiment.yaml`:
+  `b86c29c2f7945a6e2a7da0feccb368b068659f8ad77db13e3ddc86bfbedb90c5`.
+- Prompt fingerprint (SHA-256 of the sorted `sha256sum` lines of all 17 files under `prompts/`,
+  run inside `prompts/`): `2bc465208889a1e868e67b3540934f7ac4077df4c0dfdad02832093cd444fe1b`.
+- SHA-256 of `src/stale/experiment.py`:
+  `678bf6caa4de613c85287da542aad053da5bbfb2a47e5986119aaa64a85c38a4`.
+- SHA-256 of `paper/sections/setup.tex`:
+  `b09f981f1137c01de3afb60b391168f3467491dad67cc786f821e73f5d806f8c`.
+
+The researcher creates the tag `step-4-approved` on that commit from GitHub.
+
+**Next: Step 5 (scoring and judge validation).** Then OSF registration, before any test session
+is used.
