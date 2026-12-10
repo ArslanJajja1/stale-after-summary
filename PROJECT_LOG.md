@@ -125,3 +125,10 @@ tag `step-1-approved`.
 Bibliography: 31 entries after review (27 before).
 
 **Approval:** approved by the researcher on 2026-12-10.
+
+**Approval record:** merge commit `3fe36c79656c68301cb92230b18afdff8d331785` on `main`.
+SHA-256 of `paper/sections/related_work.tex`:
+`7b0a75a6ed96ce39b431c673ffc369af7c690a420f99ebca7d67d6c9c394f322`.
+SHA-256 of `paper/refs.bib`:
+`2e2480ccc0160ce26ec4f61b32f3434e8e9293dc66c2e855ec7304df449c036a`.
+The researcher creates the tag `step-2-approved` on that commit from GitHub.
