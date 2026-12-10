@@ -214,7 +214,8 @@ def compaction_tally(cfg: dict, sessions: list[dict], cnt: Counter, model: str, 
 
 
 def reader_tally(cfg: dict, sessions: list[dict], cnt: Counter, prompt: str, replicates: int,
-                 rounds: int, output_tokens: int, condition: str = "summary") -> Tally:
+                 rounds: int | list[int], output_tokens: int, condition: str = "summary") -> Tally:
+    """Reader calls for one prompt; rounds is a count (1..n) or a list of round numbers."""
     est = cfg["estimate"]
     t = cfg["_texts"]
     summ = est["summary_tokens"].get(prompt, est["summary_tokens"]["default"])
@@ -222,8 +223,9 @@ def reader_tally(cfg: dict, sessions: list[dict], cnt: Counter, prompt: str, rep
              cnt.messages(t["reader_filler"]) + cnt.text(t["reader_questions"]) +
              cnt.text(cfg["reader"]["summary_ack"]) + 4 * OVERHEAD)
     tal = Tally()
+    round_list = rounds if isinstance(rounds, list) else range(1, rounds + 1)
     for s in sessions:
-        for k in range(1, rounds + 1):
+        for k in round_list:
             probes = probes_for(cfg, s, k)
             q = sum(cnt.text(p["question"]) + 2 for p in probes)
             kept = 0
@@ -320,6 +322,25 @@ def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: st
                 ret += reader_tally(cfg, sessions, cnt, p, replicates, rounds, r_out,
                                     condition="retention").cost(prices[reader], use_cache=False)
         out.extras.append({"item": "Tool-faithful retention reader (exploratory)", "usd": ret})
+        fd = cfg.get("exploratory_first_draft")
+        if fd:
+            # Reader and judge on Gemini CLI's first drafts (before its check call).
+            usd = 0.0
+            share = cfg.get("judge", {}).get("share_of_items", 1.0)
+            for m, p in the_cells:
+                if cfg["prompts"][p]["layout"] != fd["layout"]:
+                    continue
+                reps_p = prompt_replicates(cfg, p, replicates)
+                rd = reader_tally(cfg, sessions, cnt, p, reps_p, list(fd["rounds"]), r_out)
+                summ = est["summary_tokens"].get(p, est["summary_tokens"]["default"])
+                jt = Tally(inp=rd.calls * share * (summ + est["judge_input_overhead_tokens"]),
+                           out=rd.calls * share * est["judge_output_tokens"],
+                           calls=rd.calls * share)
+                usd += rd.cost(prices[reader], use_cache=False) + \
+                    jt.cost(prices[judge], use_cache=False)
+            rounds_txt = ", ".join(str(k) for k in fd["rounds"])
+            out.extras.append({"item": f"Gemini CLI first drafts, round {rounds_txt}: reader and "
+                                       "judge (exploratory)", "usd": usd})
     # Self-reading (H5 secondary): after scoring, only probes whose slot the summary dropped.
     drop_share = 0.25
     self_usd = 0.0

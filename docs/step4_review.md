@@ -137,3 +137,14 @@ A fresh pass over the design, the code and the checks, looking for problems not 
 
 Ready for approval. Points 1–2 belong to Step 5; point 3's extra check needs the researcher's
 decision (it adds about $2–5); points 4–8 are wording and reporting in later steps.
+
+## Researcher's decisions (2026-12-11)
+
+- Point 3: **the first-draft check is added.** Pre-registration 13.2 item 15 (before any test
+  data). Gemini CLI compaction records now keep each round's first draft (`first_draft`,
+  `first_draft_words`); `run_reader.py --condition first_draft` reads the round-1 drafts; the
+  cost estimate lists it (about $4.08 with Mistral Large as judge). Whole study now about $208
+  with Mistral Large, about $155–180 with a cheaper judge. Records saved before this change
+  (the small checks) have no `first_draft`; running `run_compaction.py --overwrite` on them
+  rebuilds them from `runs/cache` for free.
+- **Step 4 approved.**

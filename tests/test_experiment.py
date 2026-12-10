@@ -193,6 +193,28 @@ def test_gemini_chain_two_passes_and_carry(tmp_path, xcfg, sessions):
     assert check[-2]["role"] == "assistant" and check[-3]["role"] == "assistant"
     assert check[-1]["content"] == xcfg["_texts"]["gemini_verify"]
     assert fake.requests[0]["extra_body"]["reasoning"] == {"effort": "low"}
+    # the first draft (before the check call) is kept in every round
+    assert all(r["first_draft"] == f"summary by {GEMINI}" and r["first_draft_words"] == 3
+               for r in chain["rounds"])
+
+
+def test_first_draft_reader_reads_round_one_draft_only(tmp_path, xcfg, sessions):
+    fake = FakeProvider()
+    c = client(tmp_path, fake)
+    s = sessions["s001"]
+    comp = asyncio.run(ex.run_chain(c, xcfg, s, GEMINI, "gemini_cli", 1))
+    st = ex.reader_settings(xcfg)
+    n = len(fake.requests)
+    res = asyncio.run(ex.run_reader(c, xcfg, s, comp, st, condition="first_draft"))
+    assert [r["round"] for r in res["rounds"]] == xcfg["exploratory_first_draft"]["rounds"] == [1]
+    assert len(fake.requests) == n + 1 and res["condition"] == "first_draft"
+    sent = _plain(fake.requests[-1]["messages"])[1]["content"]
+    assert f"summary by {GEMINI}" in sent and "verified" not in sent
+    # single-pass prompts keep no draft, so the condition refuses them
+    plain = asyncio.run(ex.run_chain(c, xcfg, s, LUNA, "generic", 1, rounds=1))
+    assert "first_draft" not in plain["rounds"][0]
+    with pytest.raises(ValueError):
+        asyncio.run(ex.run_reader(c, xcfg, s, plain, st, condition="first_draft"))
 
 
 def test_round_two_has_no_cache_point_for_single_pass_prompts(tmp_path, xcfg, sessions):
@@ -372,6 +394,10 @@ def test_estimate_shapes(xcfg, sessions):
     calls = {(r["model"], r["prompt"]): r["calls"] for r in e.rows}
     assert calls[(HAIKU, "gemini_cli")] == 2 * calls[(HAIKU, "generic")]
     assert len(e.rows) == 5 * 7 + 3
+    draft = [x for x in e.extras if x["item"].startswith("Gemini CLI first drafts")]
+    assert len(draft) == 1 and draft[0]["usd"] > 0
+    no_expl = estimate(xcfg, ss, prices, include_exploratory=False)
+    assert not any(x["item"].startswith("Gemini CLI first drafts") for x in no_expl.extras)
 
 
 def test_long_prompt_price_tier(xcfg, sessions):

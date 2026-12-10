@@ -289,7 +289,9 @@ async def compaction_round(client, cfg: dict, session: dict, model: str, prompt_
                             **kw)
     calls = [call_info(rec)]
     summary = _text(rec)
+    draft = None
     if p["layout"] == "gemini_cli":
+        draft = summary  # kept for the exploratory first-draft check (prereg. 13.2 item 15)
         # Second pass, as in Gemini CLI: the same history (without the first instruction), the
         # first summary as a model turn, then the check. Its trimmed answer is the final summary;
         # if it is empty, the first summary is kept.
@@ -320,9 +322,13 @@ async def compaction_round(client, cfg: dict, session: dict, model: str, prompt_
         length = {"target_words": target, "min_words": lo, "max_words": hi, "words": n,
                   "within": lo <= n <= hi, "retried": len(calls) > 1}
     input_tokens = tokens.count_messages(msgs)
-    return {"round": k, "summary": summary, "words": word_count(summary),
-            "tokens": tokens.count(summary) if summary else 0, "input_tokens": input_tokens,
-            "calls": calls, "length_match": length}
+    out = {"round": k, "summary": summary, "words": word_count(summary),
+           "tokens": tokens.count(summary) if summary else 0, "input_tokens": input_tokens,
+           "calls": calls, "length_match": length}
+    if draft is not None:
+        out["first_draft"] = draft
+        out["first_draft_words"] = word_count(draft)
+    return out
 
 
 async def run_chain(client, cfg: dict, session: dict, model: str, prompt_id: str,
@@ -494,13 +500,21 @@ async def run_reader(client, cfg: dict, session: dict, comp: dict, settings: dic
                      condition: str = "summary", mode: str = "batched") -> dict:
     """Ask the probes after every round of one compaction chain.
 
-    condition: 'summary' (main design) or 'retention' (exploratory, adds what the tool keeps).
+    condition: 'summary' (main design), 'retention' (exploratory, adds what the tool keeps) or
+    'first_draft' (exploratory, Gemini CLI only: the first draft before the check call, in the
+    rounds named in cfg['exploratory_first_draft']).
     """
     out = []
-    for r in comp["rounds"]:
+    rounds = comp["rounds"]
+    if condition == "first_draft":
+        keep = set(cfg["exploratory_first_draft"]["rounds"])
+        rounds = [r for r in rounds if r["round"] in keep]
+        if any("first_draft" not in r for r in rounds) or not rounds:
+            raise ValueError("no first draft saved in this compaction record")
+    for r in rounds:
         k = r["round"]
         probes = probes_for(cfg, session, k)
-        ctx = {"summary": r["summary"]}
+        ctx = {"summary": r["first_draft"] if condition == "first_draft" else r["summary"]}
         if condition == "retention":
             ctx["retained"], ctx["retained_first"] = retained_messages(cfg, session, k,
                                                                        comp["prompt"])

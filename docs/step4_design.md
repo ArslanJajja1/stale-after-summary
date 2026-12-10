@@ -160,6 +160,13 @@ runner waits for each ledger summary before starting the matching control.
   Gemini CLI: the newest 30% after it). This shows how much the extra kept text rescues. For
   Gemini CLI it is an upper bound: the real tool summarizes only the older 70%, while our
   summary covers everything.
+- **Exploratory "Gemini CLI first draft"** (your decision of 2026-12-11; pre-registration 13.2
+  item 15): Gemini CLI writes a first draft, then a check call rewrites it. For every model run
+  with the Gemini CLI prompt, the round-1 first draft is also judged and read, like the final
+  summary. Comparing the two shows whether the check call fixes or damages revised facts (in
+  the small check, Claude Haiku refused the check call). The drafts are written anyway, so only
+  the reader and the judge cost extra: about $4 with Mistral Large as judge, about $2 with a
+  cheaper judge.
 
 ### The AI judge (Step 5)
 
@@ -207,10 +214,11 @@ tokens) and the prices of the fixed hosts and tiers. No Batch API.
 | Summarizing, extension (Gemini 3.8 Flash $13, Sonnet $11, GPT-6.2 Sol $8, Gemini 3.1 Pro $10) | about $42 |
 | Reader on Together | about $14 |
 | Baselines, retention reader (exploratory), self-reading for H5 | about $15 |
+| Gemini CLI first drafts, round 1 (exploratory; reader and judge) | about $4 with Mistral Large; about $2 with a cheaper judge |
 | AI judge on every item (normal calls) | about $69 with Mistral Large; less with a cheaper judge that passes Step 5 |
 | Pilot (Step 6) | about $5 |
-| Already spent (Steps 3–4) | about $2.70 |
-| **Whole study** | **about $205 with Mistral Large as judge; about $150–175 with a cheaper judge** |
+| Already spent (Steps 3–4) | about $2.93 |
+| **Whole study** | **about $208 with Mistral Large as judge; about $155–180 with a cheaper judge** |
 
 The judge's model is chosen in Step 5: it must agree with your blind hand labels (κ ≥ 0.70).
 Several capable models outside the compactor families cost a fraction of Mistral Large.
@@ -259,4 +267,4 @@ reader and the judge.
 | `scripts/check_experiment.py` | free: checks the design against OpenRouter's model list |
 | `scripts/estimate_experiment.py` | free: cost of each plan |
 | `prompts/` | all prompt texts |
-| `tests/test_experiment.py` | 17 offline tests with a fake provider |
+| `tests/test_experiment.py` | 23 offline tests with a fake provider |

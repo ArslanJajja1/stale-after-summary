@@ -5,8 +5,9 @@
 
 Uses the plan in configs/experiment.yaml: the core models on all test sessions, the extension
 (Gemini 3.8 Flash and the flagships) on the plan's 16 extension sessions, each model on its fixed
-provider and tier, the reader and the AI judge through the Batch API. Sizes measured in the small
-check (summary length, reasoning tokens, cache rates) come from the `estimate` section.
+provider and tier, the reader and the AI judge with normal calls on fixed hosts (no Batch API).
+Sizes measured in the small check (summary length, reasoning tokens, cache rates) come from the
+`estimate` section.
 """
 from __future__ import annotations
 

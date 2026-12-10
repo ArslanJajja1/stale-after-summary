@@ -146,7 +146,7 @@ fact the summary dropped.
 \subsection{Exploratory conditions}
 \label{sec:exploratory}
 
-Two conditions are exploratory and outside the hypothesis tests. The \emph{instruction-only}
+Three conditions are exploratory and outside the hypothesis tests. The \emph{instruction-only}
 prompt (one replicate) adds one sentence to the generic prompt asking the model to state the current version
 of anything the user changed, cancelled, made an exception to or limited, without the ledger
 structure. \emph{Tool-faithful retention} shows the reader, in addition to the summary, what
@@ -155,7 +155,11 @@ tokens (Codex CLI, placed before the summary), or the newest 30\% of the compact
 (Gemini CLI, after the summary). It estimates how much of the loss measured on summaries alone
 the retained text recovers in these tools. For Gemini CLI the estimate is an upper bound,
 because the tool summarizes only the older 70\% of the history, whereas our summaries cover all
-of it.
+of it. \emph{Gemini CLI first draft}: for every model run with the Gemini CLI prompt, the
+round-1 snapshot written before the verification call is labelled and read in the same way as
+the final summary. The comparison shows whether the verification call repairs or damages the
+state of revised facts; it matters most for models outside the Gemini family, with which the
+tool itself never runs.
 
 \subsection{Scoring}
 \label{sec:scoring}

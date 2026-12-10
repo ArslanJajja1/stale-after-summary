@@ -458,4 +458,15 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     z-ai/glm-5.3-flash-20260826. Before every paid run the scripts compare these with OpenRouter's
     current model list and stop if any ID now points to another version; any such change is
     logged here before data are collected with it.
+15. **2026-12-11, added exploratory analysis, before any test data.** Gemini CLI writes a first
+    draft and then rewrites it in a check call; the main design scores only the final summary.
+    For every model run with the Gemini CLI prompt, the first draft of round 1 is also saved,
+    labelled by the judge (C/S/B/M/D for every slot) and read by the fixed reader, in the same
+    way as the final summary. We report the difference between draft and final summary (C, S and
+    D rates, and reader accuracy) per model, with cluster-bootstrap CIs by session. Reason: in
+    the real tool this procedure only runs with Gemini models, and in the small check Claude
+    Haiku 5.5 refused the check call, so its final summary became a short chat reply; the
+    comparison separates the effect of the check call from that of the first draft. Round 1
+    only, because later drafts start from the previous final summary. Not part of any hypothesis
+    test. Estimated cost about $2–4 (reader and judge only; the drafts are written anyway).
 

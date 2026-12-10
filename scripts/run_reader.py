@@ -10,6 +10,8 @@ Conditions:
   summary       (main design) system prompt, the summary, 2 fixed filler exchanges, the probes
   retention     (exploratory) the same, plus what the prompt's tool keeps word for word
                 (Codex CLI and Gemini CLI prompts only)
+  first_draft   (exploratory) Gemini CLI prompt only: the first draft written before the
+                tool's check call, in round 1 (pre-registration 13.2 item 15)
   full_history  baseline: the whole conversation instead of a summary (upper bound; also used
                 for the exclusion rule, pre-registration 10)
   no_history    baseline: no summary at all (guessing level)
@@ -45,7 +47,8 @@ def parse_args():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--condition", default="summary",
-                    choices=["summary", "retention", "full_history", "no_history"])
+                    choices=["summary", "retention", "first_draft", "full_history",
+                             "no_history"])
     ap.add_argument("--mode", choices=["batched", "single"], default="batched",
                     help="questions per call: all at once (batched) or one per call (single)")
     ap.add_argument("--reader", choices=["fixed", "self"], default="fixed")
@@ -93,7 +96,8 @@ def main() -> None:
     use_batch = (args.reader == "fixed" and cfg["reader"].get("mode") == "batch"
                  and not args.sync)
 
-    comp_files = []
+    comp_files, no_draft = [], []
+    fd = cfg["exploratory_first_draft"]
     if not baseline:
         models = set(args.models.split(",")) if args.models else None
         prompts = set(args.prompts.split(",")) if args.prompts else None
@@ -107,7 +111,17 @@ def main() -> None:
                 continue
             if args.condition == "retention" and c["prompt"] not in cfg["exploratory_retention"]:
                 continue
+            if args.condition == "first_draft":
+                if cfg["prompts"][c["prompt"]]["layout"] != fd["layout"]:
+                    continue
+                if any("first_draft" not in rd for rd in c["rounds"] if rd["round"] in fd["rounds"]):
+                    no_draft.append(path.name)
+                    continue
             comp_files.append((path, c))
+        if no_draft:
+            print(f"Note: {len(no_draft)} Gemini CLI summaries were saved before first drafts were "
+                  "kept and are skipped. Running scripts/run_compaction.py again with --overwrite "
+                  "rebuilds them from runs/cache for free.")
         if not comp_files:
             raise SystemExit("No saved summaries match. Run scripts/run_compaction.py first.")
     elif args.reader == "self":
@@ -183,7 +197,10 @@ def main() -> None:
         for path, c in (comp_files or [(None, None)]):
             s_list = [sessions[c["session_id"]]] if c else list(sessions.values())
             for s in s_list:
-                for k in ([rd["round"] for rd in c["rounds"]] if c else range(1, 4)):
+                rounds = [rd["round"] for rd in c["rounds"]] if c else range(1, 4)
+                if args.condition == "first_draft":
+                    rounds = [k for k in rounds if k in fd["rounds"]]
+                for k in rounds:
                     probes = probes_for(cfg, s, k)
                     groups = [probes] if args.mode == "batched" else [[p] for p in probes]
                     for g in groups:
@@ -192,7 +209,8 @@ def main() -> None:
                         elif c is None:
                             ctx = {"summary": None}
                         else:
-                            ctx = {"summary": c["rounds"][k - 1]["summary"]}
+                            key = "first_draft" if args.condition == "first_draft" else "summary"
+                            ctx = {"summary": c["rounds"][k - 1][key]}
                             if args.condition == "retention":
                                 ctx["retained"], ctx["retained_first"] = retained_messages(
                                     cfg, s, k, c["prompt"])

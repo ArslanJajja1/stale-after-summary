@@ -148,6 +148,13 @@ exploratory_retention:
   codex_cli: {kind: recent_user_messages, max_tokens: 20000}
   gemini_cli: {kind: newest_fraction, fraction: 0.30}
 
+exploratory_first_draft:
+  # Gemini CLI writes a first draft, then a check call rewrites it. The reader and the judge
+  # also score the first draft in these rounds, for every model run with the Gemini CLI prompt
+  # (reader-only condition; pre-registration 13.2 item 15).
+  layout: gemini_cli
+  rounds: [1]
+
 # Values for cost estimates only. Measured in the small paid check of 2026-12-10 (session s006,
 # round 1, 2 replicates; see docs/step4_review.md), with a margin; refined in the Step 6 pilot.
 estimate:
