@@ -373,8 +373,12 @@ def test_estimate_shapes(xcfg, sessions):
 
 
 def test_long_prompt_price_tier(xcfg, sessions):
+    import copy
+
     from stale.estimate import Price, estimate
 
+    xcfg = copy.deepcopy(xcfg)
+    xcfg["estimate"]["tokenizer_factor"] = {"anthropic": 1.0}
     tier = Price(5e-6, 25e-6)
     prices = {m["id"]: Price(1e-6, 5e-6) for m in ex.all_models(xcfg)}
     prices[xcfg["reader"]["id"]] = Price(1e-7, 3e-7)
@@ -382,7 +386,7 @@ def test_long_prompt_price_tier(xcfg, sessions):
     ss = [sessions["s006"]]  # 20K-token session: round 1 is about 20K tokens
     cell = [(HAIKU, "generic")]
     base = estimate(xcfg, ss, prices, the_cells=cell, hit_rate=0, extras=False).rows[0]
-    prices[HAIKU] = Price(1e-6, 5e-6, tiers=((22_000, tier),))  # x1.2 tokenizer: round 1 only
+    prices[HAIKU] = Price(1e-6, 5e-6, tiers=((18_500, tier),))  # only round 1 crosses it
     high = estimate(xcfg, ss, prices, the_cells=cell, hit_rate=0, extras=False).rows[0]
     assert base["long_prompt_calls"] == 0 and high["long_prompt_calls"] == 3  # round 1 x 3 reps
     assert high["compaction_usd"] > 2 * base["compaction_usd"]

@@ -110,13 +110,32 @@ exploratory_retention:
   codex_cli: {kind: recent_user_messages, max_tokens: 20000}
   gemini_cli: {kind: newest_fraction, fraction: 0.30}
 
-# Assumptions for cost estimates only (replaced by pilot measurements in Step 6).
+# Values for cost estimates only. Measured in the small paid check of 2026-12-10 (session s006,
+# round 1, 2 replicates; see docs/step4_review.md), with a margin; refined in the Step 6 pilot.
 estimate:
-  summary_tokens: {default: 2000, gemini_cli: 3500}
-  reasoning_tokens: {none: 0, minimal: 300, low: 1000}
-  # model tokens per tiktoken (o200k) token; matters where a long-prompt price tier exists
-  # (Claude Haiku 5.5: 5x price from 100,000 prompt tokens). Measured in the small check.
-  tokenizer_factor: {anthropic: 1.2}
+  summary_tokens: {default: 1600, gemini_cli: 1600}   # output tokens per call (measured ~400-2,500)
+  reasoning_tokens: {none: 0, minimal: 300, low: 1000}  # fallback by effort level
+  reasoning_tokens_by_model:          # measured averages per call, rounded up
+    google/gemini-3.8-flash: 500
+    google/gemini-3.1-pro-preview: 900
+    anthropic/claude-sonnet-5.5: 100
+    openai/gpt-6.2-sol: 100
+    z-ai/glm-5.3-flash: 200
+  # model tokens per tiktoken (o200k) token: Claude counted 29,589 tokens for 19,830 (1.49x);
+  # the other models were within 4%. Matters for price and for Haiku 5.5's long-prompt tier
+  # (5x price from 100,000 prompt tokens).
+  tokenizer_factor: {anthropic: 1.49}
+  # share of repeatable prefixes served from cache, relative to the best possible (measured)
+  cache_hit_rate:
+    default: 0.8
+    anthropic/claude-haiku-5.5: 0.95
+    anthropic/claude-sonnet-5.5: 0.95
+    openai/gpt-6-luna: 0.5
+    openai/gpt-6.2-sol: 0.9
+    google/gemini-3.8-flash: 0.6
+    google/gemini-3.1-pro-preview: 0.6
+    deepseek/deepseek-v4.1-flash-1017: 0.9
+    qwen/qwen4-35b-a3b: 0.9
   length_retry_rate: 0.3
   reader_output_tokens: 400
   judge_input_overhead_tokens: 2500

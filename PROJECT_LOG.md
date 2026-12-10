@@ -313,4 +313,18 @@ Available credit: about $340. The earlier rough figure for plan A ($350–400) w
 **Next:** the small paid check (`run_compaction.py --preset smoke`, about $0.80; reader about
 $0.02), after the researcher's approval, run on the researcher's laptop.
 
-**Spending so far:** Step 3 $1.9094; Step 4 $0.00.
+**Small paid check (2026-12-10, researcher's laptop, session s006, round 1, 2 replicates):**
+- Full-history reader baseline: $0.0161 (3 calls); 38 of 38 answers correct.
+- Compaction check (`--preset smoke`): $0.4840 (48 calls; estimate was $0.80). 36 summaries, none
+  empty, cut off or with leftover thinking text.
+- Reader on those summaries: $0.0097 (36 calls).
+- Measured: Claude counts 1.49x more tokens than tiktoken (so Haiku 5.5's 80K-session round-1
+  calls pass 100K tokens and cost 5x); caching close to the best possible for Claude, GPT-6.2 Sol,
+  DeepSeek and Qwen, about 60% of it for Gemini and 50% for GPT-6 Luna; reasoning tokens far below
+  the assumption (Gemini 3.8 Flash ~500, Gemini 3.1 Pro ~900 per call, others ~0); OpenRouter
+  sent DeepSeek and Qwen calls to several providers that cost 2-3x the listed price.
+- Claude Haiku 5.5 with the Gemini CLI prompt refused the check call ("I won't reproduce or revise
+  that snapshot..."), so its final summary was a short chat reply. Gemini CLI keeps the check
+  answer, so this is kept as the tool would; the first snapshots are saved in `runs/cache`.
+
+**Spending so far:** Step 3 $1.9094; Step 4 $0.5098.

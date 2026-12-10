@@ -126,6 +126,19 @@ def _effort(cfg: dict, model: str) -> str:
     return (model_entry(cfg, model).get("reasoning") or {}).get("effort", "none")
 
 
+def reasoning_tokens(cfg: dict, model: str) -> int:
+    """Reasoning tokens per call: measured per model where known, else by effort level."""
+    est = cfg["estimate"]
+    by_model = est.get("reasoning_tokens_by_model") or {}
+    if model in by_model:
+        return by_model[model]
+    return est["reasoning_tokens"][_effort(cfg, model)]
+
+
+def _get(value, model: str, default: float) -> float:
+    return value.get(model, value.get("default", default)) if isinstance(value, dict) else value
+
+
 def compaction_tally(cfg: dict, sessions: list[dict], cnt: Counter, model: str, prompt: str,
                      shared_round1: int, replicates: int, rounds: int, hit_rate: float,
                      tier_at: int | None = None, factor: float = 1.0) -> Tally:
@@ -140,19 +153,21 @@ def compaction_tally(cfg: dict, sessions: list[dict], cnt: Counter, model: str, 
     p = cfg["prompts"][prompt]
     t = cfg["_texts"]
     summ = est["summary_tokens"].get(prompt, est["summary_tokens"]["default"])
-    out_per_call = summ + est["reasoning_tokens"][_effort(cfg, model)]
+    out_per_call = summ + reasoning_tokens(cfg, model)
     gem = p["layout"] == "gemini_cli"
-    system = cnt.text(t[prompt + ":system"] if gem else cfg["compaction_system"]) + OVERHEAD
-    final = cnt.text(t["gemini_first"] if gem else t[prompt]) + OVERHEAD
+    # input sizes in the model's own tokens (factor: its tokens per tiktoken token)
+    system = (cnt.text(t[prompt + ":system"] if gem else cfg["compaction_system"]) + OVERHEAD) \
+        * factor
+    final = (cnt.text(t["gemini_first"] if gem else t[prompt]) + OVERHEAD) * factor
     retry = est["length_retry_rate"] if p.get("matched_to") else 0.0
     root = Tally()
     for s in sessions:
         for k in range(1, rounds + 1):
-            seg = cnt.messages(segment_messages(s, k))
+            seg = cnt.messages(segment_messages(s, k)) * factor
             carry = 0 if k == 1 else summ + 30 + (12 if gem else 0)
             prefix = system + carry + seg
             extra = summ if (gem or retry) else 0  # second pass / retry also send a summary
-            long = tier_at is not None and (prefix + final + extra) * factor >= tier_at
+            long = tier_at is not None and (prefix + final + extra) >= tier_at
             tal = root.high() if long else root
             for _ in range(replicates):
                 # first pass
@@ -217,7 +232,7 @@ def baseline_tally(cfg: dict, sessions: list[dict], cnt: Counter, rounds: int,
 
 def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: str = "full",
              include_exploratory: bool = True, replicates: int | None = None,
-             rounds: int | None = None, hit_rate: float = 0.8,
+             rounds: int | None = None, hit_rate: float | dict = 0.8,
              model_swap: dict[str, str] | None = None,
              the_cells: list[tuple[str, str]] | None = None,
              extras: bool = True) -> Estimate:
@@ -234,8 +249,8 @@ def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: st
         if cfg["prompts"][p]["layout"] != "gemini_cli":
             shared[m] = shared.get(m, 0) + 1
     reader = cfg["reader"]["id"]
-    r_out = est["reader_output_tokens"] + est["reasoning_tokens"][cfg["reader"]["reasoning"]
-                                                                  ["effort"]]
+    r_out = est["reader_output_tokens"] + (est.get("reasoning_tokens_by_model") or {}).get(
+        reader, est["reasoning_tokens"][cfg["reader"]["reasoning"]["effort"]])
     judge = est["judge_price_model"]
     out = Estimate()
     for m, p in the_cells:
@@ -243,7 +258,8 @@ def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: st
         n_shared = replicates if gem else shared[m] * replicates
         tiers = prices[m].tiers
         factor = est.get("tokenizer_factor", {}).get(family_of(m), 1.0)
-        comp = compaction_tally(cfg, sessions, cnt, m, p, n_shared, replicates, rounds, hit_rate,
+        comp = compaction_tally(cfg, sessions, cnt, m, p, n_shared, replicates, rounds,
+                                _get(hit_rate, m, 0.8),
                                 tier_at=tiers[0][0] if tiers else None, factor=factor)
         rd = reader_tally(cfg, sessions, cnt, p, replicates, rounds, r_out)
         summ = est["summary_tokens"].get(p, est["summary_tokens"]["default"])
@@ -284,14 +300,16 @@ def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: st
     self_usd = 0.0
     for m, p in the_cells:
         rd = reader_tally(cfg, sessions, cnt, p, replicates, rounds,
-                          est["reader_output_tokens"] + est["reasoning_tokens"][_effort(cfg, m)])
+                          est["reader_output_tokens"] + reasoning_tokens(cfg, m))
         self_usd += rd.cost(prices[m], use_cache=False) * drop_share
     out.extras.append({"item": f"Self-reading for H5 (after scoring; assumes {drop_share:.0%} of "
                                "summaries have a dropped slot)", "usd": self_usd})
     out.notes.append(f"Token counts approximated at {cnt.chars_per_token:.2f} characters per "
                      "token (calibrated on the sessions' tiktoken counts).")
-    out.notes.append(f"Caching figures assume {hit_rate:.0%} of repeatable prefixes are served "
-                     "from cache.")
+    hr = (", ".join(f"{k}: {v:.0%}" for k, v in hit_rate.items())
+          if isinstance(hit_rate, dict) else f"{hit_rate:.0%}")
+    out.notes.append(f"Caching figures assume this share of repeatable prefixes is served from "
+                     f"cache: {hr}.")
     return out
 
 
