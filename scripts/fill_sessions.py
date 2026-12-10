@@ -18,7 +18,7 @@ import argparse
 import asyncio
 import time
 
-from _common import PLACEHOLDER, RUNS, SESSIONS, load_cfg, load_skeletons, write_json
+from _common import PLACEHOLDER, ROOT, RUNS, SESSIONS, load_cfg, load_skeletons, write_json
 
 from stale import checks, tokens
 from stale.filler import LLMFiller, TemplateFiller, estimate_cost, fill_session
@@ -134,7 +134,8 @@ def main() -> None:
         print("Cancelled. Nothing was spent.")
         return
 
-    client = OpenRouterClient(runs_dir=RUNS, max_usd=args.max_usd, prices=prices)
+    client = OpenRouterClient(runs_dir=RUNS, max_usd=args.max_usd, prices=prices,
+                              env_path=ROOT / ".env")
     writer = LLMFiller(client, fcfg)
     started = utc_now()
     conc = args.concurrency or fcfg["concurrency"]

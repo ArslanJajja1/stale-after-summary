@@ -128,3 +128,28 @@ def test_full_session_with_fake_llm(dataset, cfg, tmp_path):
     assert not any("tokens (" in w for w in warns)  # lengths within 10% of target
     assert sess["filler"]["calls"] == client.spend.calls > 0
     assert (tmp_path / "spend.jsonl").exists()
+
+
+def test_facts_are_embedded_in_ordinary_messages(dataset, cfg):
+    """Review A2: facts sit inside normal user messages, never two mentions of one chain."""
+    sess = asyncio.run(fill_session(dataset[5], TemplateFiller()))
+    n_fact_msgs = 0
+    for seg in sess["segments"]:
+        for m in seg["messages"]:
+            if m["role"] == "user" and m.get("facts"):
+                n_fact_msgs += 1
+                assert m["kind"] == "fact+filler"
+                assert m["parts"][-1]["kind"] == "filler"
+                chains = [f["chain_id"] for f in m["facts"]]
+                assert len(chains) == len(set(chains))
+            if m["role"] == "assistant" and m.get("facts"):
+                assert m["parts"][0]["kind"] == "ack"
+    assert n_fact_msgs > 0
+
+
+def test_personal_plan_statements_are_rejected_in_user_filler(dataset):
+    lc = LeakChecker(dataset[0])
+    assert lc.problems("We've booked a small place near the beach.", "user")
+    assert lc.problems("My budget is tight this month.", "user")
+    assert not lc.problems("Many people set a budget before they travel.", "user")
+    assert not lc.problems("I booked nothing yet" .replace("I booked", "Have you looked"), "user")

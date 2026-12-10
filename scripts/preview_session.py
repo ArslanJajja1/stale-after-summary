@@ -38,15 +38,24 @@ def render(sess: dict, plain: bool, facts_only: bool) -> str:
             if facts_only and m["kind"] == "filler":
                 continue
             who = "**User:**" if m["role"] == "user" else "**Assistant:**"
-            if m["kind"] == "fact" and not plain:
-                c = chains[m["chain_id"]]
-                ment = c["mentions"][m["mention"]]
-                tag = (f"`FACT {c['chain_id']} | {c['type']} {TYPE_NAMES[c['type']]}"
-                       f"{' | ' + c['style'] if c['style'] else ''} | mention "
-                       f"{m['mention'] + 1}/{len(c['mentions'])} | at "
-                       f"{ment.get('actual_frac', ment['target_frac']):.0%} of segment`")
-                out += [tag, ""]
-            out += [f"{who} {m['content']}", ""]
+            if plain or m["kind"] == "filler":
+                out += [f"{who} {m['content']}", ""]
+                continue
+            out.append(who)
+            for part in m["parts"]:
+                if part["kind"] == "fact":
+                    c = chains[part["chain_id"]]
+                    ment = c["mentions"][part["mention"]]
+                    out.append(f"`FACT {c['chain_id']} | {c['type']} {TYPE_NAMES[c['type']]}"
+                               f"{' | ' + c['style'] if c['style'] else ''} | mention "
+                               f"{part['mention'] + 1}/{len(c['mentions'])} | at "
+                               f"{ment.get('actual_frac', ment['target_frac']):.0%} of segment`")
+                    out.append(f"**{part['text']}**")
+                elif part["kind"] == "filler" and facts_only:
+                    out.append("*(filler question / answer omitted)*")
+                else:
+                    out.append(part["text"])
+                out.append("")
     if not plain:
         out += ["## Ground truth and probes", "",
                 "| Chain | Slot | Type | Group | Bin | Current state | Probe |",

@@ -427,7 +427,8 @@ def build_session(plan: dict, cfg: dict) -> dict:
     # room (early bin, three mentions) are placed first. If a session cannot be completed,
     # the whole placement is redrawn (deterministically, from the same session RNG).
     gap = {k: pl["min_fact_gap_tokens"] / seg_tokens[k - 1] for k in (1, 2, 3)}
-    mg, lo1 = pl["min_mention_gap"], pl["earliest_frac"]
+    lo1 = pl["earliest_frac"]
+    g_lo, g_hi = (x / seg_tokens[0] for x in pl["mention_gap_tokens"])
     bin_rank = {"early": 0, "middle": 1, "late": 2}
     round1 = [c for c in chains if c["group"] == "round1"]
     round1.sort(key=lambda c: (bin_rank[c["position_bin"]], -len(c["mentions"])))
@@ -450,13 +451,18 @@ def build_session(plan: dict, cfg: dict) -> dict:
         for c in round1:
             n_m = len(c["mentions"])
             lo, hi = bins[c["position_bin"]]
-            last = place(1, max(lo, lo1 + (n_m - 1) * mg), hi)
-            pos[(c["chain_id"], n_m - 1)] = (1, last)
-            upper = last - mg
-            for j in range(n_m - 2, -1, -1):
-                x = place(1, lo1 + j * mg, upper)
-                pos[(c["chain_id"], j)] = (1, x)
-                upper = x - mg
+            for _ in range(400):
+                last = rng.uniform(lo, hi)
+                xs = [last]
+                for _j in range(n_m - 1):
+                    xs.insert(0, xs[0] - rng.uniform(g_lo, g_hi))
+                if xs[0] >= lo1 and all(_far_enough(x, taken[1], gap[1]) for x in xs):
+                    break
+            else:
+                raise PlacementError(f"no room for chain {c['chain_id']}")
+            taken[1] += xs
+            for j, x in enumerate(xs):
+                pos[(c["chain_id"], j)] = (1, round(x, 4))
         for t in plan["round2_pair"]:
             cross = next(c for c in chains if c["group"] == "round2" and c["type"] == t
                          and c["location"] == "cross")
@@ -489,6 +495,12 @@ def build_session(plan: dict, cfg: dict) -> dict:
     for c in chains:
         for m in c["mentions"]:
             m["segment"], m["target_frac"] = pos[(c["chain_id"], m["idx"])]
+        first, last = c["mentions"][0], c["mentions"][-1]
+        if len(c["mentions"]) > 1 and first["segment"] == last["segment"]:
+            c["span_tokens"] = round((last["target_frac"] - first["target_frac"])
+                                     * seg_tokens[last["segment"] - 1])
+        else:
+            c["span_tokens"] = None  # single mention, or crosses a compaction boundary
 
     # --- fact turns per segment, in order ---------------------------------------------
     # Filler is written later as one continuous stream per segment; each fact turn is then
