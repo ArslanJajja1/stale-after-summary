@@ -10,9 +10,9 @@ section.
 | 1 | Research questions and hypotheses | Introduction draft; Appendix A | **Approved 2026-12-10** (tag `step-1-approved`) |
 | 2 | Related-work review | Related Work; verified references | **Approved 2026-12-10** (tag `step-2-approved`) |
 | 3 | Conversation generator | Benchmark Design | **Approved 2026-12-10** (tag `step-3-approved`) |
-| 4 | Experiment design (models, prompts, controls) | Experimental Setup | **In progress** (branch `step-4`) |
+| 4 | Experiment design (models, prompts, controls) | Experimental Setup | **Approved 2026-12-11** (tag `step-4-approved`) |
 | 5 | Scoring and judge validation | Setup; judge appendix | Not started |
-| 6 | Pilot run (about $10 to $15) | Appendix: pilot and costs | Not started |
+| 6 | Pilot run (about $6) | Appendix: pilot and costs | Not started |
 | 7 | Full experiments | (results saved) | Not started |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | Not started |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
@@ -24,6 +24,14 @@ section.
 | --- | --- | --- | --- |
 | 2026-12-10 | Filler pilot, 2 development sessions (s006, s079), `tencent/hy4-flash`, 73 calls | 0.0196 | 0.0196 |
 | 2026-12-10 | Filler for all 120 sessions (pilot sessions rewritten with final code), 7,605 calls | 1.8898 | 1.9094 |
+| 2026-12-10 | Step 4: full-history reader check, s006 (Together), 3 calls | 0.0161 | 1.9255 |
+| 2026-12-10 | Step 4: compaction smoke check, s006 (`--preset smoke`), 48 calls | 0.4840 | 2.4095 |
+| 2026-12-10 | Step 4: reader on the smoke summaries, 36 calls | 0.0097 | 2.4192 |
+| 2026-12-10 | Step 4: provider and tier check (`--preset tiers`; includes $0.0796 for Haiku on s022) | 0.2827 | 2.7019 |
+| 2026-12-10 | Step 4: Batch API tests (all refused by the host) | 0.0000 | 2.7019 |
+| 2026-12-10 | Step 4: full-history reader on Z.ai, s006 | 0.0139 | 2.7158 |
+| 2026-12-10 | Step 4: reader host comparison, 5 development sessions, Together | 0.1348 | 2.8506 |
+| 2026-12-10 | Step 4: reader host comparison, 5 development sessions, Z.ai | 0.0794 | 2.9300 |
 
 ## Setup notes (2026-12-09)
 
@@ -368,3 +376,21 @@ gave an old value once, Z.ai three times (plus one blended answer), out of 190 a
 The reader is fixed to Together (PREREGISTRATION 13.2 item 13).
 
 **Spending so far:** Step 3 $1.9094; Step 4 $1.0206.
+
+**Second senior review (2026-12-11, `docs/step4_review.md`):** OpenRouter model IDs are aliases
+that responses do not resolve, so the dated version of all 9 models is fixed in PREREGISTRATION
+13.2 item 14 and every paid script stops if an ID now points to another version. Concerns for
+later steps: judge validation per revision type (Step 5); OSF registration after Step 5 and
+before any test session is used; Gemini CLI results reported per model; a serving table (host,
+tier, precision); run the main study in one short window; rubric must count "current value +
+mention of the old one" as correct.
+
+**Researcher's decisions (2026-12-11):**
+- Add the exploratory Gemini CLI first-draft check: the round-1 first draft (before the check
+  call) is judged and read like the final summary, for every model run with the Gemini CLI
+  prompt. PREREGISTRATION 13.2 item 15, before any test data. Compaction records now keep
+  `first_draft`; `run_reader.py --condition first_draft`. Estimated cost about $4 (Mistral Large
+  as judge). Whole study now about $208 with Mistral Large, about $155–180 with a cheaper judge.
+- 90 offline tests pass.
+
+**Approval:** approved by the researcher on 2026-12-11.
