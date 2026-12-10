@@ -9,7 +9,7 @@ section.
 | --- | --- | --- | --- |
 | 1 | Research questions and hypotheses | Introduction draft; Appendix A | **Approved 2026-12-10** (tag `step-1-approved`) |
 | 2 | Related-work review | Related Work; verified references | **Approved 2026-12-10** (tag `step-2-approved`) |
-| 3 | Conversation generator | Benchmark Design | **Next** |
+| 3 | Conversation generator | Benchmark Design | **Draft ready for review** (branch `step-3`) |
 | 4 | Experiment design (models, prompts, controls) | Experimental Setup | Not started |
 | 5 | Scoring and judge validation | Setup; judge appendix | Not started |
 | 6 | Pilot run (about $10 to $15) | Appendix: pilot and costs | Not started |
@@ -132,3 +132,36 @@ SHA-256 of `paper/sections/related_work.tex`:
 SHA-256 of `paper/refs.bib`:
 `2e2480ccc0160ce26ec4f61b32f3434e8e9293dc66c2e855ec7304df449c036a`.
 The researcher creates the tag `step-2-approved` on that commit from GitHub.
+
+## Step 3: Conversation generator (2026-12-10)
+
+**Decisions from the researcher:** AI-written filler; the 5 topics; paid runs on the
+researcher's laptop with the OpenAI Python library pointed at OpenRouter.
+
+**Built:**
+- `src/stale/`: fact library (100 slots: 8 value, 7 rule, 5 item per topic, all fictional),
+  sentence templates, skeleton generator, OpenRouter client (cache, cost ledger, spending
+  cap, retries), AI filler with a leak filter, checks.
+- `scripts/`: `check_setup.py` (free), `make_skeletons.py` (free), `fill_sessions.py` (paid,
+  with `--dry-run`, `--max-usd` and a typed "yes"), `check_sessions.py`, `preview_session.py`,
+  `make_figures.py`.
+- `data/skeletons/`: the 120 session skeletons (24 dev, 96 test), `index.csv`, `stats.json`.
+- `tests/`: 48 tests, all passing.
+- `configs/generation.yaml`; `requirements.txt`.
+- Paper: Section 3 (Benchmark Design) with Table 2 (revision types), Table 3 (dataset),
+  Figure 2 (session layout from a real skeleton); Appendix B lists two clarifications.
+- `PREREGISTRATION.md` Section 13: finalized design details (13.1) and two dated
+  clarifications (13.2). Sections 1 to 12 are unchanged.
+- Notes: `docs/step3_design.md`; Windows guide: `docs/RUNNING_ON_WINDOWS.md`.
+
+**Key numbers:** 1,200 round-1 chains (150 per type), 480 round-2 chains, 3,560 fact turns,
+4,560 probes per compaction condition, 9.6M tokens.
+
+**Offline test:** all 120 sessions filled with placeholder text passed every check
+(no leaks, lengths within 1%, median position drift 0.2%).
+
+**Still to do in Step 3 (needs the researcher's laptop):**
+1. Free setup check (`python scripts\check_setup.py`).
+2. Choose the filler model from the real price list; record it in the pre-registration
+   (Section 13.1) before the filler run.
+3. Paid filler pilot on 2 development sessions (estimated a few cents), after cost approval.

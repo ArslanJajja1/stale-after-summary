@@ -28,3 +28,7 @@ paper/*.toc
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# generated locally, not part of the dataset
+data/sessions_placeholder/
+results/previews/

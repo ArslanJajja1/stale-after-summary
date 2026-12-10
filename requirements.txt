@@ -1,0 +1,9 @@
+# Python 3.10 or newer
+openai>=1.40
+httpx>=0.27
+python-dotenv>=1.0
+pyyaml>=6.0
+tiktoken>=0.7
+# tests and figures
+pytest>=8.0
+matplotlib>=3.8
