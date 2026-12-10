@@ -34,7 +34,7 @@ from _common import RUNS, ROOT, confirm_spend, git_commit, load_sessions, write_
 from stale.batch import BatchError, BatchRunner, worst_case_usd
 from stale.estimate import Counter, effective_prices, load_prices
 from stale.experiment import (history_until, load_experiment, probes_for, reader_messages,
-                              reader_settings, retained_messages)
+                              reader_settings, retained_messages, version_problems)
 from stale.llm import OpenRouterClient, content_text, load_latest_prices, utc_now
 from stale.runner import Runner, collect_batch_calls, read_json, write_from_cache
 
@@ -63,6 +63,8 @@ def parse_args():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--max-usd", type=float)
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--allow-new-version", action="store_true",
+                    help="run even if the reader's ID now points to a newer dated version")
     return ap.parse_args()
 
 
@@ -80,6 +82,10 @@ def main() -> None:
     prices, raw, fetched = load_prices(snap)
     raw_prices = prices
     prices = effective_prices(cfg, prices)  # fixed hosts' prices
+    changed = version_problems(cfg, raw, [cfg["reader"]["id"]])
+    if changed and not args.allow_new_version and not args.dry_run:
+        raise SystemExit("Stopped: " + "; ".join(changed) + ". A model change must be logged in "
+                         "the pre-registration first (or use --allow-new-version).")
     cnt = Counter(list(sessions.values()))
     est_out = cfg["estimate"]["reader_output_tokens"] + \
         cfg["estimate"]["reasoning_tokens_by_model"].get(cfg["reader"]["id"], 200)

@@ -15,7 +15,8 @@ import sys
 from _common import RUNS
 
 from stale.estimate import load_prices
-from stale.experiment import EFFORT_ORDER, all_models, family_of, load_experiment
+from stale.experiment import (EFFORT_ORDER, all_models, family_of, load_experiment,
+                              version_problems)
 from stale.llm import load_latest_prices
 
 
@@ -163,6 +164,8 @@ def main() -> int:
         notes.append(f"{mid:38} reasoning {want:7} (allowed: {', '.join(efforts) or 'n/a'}; "
                      f"mandatory: {r.get('mandatory')})  ${prices[mid].inp * 1e6:.3f}/"
                      f"${prices[mid].out * 1e6:.3f} per 1M")
+    for c in version_problems(cfg, raw, [m["id"] for m in all_models(cfg)] + [cfg["reader"]["id"]]):
+        problems.append("version changed: " + c)
     for m in cfg["models"]["flagship"]:
         if m["prompt"] not in cfg["prompts"]:
             problems.append(f"{m['id']}: unknown prompt {m['prompt']}")

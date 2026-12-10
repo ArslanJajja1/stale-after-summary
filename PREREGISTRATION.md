@@ -449,4 +449,13 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     superseded value once and Z.ai three times (all three on one reversion chain), plus one
     blended answer. Both hosts charge the same price. Reason: the full-history reader is the
     upper bound and decides exclusions (10), so the host with fewer such errors was chosen.
+14. **2026-12-10, model versions, before any test data.** OpenRouter model IDs are aliases, and
+    responses report only the alias. The dated version each ID pointed to on 2026-12-10 is fixed
+    for the study: anthropic/claude-haiku-5.5-20261007, openai/gpt-6-luna-20260922,
+    google/gemini-3.8-flash-20260902, deepseek/deepseek-v4.1-flash-20261017,
+    qwen/qwen4-35b-a3b-20261203, anthropic/claude-sonnet-5.5-20260928,
+    openai/gpt-6.2-sol-20261117, google/gemini-3.1-pro-preview-20260219, and the reader
+    z-ai/glm-5.3-flash-20260826. Before every paid run the scripts compare these with OpenRouter's
+    current model list and stop if any ID now points to another version; any such change is
+    logged here before data are collected with it.
 

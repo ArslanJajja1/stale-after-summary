@@ -215,6 +215,19 @@ def reasoning_for(cfg: dict, model: str) -> dict:
     return dict(model_entry(cfg, model).get("reasoning") or {})
 
 
+def version_problems(cfg: dict, raw_models: dict, models: list[str]) -> list[str]:
+    """Models whose OpenRouter ID now points to another dated version than the design's."""
+    expected = {m["id"]: m.get("version") for m in all_models(cfg)}
+    expected[cfg["reader"]["id"]] = cfg["reader"].get("version")
+    out = []
+    for m in models:
+        want = expected.get(m)
+        have = (raw_models.get(m) or {}).get("canonical_slug")
+        if want and have and want != have:
+            out.append(f"{m}: the design uses {want}, but OpenRouter now serves {have}")
+    return out
+
+
 def routing(provider: str | None, service_tier: str | None) -> dict:
     out = {}
     if provider:

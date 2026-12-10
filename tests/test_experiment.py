@@ -426,3 +426,10 @@ def test_plan_parts(xcfg):
     assert ("anthropic/claude-sonnet-5.5", "anthropic_api") in parts["extension"]
     assert len(parts["extension"]) == 7 + 3
     assert len(xcfg["plan"]["extension_sessions"]) == 16
+
+
+def test_version_guard(xcfg):
+    raw = {HAIKU: {"canonical_slug": "anthropic/claude-haiku-5.5-20261007"},
+           LUNA: {"canonical_slug": "openai/gpt-6-luna-20270101"}}
+    probs = ex.version_problems(xcfg, raw, [HAIKU, LUNA, "z-ai/glm-5.3-flash"])
+    assert len(probs) == 1 and "gpt-6-luna-20270101" in probs[0]

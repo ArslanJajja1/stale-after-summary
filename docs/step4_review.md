@@ -73,3 +73,67 @@ and the reader runs on one fixed host chosen by a comparison. The study is ready
 
 Step 4: $1.0206 (small check $0.4840; reader checks $0.0097, $0.0161, $0.0139, $0.1348, $0.0794;
 provider check $0.2827; batch tests $0). Project total: $2.93.
+
+---
+
+# Second senior review (2026-12-11)
+
+A fresh pass over the design, the code and the checks, looking for problems not caught above.
+
+## Strengths
+
+- Each production prompt runs with its tool's real procedure, checked line by line against the
+  source code; the prompt x model grid separates the prompt's effect from the model's.
+- Strong controls: length-matched control, full-history and no-history baselines, an exclusion
+  rule, three replicates, and a test set that no check has touched (all checks used
+  development sessions).
+- Careful engineering: fixed providers, measured caching, spending caps, saved responses, safe
+  restarts, 89 offline tests.
+- Every change was logged before any test data, with its reason.
+
+## New problem found and fixed
+
+- **Model names are aliases.** OpenRouter's model IDs point to a dated version, and the
+  responses report only the alias (checked on the saved check runs). A model could change
+  silently between the pilot and the main run. Fixed: the dated version of every model is
+  recorded (13.2 item 14), and every paid run compares it with OpenRouter's current model list
+  and stops if it changed. The paper's wording ("the exact model version returned") is corrected.
+
+## Concerns, most important first
+
+1. **The judge is now the biggest risk, for quality and budget.** Step 5 must validate it on
+   blind hand labels (κ ≥ 0.70) and should also check its labels per revision type, because an
+   overall κ can hide a type it gets wrong. With Mistral Large the study would cost about $205.
+2. **Register on OSF soon.** Items 6–14 are all before data, but reviewers will compare the
+   registration timestamp with the data dates. Register after Step 5 (when the judge is fixed)
+   and in any case before any test session is used.
+3. **Gemini CLI's procedure on non-Gemini models.** In practice Gemini CLI runs only Gemini
+   models. Its check call made Claude Haiku refuse and replace the summary with a chat reply, so
+   the Gemini CLI x Claude result partly measures this interaction. Recommendation: report
+   Gemini CLI results per model, and add a cheap exploratory check that scores the first-pass
+   snapshots of round 1 (already saved; about $2–5).
+4. **Serving is part of the "model".** Some models run in a Flex tier and on third-party hosts
+   (DeepSeek on DeepInfra at fp8; Qwen's Flex host does not state its precision). Report a
+   serving table (host, tier, precision) in the appendix, and phrase results as "model as
+   served".
+5. **Short-lived versions.** Qwen4 35B came out 8 days ago and Gemini 3.1 Pro is a preview; both
+   are the most likely to change or be retired. Run the main study in one short window.
+6. **Unequal coverage.** The extension models cover 16 sessions; compare them only where the
+   difference is large, and show their wider intervals.
+7. **Reader answers often mention the old value** ("$16,000, updated from $19,200"), even when
+   right. The judge's rubric must count "current value + mention of the old one" as correct and
+   a primary old value as stale, or "both" labels will be inflated.
+8. **Reader host choice rests on small numbers** (1 vs 3 errors in 190). It costs nothing and was
+   made before test data, but the paper should describe it plainly, not as a quality ranking.
+
+## Minor
+
+- "Native pairing" in the core means "same company", not the tool's default model (Haiku and
+  GPT-6 Luna are not the tools' defaults); the flagship pairings cover the defaults.
+- Flex tiers can refuse calls when busy; failures are retried and logged. Report failure rates
+  per model.
+
+## Verdict
+
+Ready for approval. Points 1–2 belong to Step 5; point 3's extra check needs the researcher's
+decision (it adds about $2–5); points 4–8 are wording and reporting in later steps.

@@ -305,7 +305,8 @@ def quality_report(out: Path, models: list[str] | None = None) -> dict:
                 rep["length_missed"].append(name)
             rep["words"].setdefault(f"{c['model']} {c['prompt']}", []).append(rd["words"])
             for call in rd["calls"]:
-                key = f"{c['model']} -> {call.get('provider')} ({call.get('service_tier')})"
+                key = (f"{c['model']} -> {call.get('model_resolved')} @ {call.get('provider')} "
+                       f"({call.get('service_tier')})")
                 rep["served_by"][key] = rep["served_by"].get(key, 0) + 1
             rt = [call.get("reasoning_tokens") or 0 for call in rd["calls"]]
             rep["reasoning_tokens"].setdefault(c["model"], []).extend(rt)

@@ -93,7 +93,8 @@ by the same provider, without fallback, and where the provider offers a lower-pr
 \emph{Flex} tier (the same model at a lower price), we use it; the serving provider and tier of
 every call are recorded. Following the pre-registration, we use each model's default
 temperature and turn reasoning off; where a model cannot turn it off, we set the lowest level it
-allows. Every request and response is stored, including the exact model version returned.
+allows. Every request and response is stored. Because OpenRouter model names are aliases, we
+record the dated model version each name pointed to and stop a run if it changes.
 
 \begin{table}[t]
 \centering

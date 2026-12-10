@@ -43,7 +43,7 @@ from _common import RUNS, ROOT, confirm_spend, git_commit, load_sessions, write_
 from stale import tokens
 from stale.estimate import effective_prices, estimate, load_prices
 from stale.experiment import (load_experiment, model_entry, plan_parts, prompt_replicates,
-                              request_options)
+                              request_options, version_problems)
 from stale.llm import OpenRouterClient, fetch_models, load_latest_prices, save_models_snapshot, \
     utc_now
 from stale.runner import Runner, cache_report, quality_report
@@ -78,6 +78,8 @@ def parse_args():
     ap.add_argument("--dry-run", action="store_true", help="show the cost estimate and stop")
     ap.add_argument("--max-usd", type=float, help="spending cap for this run (required if paid)")
     ap.add_argument("--overwrite", action="store_true", help="redo chains already written")
+    ap.add_argument("--allow-new-version", action="store_true",
+                    help="run even if a model ID now points to a newer dated version")
     return ap.parse_args()
 
 
@@ -193,8 +195,16 @@ def main() -> None:
     missing = [m for m in models if m not in prices_simple]
     if missing:
         raise SystemExit(f"Not in OpenRouter's model list: {', '.join(missing)}")
-    prices, _, fetched = load_prices(snap)
+    prices, raw, fetched = load_prices(snap)
     eprices = effective_prices(cfg, prices)
+    changed = version_problems(cfg, raw, models)
+    if changed:
+        print("Model version changed since the design was fixed:")
+        for c in changed:
+            print("  " + c)
+        if not args.allow_new_version:
+            raise SystemExit("Stopped. Tell Claude: a model change must be logged in the "
+                             "pre-registration before running (or use --allow-new-version).")
 
     usd = usd_nc = calls = 0.0
     for label, ss, cs in groups:
