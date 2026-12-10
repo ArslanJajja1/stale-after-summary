@@ -63,9 +63,15 @@ def check_endpoints(cfg: dict) -> int:
         saved[mid] = data
         rows = _endpoint_rows(data)
         entry = next((m for m in all_models(cfg) if m["id"] == mid), None)
-        want_p = entry.get("provider") if entry else (cfg["reader"].get("batch_provider")
-                                                       if mid.endswith(":batch") else None)
-        want_t = entry.get("service_tier") if entry else None
+        rd = cfg["reader"]
+        if entry:
+            want_p, want_t = entry.get("provider"), entry.get("service_tier")
+        elif mid == rd["id"]:
+            want_p, want_t = rd.get("provider"), rd.get("service_tier")
+        elif mid == rd["id"] + ":batch" and rd.get("mode") == "batch":
+            want_p, want_t = rd.get("batch_provider"), None
+        else:
+            want_p, want_t = None, None
         match = []
         for e in rows:
             tag = (e.get("tag") or "").lower()

@@ -334,7 +334,7 @@ def test_reader_and_baselines_run(tmp_path, xcfg, sessions):
     st = ex.reader_settings(xcfg)
     assert st == {"model": "z-ai/glm-5.3-flash", "temperature": 0,
                   "reasoning": {"effort": "low"}, "max_tokens": xcfg["reader"]["max_tokens"],
-                  "routing": {"provider": {"only": [xcfg["reader"]["batch_provider"]],
+                  "routing": {"provider": {"only": [xcfg["reader"]["provider"]],
                                            "allow_fallbacks": False}}}
     res = asyncio.run(ex.run_reader(c, xcfg, s, comp, st))
     assert [len(r["answers"]) for r in res["rounds"]] == [10, 14, 14]

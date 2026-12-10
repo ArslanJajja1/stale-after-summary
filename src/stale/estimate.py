@@ -72,6 +72,9 @@ def effective_prices(cfg: dict, prices: dict[str, Price]) -> dict[str, Price]:
     reader = cfg["reader"]["id"]
     if cfg["reader"].get("mode") == "batch" and reader + ":batch" in prices:
         out[reader] = prices[reader + ":batch"]
+    elif cfg["reader"].get("price") and reader in prices:
+        i, o, c = cfg["reader"]["price"]
+        out[reader] = Price(i / 1e6, o / 1e6, c / 1e6)
     return out
 
 

@@ -114,8 +114,13 @@ reader:
   temperature: 0
   reasoning: {effort: low}      # this model cannot turn reasoning off; low is its minimum
   max_tokens: 8000
-  mode: batch                    # all reader calls go through the Batch API
-  batch_provider: together       # the cheapest batch host ($0.023 / $0.068 per 1M, 2026-12-10)
+  # Normal calls on one fixed host. (The Batch API was planned, but its only cheap host,
+  # Together, refused every batch on 2026-12-10, even a one-word request.)
+  mode: sync
+  provider: z-ai                 # the model's maker (fp8); same price as Together
+  service_tier: null
+  price: [0.15, 0.50, 0.03]      # per 1M tokens, Z.ai endpoint, 2026-12-10
+  batch_provider: together       # only used if mode is batch
   probe_order_seed: 20261210
   summary_ack: "Thanks, I have read the summary."   # fixed model turn after the summary
 

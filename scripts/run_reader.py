@@ -14,10 +14,10 @@ Conditions:
                 for the exclusion rule, pre-registration 10)
   no_history    baseline: no summary at all (guessing level)
 
-The fixed reader goes through OpenRouter's Batch API (about half price; results usually come
-back within minutes to an hour, rarely up to a day). The script waits and checks every minute.
-If you stop it, run the same command again: it finds the batches already sent and never sends
-them twice. --sync uses normal calls instead.
+The fixed reader uses normal calls on one fixed host (configs/experiment.yaml, reader). If the
+reader's mode is set to "batch", it goes through OpenRouter's Batch API instead: the script
+waits and checks every minute, and if you stop it and run the same command again, it finds the
+batches already sent and never sends them twice. --sync forces normal calls.
 
   --mode single asks one probe per call (pilot check of batched vs. single probes, prereg. 6.3).
   --reader self lets each compactor model read its own summaries (H5; normal calls).
@@ -32,7 +32,7 @@ import time
 from _common import RUNS, ROOT, confirm_spend, git_commit, load_sessions, write_json
 
 from stale.batch import BatchError, BatchRunner, worst_case_usd
-from stale.estimate import Counter, load_prices
+from stale.estimate import Counter, effective_prices, load_prices
 from stale.experiment import (history_until, load_experiment, probes_for, reader_messages,
                               reader_settings, retained_messages)
 from stale.llm import OpenRouterClient, content_text, load_latest_prices, utc_now
@@ -75,6 +75,8 @@ def main() -> None:
     if snap is None:
         raise SystemExit("No price list yet. Run:  python scripts/check_setup.py")
     prices, raw, fetched = load_prices(snap)
+    raw_prices = prices
+    prices = effective_prices(cfg, prices)  # fixed hosts' prices
     cnt = Counter(list(sessions.values()))
     est_out = cfg["estimate"]["reader_output_tokens"] + \
         cfg["estimate"]["reasoning_tokens_by_model"].get(cfg["reader"]["id"], 200)
@@ -128,7 +130,7 @@ def main() -> None:
     if use_batch:
         pending = collect_batch_calls(cfg, OUT, RUNS, jobs, log=lambda *a: None)
         reader = cfg["reader"]["id"]
-        bprice = prices.get(reader + ":batch")
+        bprice = raw_prices.get(reader + ":batch")
         if bprice is None:
             raise SystemExit(f"No batch price for {reader} in {snap.name}.")
         usd = sum(cnt.text("".join(content_text(m["content"]) for m in it["request"]["messages"]))
@@ -185,8 +187,9 @@ def main() -> None:
                         usd += cnt.messages(reader_messages(cfg, g, **ctx)) * p.inp + \
                             est_out * p.out
                         calls += 1
+        host = (st.get("routing") or {}).get("provider", {}).get("only", ["any host"])[0]
         print(f"Condition: {args.condition} ({args.mode})  |  reader: {st['model']} "
-              f"(normal calls)")
+              f"(normal calls, host: {host})")
         print(f"About {calls:,} calls  ->  about ${usd:.2f}  (prices from {snap.name})")
         if args.dry_run:
             print("Dry run only: nothing was sent and nothing was spent.")

@@ -443,7 +443,9 @@ def reader_settings(cfg: dict, model: str | None = None, snapshot: dict | None =
     if model is None or model == rc["id"]:
         return {"model": rc["id"], "temperature": rc["temperature"],
                 "reasoning": dict(rc["reasoning"]), "max_tokens": rc["max_tokens"],
-                "routing": routing(rc.get("batch_provider"), None)}
+                "routing": routing(rc.get("batch_provider") if rc.get("mode") == "batch"
+                                   else rc.get("provider"),
+                                   None if rc.get("mode") == "batch" else rc.get("service_tier"))}
     params = (snapshot or {}).get(model, {}).get("supported_parameters") or []
     e = model_entry(cfg, model)
     return {"model": model, "temperature": 0 if "temperature" in params else None,
