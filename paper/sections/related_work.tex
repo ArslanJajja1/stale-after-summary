@@ -1,4 +1,129 @@
-% Section 2: Related work (Step 2)
+% ---------------------------------------------------------------
+% Section 2: Related Work  (drafted in Step 2; revised after internal review;
+% sources verified 2026-12-10)
+% ---------------------------------------------------------------
 \section{Related Work}
 \label{sec:related}
-\todo{Written in Step 2.}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcclccc@{}}
+\toprule
+\textbf{Work} & \textbf{Setting} & \textbf{Comp.} & \textbf{Rev.} & \textbf{Revision kinds} & \textbf{Summary graded} & \textbf{Rep.\ ctrl} & \textbf{Abst.} \\
+\midrule
+Compact-Bench \citep{sun2026compactbench} & coding agents & \yes & \no & -- & detail strings & \no & \no \\
+CompAct-Bench \citep{chen2026compactbench} & search, coding, workspace & \yes & \no & -- & \no & \no & \no \\
+ConPACT \citep{wang2026conpact} & chat, tools, research & \yes & \no & -- & constraints & \no & \no \\
+Compaction Cliff \citep{zerhoudi2026cliff} & agents, medical, retail & \yes & \no & -- & by knowledge type & \no & \no \\
+\citet{salle2026compactionfriendly} & coding and ML agents & \yes & \no & -- & rules & \no & \no \\
+MemoryAgentBench \citep{hu2026memoryagentbench} & memory agents & \no & \yes & overwrite & \no & \no & \no \\
+Supersede \citep{patel2026supersede} & chat memory & capped notes & \yes & update & \no & \no & \no \\
+CompactBench \citep{compactbench2026} & synthetic conversations & \yes & \yes & change, revert, exception, scope & \no & \no & \yes \\
+STALE \citep{chao2026stale} & personal memory & \no & \yes & implicit conflicts & \no & \no & \no \\
+\midrule
+\textbf{Ours} & assistant conversations & \yes & \yes & six types & five labels & \yes & \yes \\
+\bottomrule
+\end{tabular}}
+\caption{How our study relates to the closest prior work. \textbf{Comp.}: studies context
+compaction. \textbf{Rev.}: includes information that changes during the interaction.
+\textbf{Summary graded}: the compacted artifact itself is graded, not only downstream
+answers or task success. \textbf{Rep.\ ctrl}: revised facts are compared with facts
+mentioned equally often at the same positions. \textbf{Abst.}: measures abstention.
+\no\ means not reported or not studied in that work. CompactBench is open-source software
+without an accompanying paper; its entry follows its public documentation.}
+\label{tab:related}
+\end{table*}
+
+\paragraph{Evaluating context compaction.}
+Compaction is now a standard part of agent harnesses \citep{anthropic2025contexteng}, and
+it matters at scale: in 13.5M GitHub Copilot sessions, the 7.8\% of sessions that compact
+account for 44.2\% of all tokens \citep{liu2026compactionbench}. Recent benchmarks measure
+its cost. Compact-Bench pairs full-history and summary-only continuations of coding agents.
+It finds that summaries written by 14 different backbones keep at most 16.0\% of recurring
+task details, against 79.1\% for mechanical extraction \citep{sun2026compactbench}.
+CompAct-Bench compacts successful agent trajectories and reports an average post-compaction
+accuracy of 56.7\% across twelve frontier compactors. It also observes that summaries can
+turn unresolved issues into apparent conclusions \citep{chen2026compactbench}. A study of
+65 compression policies across about 35,000 runs shows that policy rankings change from
+one model to another \citep{satish2026beyond}, and other work examines how recurrent
+compression makes agent execution unstable \citep{min2026trace}. All of these evaluations
+use tasks with a fixed goal, or treat the history as a record of what happened. None asks
+what a summary does when the user changes what is true.
+
+\paragraph{Compaction and memory methods.}
+Methods for compaction optimize compression guidelines from failure analysis
+\citep{kang2026acon}, keep original messages in a store for later recovery
+\citep{kim2026bookmarking}, or prune summary entries that lack a source in the environment
+\citep{min2026sjc}. Recursive summarization has long served as memory for open-domain
+dialogue \citep{wang2025recursive}. Memory systems such as Mem0 maintain extracted facts
+with explicit add, update and delete operations, and delete memories that new information
+contradicts. Its graph variant instead marks outdated relations as invalid
+\citep{chhikara2025mem0}. The supersession ledger we test (Section~\ref{sec:mitigation})
+brings this idea of \emph{marking} superseded information, rather than silently
+overwriting or dropping it, to free-text compaction summaries.
+
+\paragraph{What compaction drops.}
+A second line of work measures specific losses. Only 17\% of user-issued side constraints
+survive compaction on average \citep{wang2026conpact}. Claude Code's compaction prompt,
+run on Sonnet 4.6, keeps 53\% of safety rules after one round and 10\% after five, while
+type-aware retention keeps them \citep{zerhoudi2026cliff}. In real coding sessions,
+instructions about process and scope are dropped about six times more often than feature
+requirements, and fixed-goal benchmarks hide this because agents can re-read their files
+\citep{salle2026compactionfriendly}. Keeping prose verbatim and flagging what was removed
+reduces confident errors in lightweight coding agents \citep{woolford2026transparent}.
+These studies treat a constraint or fact as static: stated once, then kept or lost. We
+study information that changes, where keeping an old value is itself an error.
+
+\paragraph{Revised and stale information.}
+Two statements that give different values for the same fact form an inter-context
+knowledge conflict \citep{xu2024conflicts}. Tracking how an entity's state changes through
+a text is a known challenge for language models \citep{kim2023entity}. Dialogue state
+tracking maintains the current value of each slot as a task-oriented conversation evolves
+\citep{budzianowski2018multiwoz}. We borrow its slot-based view for our fact chains, but
+there is a key difference: a state tracker updates a structured state turn by turn,
+whereas a compactor rewrites free-text state for many turns at once.
+
+For memory agents, MemoryAgentBench includes a conflict-resolution test in which a later
+fact overwrites an earlier one; every evaluated agent stays at or below 7\% on its
+multi-hop version \citep{hu2026memoryagentbench}. Supersede rewrites a 300-character
+notes memory after every session. On the knowledge-update questions of LongMemEval
+\citep{wu2025longmemeval}, it shows a drop from 92\% to 77\% for a frontier model, a gap
+that grows with conversation length, and it proposes training to close the gap
+\citep{patel2026supersede}. Its analysis covers value updates in one memory format,
+scored by question-answering accuracy. The open-source CompactBench leaderboard includes
+probe families in which decisions are changed, reverted or given exceptions, and rule
+scopes widen, narrow or end. It reports a stale-answer rate and ships a ledger-style
+compactor that accumulates state append-only \citep{compactbench2026}. It scores reader
+answers for a fixed target model and has no accompanying paper.
+
+Beyond compaction, agents with long-term memory miss implicit conflicts, with the best
+model at 55.2\% on STALE \citep{chao2026stale}. Explicitly stated preference changes are
+followed almost perfectly, while changes implied by life events are rarely recognized
+\citep{reza2026implicit}. Making memory validity explicit and revocable avoids the prompt
+pollution caused by superseded entries \citep{zhou2026tepa}.
+
+\paragraph{Faithfulness, abstention and multi-turn failure.}
+Abstractive summaries are known to contain content that is unfaithful to their source
+\citep{maynez2020faithfulness}; our \lab{blended} label names one such error for revised
+information. Models also lose reliability over multi-turn conversations, with an average
+drop of 39\% across six tasks \citep{laban2026lost}. Long inputs degrade unevenly, and the
+middle of a context is used least \citep{liu2024lost, hong2025contextrot}. This motivates
+our position and length factors. Training and evaluation incentives push models to guess
+rather than abstain \citep{kalai2025hallucinate}. A lossy memory can make a model state a
+confident wrong value where an empty memory would lead it to abstain
+\citep{kwon2026reclaim}. We test whether the same holds when the missing value is one the
+user revised.
+
+\paragraph{Our position.}
+Table~\ref{tab:related} summarizes the differences. Supersede and MemoryAgentBench show
+that memory agents lose updated information, and CompactBench provides a leaderboard for
+measuring it. To our knowledge, no prior study combines the four elements needed to
+explain when and how this happens for user-revised information under compaction:
+production compaction prompts run across several compactor models; a summary-side label
+for every fact, which separates compactor failures from reader failures; six revision
+types matched with controls that are mentioned equally often, varied factorially in
+position, rounds and cross-boundary location; and hypotheses fixed in advance and tested
+on held-out sessions.

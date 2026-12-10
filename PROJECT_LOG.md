@@ -8,8 +8,8 @@ section.
 | Step | Work | Paper section | Status |
 | --- | --- | --- | --- |
 | 1 | Research questions and hypotheses | Introduction draft; Appendix A | **Approved 2026-12-10** (tag `step-1-approved`) |
-| 2 | Related-work review | Related Work; verified references | **Next** |
-| 3 | Conversation generator | Benchmark Design | Not started |
+| 2 | Related-work review | Related Work; verified references | **Approved 2026-12-10** (tag `step-2-approved`) |
+| 3 | Conversation generator | Benchmark Design | **Next** |
 | 4 | Experiment design (models, prompts, controls) | Experimental Setup | Not started |
 | 5 | Scoring and judge validation | Setup; judge appendix | Not started |
 | 6 | Pilot run (about $10 to $15) | Appendix: pilot and costs | Not started |
@@ -77,9 +77,51 @@ has SHA-256 `41ae09b5fa048d7cdb63904f1a68473554ded4487c3d502373dbaa61d5bbb9ca`.
 
 **Tag note:** Claude's session cannot push git tags to GitHub (blocked by the session proxy).
 The researcher creates the tag `step-1-approved` on that commit from the GitHub website
-(Releases → Draft a new release).
+(Releases → Draft a new release). **Done:** tag `step-1-approved` exists on GitHub (at
+commit `71ac0a6`, the log-only commit right after the merge; `PREREGISTRATION.md` is
+identical at both commits).
 
-**OSF registration DOI:** pending.
+**OSF registration DOI:** pending. OSF was down for maintenance on 2026-12-10; register later.
 
 **Approval:** approved by the researcher on 2026-12-10. `PREREGISTRATION.md` v2 is frozen at
 tag `step-1-approved`.
+
+## Step 2: Related work (2026-12-10)
+
+**Built:**
+- `paper/refs.bib`: 27 references, all checked against their source pages (the "verify"
+  notes are removed). Fixes: Chroma cited as a technical report; DOIs added.
+- `paper/sections/related_work.tex`: four themed paragraphs, a positioning paragraph, and
+  Table 1, which compares 8 works on 7 properties.
+- `paper/sections/introduction.tex`: novelty claim updated for Supersede and CompactBench;
+  contribution 2 reframed as a "testbed built for causal analysis".
+- `docs/step2_related_work_notes.md`: what each new paper means for us, and the
+  implications for later steps.
+
+**Key findings:**
+- **Supersede** (arXiv 2606.27472) and the open-source **CompactBench** overlap with parts
+  of our study. We are still new as a controlled, pre-registered explanation (summary-side
+  labels, matched controls, factorial drivers, production prompts across models,
+  length-matched mitigation). The pre-registration is unaffected.
+- **Implication for Step 3:** implicit revisions must still state the new value
+  (Reza 2026).
+- Two optional exploratory checks for later: CompactBench public cases, and the
+  LongMemEval knowledge-update subset.
+- Allowed domains can be set in claude.ai Settings → Capabilities. Adding `openrouter.ai`
+  may let Claude run experiments directly (to be tested in Step 6).
+
+**Internal review (2026-12-10):** recorded in `docs/step2_review.md`. Fixed:
+- 3 literature gaps: MemoryAgentBench (ICLR 2026), the knowledge-conflict survey (EMNLP
+  2024), and Mem0's update/delete and invalidation operations. Entity tracking (ACL 2023)
+  also added.
+- Table 1: "×" now defined as "not reported or not studied"; MemoryAgentBench row added;
+  CompactBench revision kinds listed.
+- "First" claim hedged.
+- Supersede described fairly, including its training contribution.
+- CompactBench's append-only ledger distinguished from our supersession-marking ledger.
+- Bullets converted to prose.
+- Introduction contribution 4 reworded as a *test* of explicit supersession marking.
+
+Bibliography: 31 entries after review (27 before).
+
+**Approval:** approved by the researcher on 2026-12-10.
