@@ -33,6 +33,9 @@ section.
 - OpenRouter is blocked from both of Claude's sandboxes (cloud workspace and device shell).
   Paid runs therefore execute on the researcher's Windows machine with Python.
 - The paper uses the official ACL LaTeX template, compiled in Claude's cloud workspace.
+- 2026-12-10: the researcher created a **dedicated OpenRouter key for this project** with a
+  spending limit of $200 (the recommended study budget). It lives only in `.env`. All spending
+  for the study is therefore on this key and in `runs/spend.jsonl`.
 
 ## Step 1: Research questions and hypotheses (2026-12-09)
 
