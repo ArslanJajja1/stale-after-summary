@@ -15,7 +15,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .experiment import (cells, history_until, model_entry, probes_for,
+from .experiment import (cells, family_of, history_until, model_entry, probes_for,
                          retained_messages, segment_messages)
 
 OVERHEAD = 4  # tokens per chat message
@@ -27,6 +27,15 @@ class Price:
     out: float
     cache_read: float | None = None
     cache_write: float | None = None
+    # (min_prompt_tokens, Price): a higher price for long prompts (e.g. Claude Haiku 5.5 charges
+    # 5x for prompts of 100,000 tokens or more)
+    tiers: tuple = ()
+
+
+def _price(p: dict) -> Price:
+    return Price(float(p["prompt"]), float(p["completion"]),
+                 float(p["input_cache_read"]) if p.get("input_cache_read") else None,
+                 float(p["input_cache_write"]) if p.get("input_cache_write") else None)
 
 
 def load_prices(snapshot_path: str | Path) -> tuple[dict[str, Price], dict, str]:
@@ -35,11 +44,15 @@ def load_prices(snapshot_path: str | Path) -> tuple[dict[str, Price], dict, str]
     for m in data["data"]:
         p = m.get("pricing") or {}
         try:
-            out[m["id"]] = Price(float(p["prompt"]), float(p["completion"]),
-                                 float(p["input_cache_read"]) if p.get("input_cache_read") else None,
-                                 float(p["input_cache_write"]) if p.get("input_cache_write") else None)
+            price = _price(p)
+            tiers = []
+            for o in p.get("overrides") or []:
+                merged = {**p, **o}
+                tiers.append((int(o["min_prompt_tokens"]), _price(merged)))
+            price.tiers = tuple(sorted(tiers, key=lambda t: t[0]))
         except (KeyError, TypeError, ValueError):
             continue
+        out[m["id"]] = price
         raw[m["id"]] = m
     return out, raw, data.get("fetched_at", "")
 
@@ -68,19 +81,37 @@ class Tally:
     cached: float = 0.0       # input tokens billed at the cache-read price
     written: float = 0.0      # input tokens written to cache (Anthropic charges extra)
     out: float = 0.0
-    calls: int = 0
+    calls: float = 0
+    hi: "Tally | None" = None  # calls whose prompt reaches the model's long-prompt price tier
 
     def add(self, other: "Tally") -> None:
         for k in ("inp", "cached", "written", "out", "calls"):
             setattr(self, k, getattr(self, k) + getattr(other, k))
 
+    def high(self) -> "Tally":
+        if self.hi is None:
+            self.hi = Tally()
+        return self.hi
+
+    def tokens_in(self) -> float:
+        return self.inp + self.cached + (self.hi.tokens_in() if self.hi else 0.0)
+
+    def tokens_out(self) -> float:
+        return self.out + (self.hi.tokens_out() if self.hi else 0.0)
+
+    def n_calls(self) -> float:
+        return self.calls + (self.hi.n_calls() if self.hi else 0.0)
+
     def cost(self, price: Price, use_cache: bool = True) -> float:
         if not use_cache:
-            return (self.inp + self.cached) * price.inp + self.out * price.out
-        read = price.cache_read if price.cache_read is not None else price.inp
-        c = self.inp * price.inp + self.cached * read + self.out * price.out
-        if price.cache_write is not None and price.cache_write > price.inp:
-            c += self.written * (price.cache_write - price.inp)
+            c = (self.inp + self.cached) * price.inp + self.out * price.out
+        else:
+            read = price.cache_read if price.cache_read is not None else price.inp
+            c = self.inp * price.inp + self.cached * read + self.out * price.out
+            if price.cache_write is not None and price.cache_write > price.inp:
+                c += self.written * (price.cache_write - price.inp)
+        if self.hi is not None:
+            c += self.hi.cost(price.tiers[0][1] if price.tiers else price, use_cache)
         return c
 
 
@@ -96,11 +127,14 @@ def _effort(cfg: dict, model: str) -> str:
 
 
 def compaction_tally(cfg: dict, sessions: list[dict], cnt: Counter, model: str, prompt: str,
-                     shared_round1: int, replicates: int, rounds: int, hit_rate: float) -> Tally:
+                     shared_round1: int, replicates: int, rounds: int, hit_rate: float,
+                     tier_at: int | None = None, factor: float = 1.0) -> Tally:
     """Tokens for one (model, prompt) cell over the given sessions.
 
     shared_round1: how many round-1 calls (for this session and model) share the same prefix,
     counting all prompts with the shared layout and all replicates.
+    tier_at: prompt size (in the model's own tokens) where a higher price starts; factor: the
+    model's tokens per tiktoken token (tokenizers differ).
     """
     est = cfg["estimate"]
     p = cfg["prompts"][prompt]
@@ -111,12 +145,14 @@ def compaction_tally(cfg: dict, sessions: list[dict], cnt: Counter, model: str, 
     system = cnt.text(t[prompt + ":system"] if gem else cfg["compaction_system"]) + OVERHEAD
     final = cnt.text(t["gemini_first"] if gem else t[prompt]) + OVERHEAD
     retry = est["length_retry_rate"] if p.get("matched_to") else 0.0
-    tal = Tally()
+    root = Tally()
     for s in sessions:
         for k in range(1, rounds + 1):
             seg = cnt.messages(segment_messages(s, k))
             carry = 0 if k == 1 else summ + 30 + (12 if gem else 0)
             prefix = system + carry + seg
+            long = tier_at is not None and (prefix + final + summ) * factor >= tier_at
+            tal = root.high() if long else root
             for _ in range(replicates):
                 # first pass
                 if k == 1:
@@ -137,7 +173,7 @@ def compaction_tally(cfg: dict, sessions: list[dict], cnt: Counter, model: str, 
                     tal.inp += (prefix * (1 - hit_rate) + final + summ + 60) * extra_calls
                     tal.out += out_per_call * extra_calls
                     tal.calls += extra_calls
-    return tal
+    return root
 
 
 def reader_tally(cfg: dict, sessions: list[dict], cnt: Counter, prompt: str, replicates: int,
@@ -204,7 +240,10 @@ def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: st
     for m, p in the_cells:
         gem = cfg["prompts"][p]["layout"] == "gemini_cli"
         n_shared = replicates if gem else shared[m] * replicates
-        comp = compaction_tally(cfg, sessions, cnt, m, p, n_shared, replicates, rounds, hit_rate)
+        tiers = prices[m].tiers
+        factor = est.get("tokenizer_factor", {}).get(family_of(m), 1.0)
+        comp = compaction_tally(cfg, sessions, cnt, m, p, n_shared, replicates, rounds, hit_rate,
+                                tier_at=tiers[0][0] if tiers else None, factor=factor)
         rd = reader_tally(cfg, sessions, cnt, p, replicates, rounds, r_out)
         summ = est["summary_tokens"].get(p, est["summary_tokens"]["default"])
         jt = Tally(inp=rd.calls * (summ + est["judge_input_overhead_tokens"]),
@@ -212,8 +251,8 @@ def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: st
         row = {"model": m, "prompt": p,
                "exploratory": bool(cfg["prompts"][p].get("exploratory")),
                "flagship": any(f["id"] == m for f in cfg["models"]["flagship"]),
-               "calls": comp.calls,
-               "input_mtok": (comp.inp + comp.cached) / 1e6, "output_mtok": comp.out / 1e6,
+               "calls": comp.n_calls(), "long_prompt_calls": comp.hi.n_calls() if comp.hi else 0,
+               "input_mtok": comp.tokens_in() / 1e6, "output_mtok": comp.tokens_out() / 1e6,
                "compaction_usd_no_cache": comp.cost(prices[m], use_cache=False),
                "compaction_usd": comp.cost(prices[m]),
                "reader_usd": rd.cost(prices[reader], use_cache=False),

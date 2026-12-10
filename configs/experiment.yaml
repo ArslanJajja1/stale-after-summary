@@ -114,6 +114,9 @@ exploratory_retention:
 estimate:
   summary_tokens: {default: 2000, gemini_cli: 3500}
   reasoning_tokens: {none: 0, minimal: 300, low: 1000}
+  # model tokens per tiktoken (o200k) token; matters where a long-prompt price tier exists
+  # (Claude Haiku 5.5: 5x price from 100,000 prompt tokens). Measured in the small check.
+  tokenizer_factor: {anthropic: 1.2}
   length_retry_rate: 0.3
   reader_output_tokens: 400
   judge_input_overhead_tokens: 2500

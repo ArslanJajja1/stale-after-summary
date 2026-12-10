@@ -370,3 +370,19 @@ def test_estimate_shapes(xcfg, sessions):
     calls = {(r["model"], r["prompt"]): r["calls"] for r in e.rows}
     assert calls[(HAIKU, "gemini_cli")] == 2 * calls[(HAIKU, "generic")]
     assert len(e.rows) == 5 * 7 + 3
+
+
+def test_long_prompt_price_tier(xcfg, sessions):
+    from stale.estimate import Price, estimate
+
+    tier = Price(5e-6, 25e-6)
+    prices = {m["id"]: Price(1e-6, 5e-6) for m in ex.all_models(xcfg)}
+    prices[xcfg["reader"]["id"]] = Price(1e-7, 3e-7)
+    prices[xcfg["estimate"]["judge_price_model"]] = Price(2e-7, 6e-7)
+    ss = [sessions["s006"]]  # 20K-token session: round 1 is about 20K tokens
+    cell = [(HAIKU, "generic")]
+    base = estimate(xcfg, ss, prices, the_cells=cell, hit_rate=0, extras=False).rows[0]
+    prices[HAIKU] = Price(1e-6, 5e-6, tiers=((15_000, tier),))
+    high = estimate(xcfg, ss, prices, the_cells=cell, hit_rate=0, extras=False).rows[0]
+    assert base["long_prompt_calls"] == 0 and high["long_prompt_calls"] == 3  # round 1 x 3 reps
+    assert high["compaction_usd"] > 2 * base["compaction_usd"]
