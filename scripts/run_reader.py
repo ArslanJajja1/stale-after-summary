@@ -38,7 +38,7 @@ from stale.experiment import (history_until, load_experiment, probes_for, reader
 from stale.llm import OpenRouterClient, content_text, load_latest_prices, utc_now
 from stale.runner import Runner, collect_batch_calls, read_json, write_from_cache
 
-OUT = RUNS / "experiment"
+OUT = RUNS / "experiment"  # default; use --out checks/<name> for checks
 
 
 def parse_args():
@@ -51,6 +51,7 @@ def parse_args():
     ap.add_argument("--reader", choices=["fixed", "self"], default="fixed")
     ap.add_argument("--sync", action="store_true", help="normal calls instead of the Batch API")
     ap.add_argument("--split", choices=["dev", "test", "all"], default="dev")
+    ap.add_argument("--out", help="results folder under runs/ (default: experiment)")
     ap.add_argument("--sessions", help="comma-separated session ids")
     ap.add_argument("--models", help="only summaries from these compactor models")
     ap.add_argument("--prompts", help="only summaries from these prompts")
@@ -63,8 +64,11 @@ def parse_args():
 
 
 def main() -> None:
+    global OUT
     args = parse_args()
     cfg = load_experiment()
+    if args.out:
+        OUT = RUNS / args.out
     ids = args.sessions.split(",") if args.sessions else None
     sessions = {s["session_id"]: s for s in load_sessions(args.split, ids)}
     prices_simple, snap = load_latest_prices(RUNS)

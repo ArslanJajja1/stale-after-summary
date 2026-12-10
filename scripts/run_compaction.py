@@ -48,7 +48,7 @@ from stale.llm import OpenRouterClient, fetch_models, load_latest_prices, save_m
     utc_now
 from stale.runner import Runner, cache_report, quality_report
 
-OUT = RUNS / "experiment"
+OUT = RUNS / "experiment"  # default; checks go to runs/checks/<name>
 
 
 def parse_args():
@@ -58,6 +58,8 @@ def parse_args():
                     help="smoke: the small check described above; tiers: one call per model on "
                          "its fixed provider and tier, plus Claude Haiku on an 80K session")
     ap.add_argument("--split", choices=["dev", "test", "all"], default="dev")
+    ap.add_argument("--out", help="output folder under runs/ (default: experiment; presets use "
+                                  "checks/<preset>)")
     ap.add_argument("--sessions", help="comma-separated session ids, e.g. s006,s079")
     ap.add_argument("--limit", type=int, help="only the first N selected sessions")
     ap.add_argument("--part", choices=["core", "extension", "all"], default="all")
@@ -150,8 +152,13 @@ def build_groups(cfg, args, sessions) -> list[tuple[str, list[dict], list[tuple[
 
 
 def main() -> None:
+    global OUT
     args = parse_args()
     cfg = load_experiment()
+    if args.out:
+        OUT = RUNS / args.out
+    elif args.preset:
+        OUT = RUNS / "checks" / args.preset  # checks never mix with the study's results
     if args.preset:
         if args.sessions or args.models or args.prompts or args.swap:
             raise SystemExit("A preset chooses sessions, models and prompts itself.")
@@ -208,6 +215,7 @@ def main() -> None:
         usd += sum(r["compaction_usd"] for r in est.rows)
         usd_nc += sum(r["compaction_usd_no_cache"] for r in est.rows)
         calls += sum(r["calls"] for r in est.rows)
+    print(f"Results folder: {OUT.relative_to(ROOT)}")
     print(f"Estimate: about {calls:,.0f} calls  ->  about ${usd:.2f} with caching "
           f"(${usd_nc:.2f} if nothing is cached). Prices: config endpoints + {snap.name}.")
     print("  (compaction only; reader and judge are separate runs)")
