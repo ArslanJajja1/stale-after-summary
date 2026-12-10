@@ -51,6 +51,21 @@ def load_api_key(env_path: str | Path = ".env") -> str:
     return key
 
 
+def build_request(model: str, messages: list[dict], max_tokens: int,
+                  temperature: float | None = None, json_mode: bool = False,
+                  extra_body: dict | None = None) -> dict:
+    """The request as it is sent and cached (same for normal and batch calls)."""
+    request = {"model": model, "messages": messages, "max_tokens": max_tokens}
+    if temperature is not None:
+        request["temperature"] = temperature
+    if json_mode:
+        request["response_format"] = {"type": "json_object"}
+    body = {"usage": {"include": True}}
+    body.update(extra_body or {})
+    request["extra_body"] = body
+    return request
+
+
 def request_hash(request: dict, salt: str = "") -> str:
     blob = json.dumps(request, sort_keys=True, ensure_ascii=False) + "|" + salt
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
@@ -122,6 +137,9 @@ class OpenRouterClient:
             "prompt_tokens": usage.get("prompt_tokens"),
             "completion_tokens": usage.get("completion_tokens"),
             "cost_usd": record["cost_usd"],
+            "mode": record.get("mode", "sync"),
+            "service_tier": record["response"].get("service_tier"),
+            "batch_id": record.get("batch_id"),
         }
         with self.ledger.open("a", encoding="utf-8") as f:
             f.write(json.dumps(line) + "\n")
@@ -132,21 +150,14 @@ class OpenRouterClient:
         if p is None:
             raise RuntimeError(f"No price known for {model}; refusing to call it. "
                                "Run scripts/check_setup.py to download the price list.")
-        chars = sum(len(m["content"]) for m in messages)
+        chars = sum(len(content_text(m["content"])) for m in messages)
         return (chars / 3) * p.prompt + max_tokens * p.completion  # generous: 3 chars/token
 
     # -- the call ----------------------------------------------------------------------
     async def chat(self, model: str, messages: list[dict], purpose: str, *, max_tokens: int,
                    temperature: float | None = None, json_mode: bool = False,
                    extra_body: dict | None = None, salt: str = "") -> dict:
-        request = {"model": model, "messages": messages, "max_tokens": max_tokens}
-        if temperature is not None:
-            request["temperature"] = temperature
-        if json_mode:
-            request["response_format"] = {"type": "json_object"}
-        body = {"usage": {"include": True}}
-        body.update(extra_body or {})
-        request["extra_body"] = body
+        request = build_request(model, messages, max_tokens, temperature, json_mode, extra_body)
         h = request_hash(request, salt)
         hit = self.cached(request, salt)
         if hit is not None:
@@ -154,12 +165,16 @@ class OpenRouterClient:
             return hit
 
         worst = self.worst_case(model, messages, max_tokens)
-        async with self.spend.lock:
-            if self.spend.spent + self.spend.reserved + worst > self.spend.max_usd:
-                raise BudgetExceeded(
-                    f"Spending cap ${self.spend.max_usd:.2f} reached "
-                    f"(spent ${self.spend.spent:.4f}, next call up to ${worst:.4f}).")
-            self.spend.reserved += worst
+        while True:  # reserve the worst case; wait while other calls still hold reservations
+            async with self.spend.lock:
+                if self.spend.spent + self.spend.reserved + worst <= self.spend.max_usd:
+                    self.spend.reserved += worst
+                    break
+                if self.spend.reserved <= 0 or self.spend.spent + worst > self.spend.max_usd:
+                    raise BudgetExceeded(
+                        f"Spending cap ${self.spend.max_usd:.2f} reached "
+                        f"(spent ${self.spend.spent:.4f}, next call up to ${worst:.4f}).")
+            await asyncio.sleep(0.2)
 
         started = utc_now()
         try:
@@ -176,7 +191,7 @@ class OpenRouterClient:
                    (usage.get("completion_tokens") or 0) * p.completion
         record = {"request": request, "request_hash": h, "salt": salt, "purpose": purpose,
                   "started_at": started, "finished_at": utc_now(), "response": raw,
-                  "cost_usd": cost}
+                  "cost_usd": cost, "mode": "sync"}
         self._save(h, record)
         self._log(record)
         async with self.spend.lock:
@@ -202,6 +217,13 @@ class OpenRouterClient:
             except openai.APIStatusError as exc:  # 402 no credit, 400 bad request, ...
                 raise RuntimeError(f"OpenRouter refused the request ({exc.status_code}): "
                                    f"{getattr(exc, 'message', exc)}") from None
+
+
+def content_text(content) -> str:
+    """Text of a message's content: a string, or a list of parts (e.g. with a cache point)."""
+    if isinstance(content, str):
+        return content
+    return "".join(part.get("text", "") for part in content or [] if isinstance(part, dict))
 
 
 def message_text(record: dict) -> str:

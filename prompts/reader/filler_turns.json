@@ -1,0 +1,6 @@
+[
+  {"role": "user", "content": "Thanks, that's really helpful so far."},
+  {"role": "assistant", "content": "You're welcome! I'm glad it's useful. Let me know whenever you want to pick things up again."},
+  {"role": "user", "content": "Do you have one general tip for staying organized when there's a lot going on?"},
+  {"role": "assistant", "content": "One simple habit helps a lot: keep a single running list of open items and look at it once a day. Moving everything into one place makes it much easier to see what matters next."}
+]

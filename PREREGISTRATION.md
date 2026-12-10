@@ -329,6 +329,49 @@ and `src/stale/`; the generated skeletons are in `data/skeletons/` (fingerprint 
   2026-12-10), temperature 0.9, reasoning disabled, JSON output requested. The **Hunyuan
   (tencent) model family is excluded** from all compactor, reader and judge roles.
 
+**Compaction and reader details (Step 4), logged 2026-12-10, before any compaction or reader
+run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full explanation:
+`docs/step4_design.md`.
+
+- **Production prompts (6.2):** three publicly available prompts, each with its tool's call
+  procedure. (1) The Anthropic API's documented default compaction prompt (server-side
+  compaction, `compact_20260112`); Claude Code's own prompt is not published and is not used.
+  (2) OpenAI Codex CLI, commit `fa16aac8053cba61278a31911cd0ea63971f950a`: the prompt as the
+  final user message; the next round's summary begins with Codex's summary prefix. Codex's
+  local-compaction prompt is used with all models, including OpenAI models (with which the real
+  tool uses an encrypted server-side summary). (3) Google Gemini CLI, commit
+  `35ffa2f5c33482848418bda71b8e3585b93d2d6b`: the compression prompt as the system instruction,
+  the tool's anchor instruction (the "later" version only if the history contains a
+  `<state_snapshot>`), a second verification call whose trimmed answer is the summary (the first
+  summary if it is empty), the scratchpad kept, and the summary carried as a user turn followed by
+  the tool's fixed model reply. Our prompts and the Anthropic prompt are the final user message;
+  the earlier summary enters the next round as a labelled user message.
+- **Only the summary** is carried between rounds and shown to the reader (6.3).
+- **Grid models (every prompt):** `anthropic/claude-haiku-5.5`, `openai/gpt-6-luna`,
+  `google/gemini-3.8-flash`, `deepseek/deepseek-v4.1-flash-1017`, `qwen/qwen4-35b-a3b`.
+  **Top-tier models, each with its own company's production prompt:**
+  `anthropic/claude-sonnet-5.5` + Anthropic API prompt, `openai/gpt-6.2-sol` + Codex CLI
+  prompt, `google/gemini-3.1-pro-preview` + Gemini CLI prompt. OpenRouter prices on
+  2026-12-10 are recorded in `docs/step4_design.md` and every run manifest. Which of these are
+  run is fixed after the pilot by the cut order of 6.6, and logged here before Step 7.
+- **Sampling and reasoning (6.2):** no temperature is sent to compactors (model default).
+  Reasoning `effort: none` where available (Haiku 5.5, GPT-6 Luna, DeepSeek, Qwen); otherwise the
+  lowest allowed level, `low` (Gemini 3.8 Flash, Sonnet 5.5, GPT-6.2 Sol, Gemini 3.1 Pro).
+  Output limit 16,000 tokens per call.
+- **Length-matched control (6.2):** the generic prompt plus a target of N words (allowed range
+  ±10%), where N is the word count of the ledger summary for the same session, model, replicate
+  and round (at least 10 words, in case the ledger summary failed). If the answer is outside the
+  range, one corrective request is made and the answer closer to N is kept.
+- **Fixed reader (6.3):** `z-ai/glm-5.3-flash`, temperature 0, reasoning at its lowest level
+  (`low`; it cannot be turned off), JSON answers. Context: system prompt, the summary in a user
+  message, a fixed assistant reply ("Thanks, I have read the summary."), the 2 fixed filler
+  exchanges, then all of the round's probes in one message, in a fixed random order (seed
+  20261210). If a summary is empty, the reader is told that no summary is available.
+- **Full-history baseline:** the same reader, system prompt adapted to the conversation, the
+  whole conversation up to the round, the filler exchanges and the probes.
+- **Self-reading (H5):** the compactor model reads its own summaries with the same context;
+  temperature 0 where the model accepts it, otherwise its default; its own reasoning setting.
+
 ### 13.2 Deviations and clarifications
 
 1. **2026-12-10, clarification of "about 10 fact chains" (Section 6.1).** Each session has the
@@ -357,3 +400,73 @@ and `src/stale/`; the generated skeletons are in `data/skeletons/` (fingerprint 
    statement is present in the round-1 summary, and the share of chains where it is not. This
    requires labelling each cross-boundary chain's original statement in summary 1. Reason: Step 3
    second review (`docs/step3_review.md`, item A1). H7's primary test is unchanged.
+6. **2026-12-10, added exploratory analysis, before any compaction data.** "Tool-faithful
+   retention": for the Codex CLI and Gemini CLI prompts, the fixed reader additionally sees what
+   the tool keeps word for word besides the summary (Codex: the most recent user messages up to
+   20,000 tokens, before the summary; Gemini CLI: the newest 30% of the compacted history, after
+   the summary). Reason: the main design (6.3) scores the summary alone, while these tools keep
+   extra text; this shows how much of the loss that text recovers. Not part of any hypothesis
+   test. For Gemini CLI this is an upper bound: the real tool summarizes only the older 70% of
+   the history, while our summaries cover all of it.
+7. **2026-12-10, clarification of compactor self-reading (6.3), before any data.** Each
+   compactor model reads its own summaries only for probes whose slot the summary dropped (label
+   D), because H5 is defined on exactly these probes. Reason: the other probes do not enter H5,
+   and reading them would add cost without adding to the analysis.
+8. **2026-12-10, plan fixed within the budget (6.5, 6.6), before any compaction data.** The
+   four core models (`anthropic/claude-haiku-5.5`, `openai/gpt-6-luna`,
+   `deepseek/deepseek-v4.1-flash-1017`, `qwen/qwen4-35b-a3b`) run every prompt on all 96 test
+   sessions. `google/gemini-3.8-flash` (every prompt) and the three top-tier models (each with
+   its own company's production prompt) run on 16 test sessions drawn at random, one from each
+   domain x length cell plus one extra cell (seed 20261210): s003, s012, s021, s031, s033, s043,
+   s052, s059, s064, s078, s085, s090, s091, s099, s107, s114. Reason: the full grid on all
+   sessions costs about four times the available budget. This applies cut 1 of 6.6 (fewer
+   top-tier models) as fewer sessions for the more expensive models instead of removing them;
+   all three lengths, all three rounds, the controls and the split are kept. The hypotheses are
+   tested on all data as planned, and again on the four core models alone as a check.
+9. **2026-12-10, exploratory prompt, before any data.** The exploratory instruction-only prompt
+   (6.2) runs one replicate. All other prompts keep three replicates (6.6).
+10. **2026-12-10, serving, before any data.** Each model is always sent to the same provider
+    (no fallbacks). Where a provider sells a cheaper "Flex" service tier (same model, lower
+    priority), it is used: GPT-6 Luna (OpenAI), Gemini 3.8 Flash and Gemini 3.1 Pro (Google AI
+    Studio), DeepSeek (DeepInfra), Qwen (Prime Intellect). The provider and tier that served each
+    call are recorded. The fixed reader runs through OpenRouter's Batch API on one fixed
+    provider (named here after the batch test, before the main run).
+11. **2026-12-10, judging (9), before any data.** By the researcher's decision, the AI judge
+    labels every summary (C/S/B/M/D for every slot) and every reader answer, not only the items
+    where marking, scope or blending matters. The deterministic value extraction of 9.1 is still
+    computed, but only as an automatic cross-check: items where it disagrees with the judge are
+    listed for the hand validation; it does not set any label. The judge runs through the Batch
+    API; its model is chosen and validated in Step 5 (κ ≥ 0.70, 9.3).
+12. **2026-12-10, no Batch API (replaces the batch parts of items 10 and 11), before any data.**
+    OpenRouter's Batch API is not used. Its only low-cost host for the reader refused every test
+    batch, even a one-word request, and the researcher decided against it. The fixed reader uses
+    normal calls on one fixed host, Z.ai (the model's developer; fp8), at temperature 0. The AI
+    judge also uses normal calls on one fixed host; its model is chosen in Step 5.
+13. **2026-12-10, reader host (replaces the host named in item 12), before any test data.** The
+    fixed reader runs on Together, not Z.ai. Both hosts were compared on the full conversations
+    of five development sessions (s006, s103, s036, s081, s070; all five domains and three
+    lengths; 190 probe answers per host). With the whole conversation in view, Together gave a
+    superseded value once and Z.ai three times (all three on one reversion chain), plus one
+    blended answer. Both hosts charge the same price. Reason: the full-history reader is the
+    upper bound and decides exclusions (10), so the host with fewer such errors was chosen.
+14. **2026-12-10, model versions, before any test data.** OpenRouter model IDs are aliases, and
+    responses report only the alias. The dated version each ID pointed to on 2026-12-10 is fixed
+    for the study: anthropic/claude-haiku-5.5-20261007, openai/gpt-6-luna-20260922,
+    google/gemini-3.8-flash-20260902, deepseek/deepseek-v4.1-flash-20261017,
+    qwen/qwen4-35b-a3b-20261203, anthropic/claude-sonnet-5.5-20260928,
+    openai/gpt-6.2-sol-20261117, google/gemini-3.1-pro-preview-20260219, and the reader
+    z-ai/glm-5.3-flash-20260826. Before every paid run the scripts compare these with OpenRouter's
+    current model list and stop if any ID now points to another version; any such change is
+    logged here before data are collected with it.
+15. **2026-12-11, added exploratory analysis, before any test data.** Gemini CLI writes a first
+    draft and then rewrites it in a check call; the main design scores only the final summary.
+    For every model run with the Gemini CLI prompt, the first draft of round 1 is also saved,
+    labelled by the judge (C/S/B/M/D for every slot) and read by the fixed reader, in the same
+    way as the final summary. We report the difference between draft and final summary (C, S and
+    D rates, and reader accuracy) per model, with cluster-bootstrap CIs by session. Reason: in
+    the real tool this procedure only runs with Gemini models, and in the small check Claude
+    Haiku 5.5 refused the check call, so its final summary became a short chat reply; the
+    comparison separates the effect of the check call from that of the first draft. Round 1
+    only, because later drafts start from the previous final summary. Not part of any hypothesis
+    test. Estimated cost about $2–4 (reader and judge only; the drafts are written anyway).
+

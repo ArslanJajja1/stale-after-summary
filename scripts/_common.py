@@ -61,3 +61,70 @@ def load_skeletons(split: str = "all", ids: list[str] | None = None) -> list[dic
     elif split != "all":
         sks = [s for s in sks if s["split"] == split]
     return sks
+
+
+def key_spend_left() -> float | None:
+    """What the API key may still spend before its own limit (free call; None if no limit)."""
+    import httpx
+
+    from stale.llm import BASE_URL, load_api_key
+
+    try:
+        key = load_api_key(ROOT / ".env")
+        d = httpx.get(f"{BASE_URL}/key", headers={"Authorization": f"Bearer {key}"},
+                      timeout=30).json().get("data", {})
+    except Exception:  # noqa: BLE001 - this check is only advisory
+        return None
+    if d.get("limit") is None:
+        return None
+    rem = d.get("limit_remaining")
+    return rem if rem is not None else d["limit"] - (d.get("usage") or 0)
+
+
+def confirm_spend(max_usd: float | None, estimate_usd: float) -> bool:
+    """The safety steps before any paid run: a cap, a key-limit check and a typed yes."""
+    if max_usd is None:
+        raise SystemExit("Paid run: please set a spending cap, e.g. --max-usd 0.50")
+    if estimate_usd > max_usd:
+        print(f"Note: the estimate is above your cap (${max_usd:.2f}); the run will stop at the "
+              "cap and can be resumed later without paying twice.")
+    left = key_spend_left()
+    if left is not None and left < max_usd:
+        print(f"Warning: your OpenRouter key can only spend about ${left:.2f} more before its own "
+              "limit. Raise the key limit on openrouter.ai (Settings > API Keys) or lower --max-usd.")
+    answer = input(f"This run may spend up to ${max_usd:.2f}. Type yes to start: ")
+    if answer.strip().lower() != "yes":
+        print("Cancelled. Nothing was spent.")
+        return False
+    return True
+
+
+def load_sessions(split: str = "all", ids: list[str] | None = None) -> list[dict]:
+    """The written sessions (data/sessions), filtered by split or by id."""
+    files = session_files(SESSIONS)
+    if not files:
+        sys.exit("No sessions found in data/sessions.")
+    out = []
+    for f in files:
+        sid = f.name[:4]
+        if ids and sid not in ids:
+            continue
+        s = read_json(f)
+        if not ids and split != "all" and s["split"] != split:
+            continue
+        out.append(s)
+    if ids:
+        missing = set(ids) - {s["session_id"] for s in out}
+        if missing:
+            sys.exit(f"Unknown session id(s): {', '.join(sorted(missing))}")
+    return out
+
+
+def git_commit() -> str | None:
+    import subprocess
+
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
+                              text=True, timeout=10).stdout.strip() or None
+    except Exception:  # noqa: BLE001 - not a git folder (e.g. a copied project folder)
+        return None

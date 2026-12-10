@@ -10,9 +10,9 @@ section.
 | 1 | Research questions and hypotheses | Introduction draft; Appendix A | **Approved 2026-12-10** (tag `step-1-approved`) |
 | 2 | Related-work review | Related Work; verified references | **Approved 2026-12-10** (tag `step-2-approved`) |
 | 3 | Conversation generator | Benchmark Design | **Approved 2026-12-10** (tag `step-3-approved`) |
-| 4 | Experiment design (models, prompts, controls) | Experimental Setup | **Next** |
+| 4 | Experiment design (models, prompts, controls) | Experimental Setup | **Approved 2026-12-11** (tag `step-4-approved`) |
 | 5 | Scoring and judge validation | Setup; judge appendix | Not started |
-| 6 | Pilot run (about $10 to $15) | Appendix: pilot and costs | Not started |
+| 6 | Pilot run (about $6) | Appendix: pilot and costs | Not started |
 | 7 | Full experiments | (results saved) | Not started |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | Not started |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
@@ -24,6 +24,14 @@ section.
 | --- | --- | --- | --- |
 | 2026-12-10 | Filler pilot, 2 development sessions (s006, s079), `tencent/hy4-flash`, 73 calls | 0.0196 | 0.0196 |
 | 2026-12-10 | Filler for all 120 sessions (pilot sessions rewritten with final code), 7,605 calls | 1.8898 | 1.9094 |
+| 2026-12-10 | Step 4: full-history reader check, s006 (Together), 3 calls | 0.0161 | 1.9255 |
+| 2026-12-10 | Step 4: compaction smoke check, s006 (`--preset smoke`), 48 calls | 0.4840 | 2.4095 |
+| 2026-12-10 | Step 4: reader on the smoke summaries, 36 calls | 0.0097 | 2.4192 |
+| 2026-12-10 | Step 4: provider and tier check (`--preset tiers`; includes $0.0796 for Haiku on s022) | 0.2827 | 2.7019 |
+| 2026-12-10 | Step 4: Batch API tests (all refused by the host) | 0.0000 | 2.7019 |
+| 2026-12-10 | Step 4: full-history reader on Z.ai, s006 | 0.0139 | 2.7158 |
+| 2026-12-10 | Step 4: reader host comparison, 5 development sessions, Together | 0.1348 | 2.8506 |
+| 2026-12-10 | Step 4: reader host comparison, 5 development sessions, Z.ai | 0.0794 | 2.9300 |
 
 ## Setup notes (2026-12-09)
 
@@ -264,3 +272,125 @@ compactor, reader and judge roles.
   13 updated): `48ba8aa62f4eba039643cb7065477557411a6854621e7e42e42868b2b91ebf1f`.
 
 The researcher creates the tag `step-3-approved` on that commit from GitHub.
+
+## Step 4: Experiment design (started 2026-12-10)
+
+**Decisions from the researcher (2026-12-10):**
+- Use the Claude Code, Codex and Gemini CLI compaction prompts, each also with its own
+  company's models ("native" pairings), inside a full prompt x model grid so that prompt and
+  model effects can be separated.
+- Use good models from each provider: each provider's current fast model in the grid, and
+  flagship models on their own tool's prompt.
+- Budget: **decide after the Step 6 pilot** between the full plan (grid with Gemini 3.8 Flash
+  and all three flagship native results) and the budget plan (cheaper Gemini, one flagship
+  result). Plan for the full design; cut in the pre-registered order (6.6) if needed.
+- Backup of `runs/` made by the researcher (`runs_backup_20261210.zip`, also copied off the
+  laptop).
+- OSF registration: postponed by the researcher. **Must be done before Step 7** (the
+  confirmatory runs on test sessions).
+- On the four prompt questions, "go with your recommendations": (1) the Anthropic API's
+  documented default prompt stands in for Claude Code, whose prompt is not public (no leaked or
+  extracted copies are used); (2) keep Gemini CLI's second "check" call; (3) add the exploratory
+  tool-faithful retention condition (reader only); (4) use Codex's open prompt with all models,
+  including GPT, and note the limitation.
+
+**Built (branch `step-4`, not yet approved):**
+- Production prompts with exact sources: `prompts/production/` (+ `SOURCES.md`).
+- Our prompts (`prompts/ours/`: generic, ledger v0, length control, instruction-only) and the
+  reader prompts (`prompts/reader/`).
+- `configs/experiment.yaml`: 7 prompts, 5 grid models, 3 flagship pairings, per-model reasoning
+  settings, reader `z-ai/glm-5.3-flash` (temperature 0, reasoning low = its minimum).
+- Runner: `src/stale/experiment.py`, `runner.py`, `estimate.py`; scripts `run_compaction.py`,
+  `run_reader.py`, `check_experiment.py`, `estimate_experiment.py`. 72 offline tests pass.
+- Pre-registration 13.1 (Step 4 block) and 13.2 items 6–7 logged before any run.
+- Paper Section 4 (Experimental Setup) drafted, except scoring (Step 5).
+- Explanation: `docs/step4_design.md`; senior review: `docs/step4_review.md`.
+
+**Cost estimate (free, 2026-12-10 prices, main run on 96 test sessions, 80% cache hits assumed):**
+
+| Plan | Estimate |
+| --- | --- |
+| A. Full (5 grid models x 7 prompts + 3 flagships) | about $650 ($830 without caching) |
+| B. Full, Gemini 3.5 Flash-Lite in the grid | about $530 |
+| C. Budget (no flagships) | about $350 |
+| D. Budget, Gemini 3.5 Flash-Lite in the grid | about $230 |
+
+Available credit: about $340. The earlier rough figure for plan A ($350–400) was too low (see
+`docs/step4_review.md`, B1).
+
+**Next:** the small paid check (`run_compaction.py --preset smoke`, about $0.80; reader about
+$0.02), after the researcher's approval, run on the researcher's laptop.
+
+**Small paid check (2026-12-10, researcher's laptop, session s006, round 1, 2 replicates):**
+- Full-history reader baseline: $0.0161 (3 calls); 38 of 38 answers correct.
+- Compaction check (`--preset smoke`): $0.4840 (48 calls; estimate was $0.80). 36 summaries, none
+  empty, cut off or with leftover thinking text.
+- Reader on those summaries: $0.0097 (36 calls).
+- Measured: Claude counts 1.49x more tokens than tiktoken (so Haiku 5.5's 80K-session round-1
+  calls pass 100K tokens and cost 5x); caching close to the best possible for Claude, GPT-6.2 Sol,
+  DeepSeek and Qwen, about 60% of it for Gemini and 50% for GPT-6 Luna; reasoning tokens far below
+  the assumption (Gemini 3.8 Flash ~500, Gemini 3.1 Pro ~900 per call, others ~0); OpenRouter
+  sent DeepSeek and Qwen calls to several providers that cost 2-3x the listed price.
+- Claude Haiku 5.5 with the Gemini CLI prompt refused the check call ("I won't reproduce or revise
+  that snapshot..."), so its final summary was a short chat reply. Gemini CLI keeps the check
+  answer, so this is kept as the tool would; the first snapshots are saved in `runs/cache`.
+
+**Researcher's decision (2026-12-10): version 1.** The 4 core models (Haiku 5.5, GPT-6 Luna,
+DeepSeek, Qwen) run every prompt on all 96 test sessions; Gemini 3.8 Flash (every prompt) and
+the 3 flagships (own prompts) run on 16 random test sessions; each model on one fixed provider,
+in the Flex tier where offered; the exploratory prompt runs 1 replicate; the reader runs through
+the Batch API; **an AI judge labels every item** (no rule-based labels; simple value matching
+only flags disagreements for the hand check). Logged in PREREGISTRATION 13.2 items 8–11.
+Estimate: main run about $138, pilot about $4, whole study about $144 (about $131 if Haiku's
+long-prompt price does not apply).
+
+**Built for it:** fixed providers and Flex tiers in the requests; the Batch API path
+(`src/stale/batch.py`: send once with a ledger, wait, save like a normal call); the reader script
+uses it; `--preset tiers` check; `check_experiment.py --endpoints`; 86 offline tests pass.
+
+**Next:** free endpoint check, then the small paid check of providers/tiers (about $0.33) and of
+the batch reader (about $0.01), run on the researcher's laptop.
+
+**Provider and tier check (2026-12-10):**
+- Free endpoint check: every provider and Flex tier exists (Qwen's provider slug is
+  `primeintellect`). The reader's batch hosts are Together ($0.023/$0.068), Sail Research and
+  DeepInfra; the reader is fixed to Together.
+- `--preset tiers`: $0.2827 in total ($0.0796 for Claude Haiku on the 80K session s022, which
+  confirms the 5x long-prompt price; $0.2027 for one call per model on s006). Every model was
+  served by its fixed provider and tier (Flex where planned).
+- First Batch API run (reader, 9 requests, Together): the batch ended "failed" with "Failed to
+  submit batch to provider."; nothing was charged. Next: a field-by-field batch test
+  (`scripts/check_batch.py`) to find which request field the host refuses.
+
+**Batch API test (2026-12-10):** five one-question batches to Together (minimal request,
+temperature 0, JSON answers, reasoning low, full reader settings) all ended "Failed to submit
+batch to provider."; nothing was charged. **Researcher's decision: no Batch API.** The reader uses
+normal calls on Z.ai (the model's developer); the judge uses normal calls; logged in
+PREREGISTRATION 13.2 item 12. Estimate: whole study about $205 with Mistral Large as judge, about
+$150–175 with a cheaper judge that passes the Step 5 check.
+
+**Reader host check (2026-12-10):** full-history reader on Z.ai for s006 ($0.0139): 3 of 38
+answers gave the old value of a reverted fact, where Together had 38/38. Comparison on 5
+development sessions (s006, s103, s036, s081, s070; $0.1348 Together, $0.0794 Z.ai): Together
+gave an old value once, Z.ai three times (plus one blended answer), out of 190 answers each.
+The reader is fixed to Together (PREREGISTRATION 13.2 item 13).
+
+**Spending so far:** Step 3 $1.9094; Step 4 $1.0206.
+
+**Second senior review (2026-12-11, `docs/step4_review.md`):** OpenRouter model IDs are aliases
+that responses do not resolve, so the dated version of all 9 models is fixed in PREREGISTRATION
+13.2 item 14 and every paid script stops if an ID now points to another version. Concerns for
+later steps: judge validation per revision type (Step 5); OSF registration after Step 5 and
+before any test session is used; Gemini CLI results reported per model; a serving table (host,
+tier, precision); run the main study in one short window; rubric must count "current value +
+mention of the old one" as correct.
+
+**Researcher's decisions (2026-12-11):**
+- Add the exploratory Gemini CLI first-draft check: the round-1 first draft (before the check
+  call) is judged and read like the final summary, for every model run with the Gemini CLI
+  prompt. PREREGISTRATION 13.2 item 15, before any test data. Compaction records now keep
+  `first_draft`; `run_reader.py --condition first_draft`. Estimated cost about $4 (Mistral Large
+  as judge). Whole study now about $208 with Mistral Large, about $155–180 with a cheaper judge.
+- 90 offline tests pass.
+
+**Approval:** approved by the researcher on 2026-12-11.

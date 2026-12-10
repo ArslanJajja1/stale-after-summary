@@ -80,3 +80,24 @@ def test_unknown_price_is_refused(tmp_path):
 def test_key_is_never_needed_with_fake_client(tmp_path, monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     make(tmp_path)  # must not touch .env or the key
+
+
+def test_cap_waits_for_calls_in_flight_instead_of_stopping(tmp_path):
+    # each call reserves its worst case (50 output tokens at $2/M = $0.0001 + input);
+    # with a cap of 3 worst cases, 6 parallel calls must all finish by waiting, not stop.
+    c, fake = make(tmp_path, max_usd=0.00035, cost=0.00001)
+
+    async def many():
+        return await asyncio.gather(*(c.chat("fake/model", MSG, "test", max_tokens=50,
+                                             salt=str(i)) for i in range(6)))
+
+    out = asyncio.run(many())
+    assert len(out) == 6 and fake.chat.completions.calls == 6
+    assert c.spend.reserved == pytest.approx(0)
+
+
+def test_cap_still_stops_when_spent(tmp_path):
+    c, _ = make(tmp_path, max_usd=0.00012, cost=0.0001)
+    asyncio.run(c.chat("fake/model", MSG, "test", max_tokens=50))
+    with pytest.raises(BudgetExceeded):
+        asyncio.run(c.chat("fake/model", MSG, "test", max_tokens=50, salt="again"))
