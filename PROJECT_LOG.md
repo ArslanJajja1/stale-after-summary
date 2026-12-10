@@ -343,4 +343,15 @@ uses it; `--preset tiers` check; `check_experiment.py --endpoints`; 86 offline t
 **Next:** free endpoint check, then the small paid check of providers/tiers (about $0.33) and of
 the batch reader (about $0.01), run on the researcher's laptop.
 
-**Spending so far:** Step 3 $1.9094; Step 4 $0.5098.
+**Provider and tier check (2026-12-10):**
+- Free endpoint check: every provider and Flex tier exists (Qwen's provider slug is
+  `primeintellect`). The reader's batch hosts are Together ($0.023/$0.068), Sail Research and
+  DeepInfra; the reader is fixed to Together.
+- `--preset tiers`: $0.2827 in total ($0.0796 for Claude Haiku on the 80K session s022, which
+  confirms the 5x long-prompt price; $0.2027 for one call per model on s006). Every model was
+  served by its fixed provider and tier (Flex where planned).
+- First Batch API run (reader, 9 requests, Together): the batch ended "failed" with "Failed to
+  submit batch to provider."; nothing was charged. Next: a field-by-field batch test
+  (`scripts/check_batch.py`) to find which request field the host refuses.
+
+**Spending so far:** Step 3 $1.9094; Step 4 $0.7925.

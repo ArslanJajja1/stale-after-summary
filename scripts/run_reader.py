@@ -158,7 +158,7 @@ def main() -> None:
         spent = sum((r.get("cost_reported_for_batch") if r.get("cost_reported_for_batch")
                      is not None else r.get("cost_from_rows") or 0) for r in ledgers)
         info = {"batches": [{k: r.get(k) for k in ("batch_id", "provider", "status", "saved",
-                                                    "failed_rows", "missing_rows",
+                                                    "failed_rows", "missing_rows", "batch_error",
                                                     "cost_from_rows", "cost_reported_for_batch")}
                             for r in ledgers]}
         paid_calls, cached_calls = sum(r.get("saved") or 0 for r in ledgers), None
@@ -222,12 +222,14 @@ def main() -> None:
     print(f"Done in {time.time() - t0:.0f}s: {len(runner.written)} items written. "
           f"Spent ${spent:.4f}.")
     for b in info.get("batches", []):
+        if b.get("batch_error"):
+            print(f"  batch {b['batch_id']} error: {b['batch_error']}")
         print(f"  batch {b['batch_id']}: {b['status']}, provider {b['provider']}, "
               f"{b['saved']} saved, {b['failed_rows']} failed, {b['missing_rows']} missing, "
               f"cost ${b['cost_from_rows']} (OpenRouter's batch total: "
               f"{b['cost_reported_for_batch']})")
     if runner.failures:
-        print(f"{len(runner.failures)} item(s) failed (see runs/experiment/failures.jsonl).")
+        print(f"{len(runner.failures)} item(s) failed (see {OUT / 'failures.jsonl'}).")
 
 
 if __name__ == "__main__":

@@ -283,7 +283,7 @@ def main() -> None:
     for k, n in sorted(q["served_by"].items()):
         print(f"  {k:70} {n}")
     if runner.failures:
-        print(f"{len(runner.failures)} item(s) failed (see runs/experiment/failures.jsonl).")
+        print(f"{len(runner.failures)} item(s) failed (see {OUT / 'failures.jsonl'}).")
     if runner.stopped:
         print(f"Stopped early: {runner.stopped}")
         print("Re-run the same command later to continue; finished calls will not be paid again.")

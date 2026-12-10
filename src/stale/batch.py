@@ -93,7 +93,8 @@ def batch_body(request: dict) -> dict:
     """One request line of a batch: the normal request without model and routing fields."""
     body = {k: v for k, v in request.items() if k not in ("model", "extra_body")}
     for k, v in (request.get("extra_body") or {}).items():
-        if k not in ("provider", "service_tier"):  # routing is set once for the whole batch
+        # routing is set once for the whole batch; usage is always in batch results
+        if k not in ("provider", "service_tier", "usage"):
             body[k] = v
     return body
 
@@ -170,7 +171,13 @@ class BatchRunner:
         """Send one batch, at most once. Returns the batch id."""
         rec = self._read_ledger(tag)
         if rec and rec.get("batch_id"):
-            return rec["batch_id"]
+            ended = rec.get("stored") and rec.get("status") in FINAL and \
+                (rec.get("saved") or 0) < rec.get("n_requests", 0)
+            if not ended:
+                return rec["batch_id"]
+            path = self._ledger_path(tag)  # an earlier batch ended without answers: send again
+            path.rename(path.with_suffix(f".ended_{rec.get('status')}_{int(time.time())}.json"))
+            rec = None
         if rec and rec.get("state") == "sending":
             raise BatchError(
                 f"An earlier attempt to send batch {tag} ended without a clear answer. It may "
@@ -238,21 +245,23 @@ class BatchRunner:
 
     def results(self, batch_id: str, final: dict) -> list[dict]:
         rows = final.get("results")
-        if isinstance(rows, list) and len(rows) >= (final.get("request_counts") or {}).get(
-                "total", len(rows)):
+        total = (final.get("request_counts") or {}).get("total")
+        if isinstance(rows, list) and (total is None or len(rows) >= total):
             return rows
-        out, cursor, page = [], None, 0
+        completed = final.get("status") == "completed"
+        out, cursor, page, waits = [], None, 0, 0
         while True:
             params = {"limit": 500}
             if cursor:
                 params["cursor"] = cursor
             r = self.http.get(f"/batches/{batch_id}/results", params=params)
-            if r.status_code == 409:  # not ready yet
+            if r.status_code == 409 and completed and waits < 30:  # results not ready yet
+                waits += 1
                 self.sleep(self.poll_seconds)
                 continue
             if r.status_code != 200:
-                if isinstance(rows, list):
-                    return rows
+                if out or isinstance(rows, list) or not completed:
+                    return out or rows or []  # a failed or expired batch may have no results
                 raise BatchError(f"Reading results of {batch_id} failed ({r.status_code}): "
                                  f"{r.text[:300]}")
             self._save_raw(batch_id, f"results_{page:04d}.json", r.text)
@@ -310,8 +319,13 @@ class BatchRunner:
                    failed_rows=failed, missing_rows=len(items) - ok - failed,
                    cost_from_rows=round(cost_sum, 6), cost_reported_for_batch=reported,
                    provider=final.get("provider", rec.get("provider")), row_errors=errors[:50],
-                   finished_at=utc_now())
+                   batch_error=final.get("error"), finished_at=utc_now())
         self._write_ledger(rec)
+        if final.get("status") in FINAL and ok < len(items):
+            # The batch is over (nothing more can arrive), so the calls without an answer may be
+            # sent again later. Keep this ledger under another name.
+            path = self._ledger_path(rec["tag"])
+            path.rename(path.with_suffix(f".ended_{final.get('status')}_{int(time.time())}.json"))
         self.spent += reported if reported is not None else cost_sum
         return rec
 

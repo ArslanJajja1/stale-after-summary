@@ -34,7 +34,9 @@ def session():
 class FakeBatchAPI:
     """In-memory stand-in for OpenRouter's /batches endpoints."""
 
-    def __init__(self, polls_until_done=2, fail_rows=(), results_inline=False, fail_post=None):
+    def __init__(self, polls_until_done=2, fail_rows=(), results_inline=False, fail_post=None,
+                 fail_batch=False):
+        self.fail_batch = fail_batch
         self.batches = {}
         self.posts = 0
         self.polls_until_done = polls_until_done
@@ -74,8 +76,15 @@ class FakeBatchAPI:
                                  "finish_reason": "stop"}],
                     "usage": {"prompt_tokens": 1000, "completion_tokens": 100}}}})
         if m.group(2):
+            if self.fail_batch:
+                return httpx.Response(404, json={"error": {"message": "no results"}})
             return httpx.Response(200, json={"data": rows, "next_cursor": None})
         b["polls"] += 1
+        if self.fail_batch:
+            return httpx.Response(200, json={
+                "id": m.group(1), "status": "failed", "provider": "FakeHost", "results": None,
+                "request_counts": {"total": len(rows), "completed": 0, "failed": 0},
+                "usage": None, "error": {"message": "Failed to submit batch to provider."}})
         done = b["polls"] > self.polls_until_done
         out = {"id": m.group(1), "status": "completed" if done else "in_progress",
                "provider": "FakeHost", "request_counts": {"total": len(rows), "completed": 0},
@@ -240,3 +249,24 @@ def test_collector_uses_the_same_hash_as_normal_calls(tmp_path):
 
 def test_job_tag_is_stable():
     assert job_tag("p", "a/b", ["2", "1"]) == job_tag("p", "a/b", ["1", "2"])
+
+
+def test_failed_batch_can_be_sent_again(tmp_path, xcfg, session):
+    runs, out = tmp_path / "runs", tmp_path / "exp"
+    jobs = reader_jobs(xcfg, session)
+    pending = collect_batch_calls(xcfg, out, runs, jobs, log=lambda *a: None)
+    api = FakeBatchAPI(fail_batch=True)
+    led = make_runner(tmp_path, api).run("reader_test", "m", pending, None, PRICE, 1.0)
+    assert led[0]["status"] == "failed" and led[0]["saved"] == 0
+    assert led[0]["batch_error"] == {"message": "Failed to submit batch to provider."}
+    api.fail_batch = False
+    again = collect_batch_calls(xcfg, out, runs, jobs, log=lambda *a: None)
+    led2 = make_runner(tmp_path, api).run("reader_test", "m", again, None, PRICE, 1.0)
+    assert api.posts == 2 and led2[0]["saved"] == 3
+    assert len(write_from_cache(xcfg, out, runs, jobs, log=lambda *a: None).written) == 1
+
+
+def test_usage_switch_is_not_sent_to_batch_hosts():
+    req = {"model": "m", "messages": [], "max_tokens": 5,
+           "extra_body": {"usage": {"include": True}, "reasoning": {"effort": "low"}}}
+    assert "usage" not in batch_body(req)
