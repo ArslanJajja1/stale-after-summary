@@ -139,6 +139,12 @@ def main() -> None:
           f" out per 1M tokens; prices from {snap.name})")
     print(f"Estimate: about {est['calls']} calls, {est['input_tokens']:,} input and "
           f"{est['output_tokens']:,} output tokens  ->  about ${est['usd']:.2f}")
+    conc_shown = args.concurrency or fcfg["concurrency"]
+    per_min = 4400  # tokens of session written per minute per session (filler pilot)
+    sizes = [sum(seg["target_tokens"] for seg in sk["segments"]) for sk in sks]
+    minutes = max(max(sizes) / per_min, sum(sizes) / per_min / conc_shown)
+    print(f"Time: about {minutes:.0f} minutes with {conc_shown} sessions at once "
+          "(slower if OpenRouter is busy).")
     if args.dry_run:
         print("Dry run only: nothing was sent and nothing was spent.")
         return
@@ -161,6 +167,8 @@ def main() -> None:
     writer = LLMFiller(client, fcfg)
     started = utc_now()
     conc = args.concurrency or fcfg["concurrency"]
+    # Longest sessions first, so the run does not end with one long session running alone.
+    sks.sort(key=lambda sk: -sum(seg["target_tokens"] for seg in sk["segments"]))
     done, failed, stopped = asyncio.run(run_all(sks, writer, out_dir, cfg, conc))
     manifest = {
         "started_at": started, "finished_at": utc_now(), "model": fcfg["model"],
