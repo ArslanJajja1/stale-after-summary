@@ -52,6 +52,9 @@ def parse_args():
     ap.add_argument("--sync", action="store_true", help="normal calls instead of the Batch API")
     ap.add_argument("--split", choices=["dev", "test", "all"], default="dev")
     ap.add_argument("--out", help="results folder under runs/ (default: experiment)")
+    ap.add_argument("--reader-provider",
+                    help="checks only: send the fixed reader to this host instead of the "
+                         "configured one (e.g. to compare hosts)")
     ap.add_argument("--sessions", help="comma-separated session ids")
     ap.add_argument("--models", help="only summaries from these compactor models")
     ap.add_argument("--prompts", help="only summaries from these prompts")
@@ -111,7 +114,11 @@ def main() -> None:
     def settings_for(c=None) -> dict:
         if args.reader == "self" and c is not None:
             return reader_settings(cfg, c["model"], raw)
-        return reader_settings(cfg)
+        st = reader_settings(cfg)
+        if args.reader_provider:
+            st["routing"] = {"provider": {"only": [args.reader_provider],
+                                          "allow_fallbacks": False}}
+        return st
 
     async def jobs(runner: Runner):
         if baseline:
