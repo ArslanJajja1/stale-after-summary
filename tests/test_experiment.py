@@ -24,6 +24,10 @@ def xcfg():
 def sessions():
     out = {}
     for sid in ("s001", "s006"):
+        plain = ROOT / "data" / "sessions" / f"{sid}.json"  # unpacked copy (on the laptop)
+        if plain.exists():
+            out[sid] = json.loads(plain.read_text(encoding="utf-8"))
+            continue
         with gzip.open(ROOT / "data" / "sessions" / f"{sid}.json.gz", "rt", encoding="utf-8") as f:
             out[sid] = json.load(f)
     return out
