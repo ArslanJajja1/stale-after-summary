@@ -160,6 +160,10 @@ researcher's laptop with the OpenAI Python library pointed at OpenRouter.
 **Offline test:** all 120 sessions filled with placeholder text passed every check
 (no leaks, lengths within 1%, median position drift 0.2%).
 
+**Reproducibility check:** rebuilding the skeletons on Python 3.10 (Linux shell on the
+researcher's PC) gave the same fingerprint as Python 3.13 in Claude's workspace
+(`512642b5…eb6368`), and all 48 tests pass on both.
+
 **Still to do in Step 3 (needs the researcher's laptop):**
 1. Free setup check (`python scripts\check_setup.py`).
 2. Choose the filler model from the real price list; record it in the pre-registration
