@@ -138,9 +138,11 @@ runner waits for each ledger summary before starting the matching control.
 - **Model:** `z-ai/glm-5.3-flash` (GLM), at temperature 0. It is not from any compactor company
   and not from the filler model's company. Its reasoning cannot be turned off, so it runs at its
   lowest level.
-- **Host:** all reader calls are normal calls on one fixed host, Z.ai (the company that makes
-  the model), so every answer comes from the same setup. (OpenRouter's Batch API was tested and
-  is not used: its cheap host refused every test batch.)
+- **Host:** all reader calls are normal calls on one fixed host, Together, so every answer comes
+  from the same setup. Together and Z.ai (the model's maker) were compared on the full
+  conversations of 5 development sessions (190 answers each): Together gave an old value once,
+  Z.ai three times, at the same price. (OpenRouter's Batch API was tested and is not used: its
+  cheap host refused every test batch.)
 - **What it sees** (pre-registration 6.3): its system prompt (which allows "I don't know"), the
   summary, a fixed reply ("Thanks, I have read the summary."), two fixed small-talk exchanges
   with no facts, then the questions. No conversation turn is shown, so the facts can only come
@@ -203,7 +205,7 @@ tokens) and the prices of the fixed hosts and tiers. No Batch API.
 | --- | --- |
 | Summarizing, core (Haiku $31, GPT-6 Luna $11, DeepSeek $10, Qwen $5) | about $56 |
 | Summarizing, extension (Gemini 3.8 Flash $13, Sonnet $11, GPT-6.2 Sol $8, Gemini 3.1 Pro $10) | about $42 |
-| Reader on Z.ai | about $14 |
+| Reader on Together | about $14 |
 | Baselines, retention reader (exploratory), self-reading for H5 | about $15 |
 | AI judge on every item (normal calls) | about $69 with Mistral Large; less with a cheaper judge that passes Step 5 |
 | Pilot (Step 6) | about $5 |
@@ -221,13 +223,13 @@ One command at a time; each paid command asks you to type `yes`.
 python scripts\check_experiment.py --endpoints                      # free: providers and tiers
 python scripts\estimate_experiment.py                               # free: cost of the plan
 python scripts\run_compaction.py --preset tiers --max-usd 0.50      # PAID, about $0.33
-python scripts\run_reader.py --out checks\reader_host --condition full_history --sessions s006 --max-usd 0.05
+python scripts\run_reader.py --out checks\reader_together --reader-provider together --condition full_history --sessions s006,s103,s036,s081,s070 --max-usd 0.25
 ```
 
 The `tiers` check makes one call per model on its fixed provider and tier (session s006, round
 1), plus one Claude Haiku call on the 80K development session s022 to see whether the long-prompt
-price applies (it does). The reader command checks the reader on its fixed host with the full
-conversation of s006.
+price applies (it does). The reader command checks the reader host with the full
+conversations of 5 development sessions.
 
 The main run later (Step 7) is `python scripts\run_compaction.py --split test` followed by the
 reader and the judge.

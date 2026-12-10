@@ -117,9 +117,10 @@ reader:
   # Normal calls on one fixed host. The study does not use OpenRouter's Batch API
   # (researcher's decision, 2026-12-10, after its cheap host refused every test batch).
   mode: sync
-  provider: z-ai                 # the model's maker (fp8); same price as Together
+  provider: together             # chosen on 5 development sessions over Z.ai (fewer errors with
+                                 # the full conversation); same price; see PREREGISTRATION 13.2 item 13
   service_tier: null
-  price: [0.15, 0.50, 0.03]      # per 1M tokens, Z.ai endpoint, 2026-12-10
+  price: [0.15, 0.50, 0.03]      # per 1M tokens, Together endpoint, 2026-12-10
   batch_provider: null           # not used (no Batch API)
   probe_order_seed: 20261210
   summary_ack: "Thanks, I have read the summary."   # fixed model turn after the summary

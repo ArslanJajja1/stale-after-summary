@@ -442,4 +442,11 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     batch, even a one-word request, and the researcher decided against it. The fixed reader uses
     normal calls on one fixed host, Z.ai (the model's developer; fp8), at temperature 0. The AI
     judge also uses normal calls on one fixed host; its model is chosen in Step 5.
+13. **2026-12-10, reader host (replaces the host named in item 12), before any test data.** The
+    fixed reader runs on Together, not Z.ai. Both hosts were compared on the full conversations
+    of five development sessions (s006, s103, s036, s081, s070; all five domains and three
+    lengths; 190 probe answers per host). With the whole conversation in view, Together gave a
+    superseded value once and Z.ai three times (all three on one reversion chain), plus one
+    blended answer. Both hosts charge the same price. Reason: the full-history reader is the
+    upper bound and decides exclusions (10), so the host with fewer such errors was chosen.
 
