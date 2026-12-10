@@ -26,6 +26,24 @@ from stale.llm import (BudgetExceeded, OpenRouterClient, fetch_models, load_late
                        save_models_snapshot, utc_now)
 
 
+def key_spend_left() -> float | None:
+    """What the API key may still spend before its own limit (free call; None if no limit)."""
+    import httpx
+
+    from stale.llm import BASE_URL, load_api_key
+
+    try:
+        key = load_api_key(ROOT / ".env")
+        d = httpx.get(f"{BASE_URL}/key", headers={"Authorization": f"Bearer {key}"},
+                      timeout=30).json().get("data", {})
+    except Exception:  # noqa: BLE001 - this check is only advisory
+        return None
+    if d.get("limit") is None:
+        return None
+    rem = d.get("limit_remaining")
+    return rem if rem is not None else d["limit"] - (d.get("usage") or 0)
+
+
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -60,7 +78,7 @@ async def run_all(sks, writer, out_dir, cfg, concurrency):
                 msg = f"{type(exc).__name__}: {exc}"
                 failed[sk["session_id"]] = msg
                 print(f"  {sk['session_id']}: FAILED ({msg[:200]})")
-                if "(402)" in msg or "(401)" in msg:  # no credit / bad key: stop everything
+                if any(c in msg for c in ("(401)", "(402)", "(403)")):  # key/credit problem: stop
                     stopped = msg
                 return
             errs, warns = checks.check_session(sess, cfg)
@@ -129,6 +147,10 @@ def main() -> None:
     if est["usd"] > args.max_usd:
         print(f"Note: the estimate is above your cap (${args.max_usd:.2f}); the run will stop "
               "at the cap and can be resumed later without paying twice.")
+    left = key_spend_left()
+    if left is not None and left < args.max_usd:
+        print(f"Warning: your OpenRouter key can only spend about ${left:.2f} more before its own "
+              "limit. Raise the key limit on openrouter.ai (Settings > API Keys) or lower --max-usd.")
     answer = input(f"This run may spend up to ${args.max_usd:.2f}. Type yes to start: ")
     if answer.strip().lower() != "yes":
         print("Cancelled. Nothing was spent.")

@@ -92,10 +92,16 @@ def main() -> int:
                           timeout=30)
             if r.status_code == 200:
                 d = r.json().get("data", {})
-                lim = d.get("limit")
+                lim, rem = d.get("limit"), d.get("limit_remaining")
                 print(f"{OK} key accepted by OpenRouter. Usage so far: ${d.get('usage', 0):.4f}; "
-                      f"key limit: {'none' if lim is None else f'${lim:.2f}'}; "
+                      f"key limit: {'none' if lim is None else f'${lim:.2f}'}"
+                      f"{'' if not d.get('limit_reset') else ' per ' + str(d['limit_reset'])}; "
                       f"free tier: {d.get('is_free_tier')}")
+                if lim is not None:
+                    left = rem if rem is not None else lim - (d.get("usage") or 0)
+                    tag = OK if left > 1 else WARN
+                    print(f"{tag} this key can still spend about ${max(left, 0):.2f} before its "
+                          "limit; paid runs stop when it is reached")
             else:
                 print(f"{BAD} OpenRouter rejected the key (HTTP {r.status_code}).")
                 failures += 1

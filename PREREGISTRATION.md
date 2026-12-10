@@ -322,8 +322,10 @@ and `src/stale/`; the generated skeletons are in `data/skeletons/` (fingerprint 
   starts with the neutral acknowledgement and then answers the filler question. Two mentions of
   the same chain never share a message.
 - **Token counts:** tiktoken `o200k_base`, recorded in every session file.
-- **Filler model:** *to be recorded here after the free setup check and before the filler
-  run.* Its model family is then excluded from compactor, reader and judge roles.
+- **Filler model (recorded 2026-12-10, before the filler run):** `tencent/hy4-flash` on
+  OpenRouter (released 2026-11-16; $0.07 / $0.281 per 1M input / output tokens on
+  2026-12-10), temperature 0.9, reasoning disabled, JSON output requested. The **Hunyuan
+  (tencent) model family is excluded** from all compactor, reader and judge roles.
 
 ### 13.2 Deviations and clarifications
 

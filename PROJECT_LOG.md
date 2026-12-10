@@ -179,8 +179,14 @@ researcher's PC) gave the same fingerprint as Python 3.13 in Claude's workspace
 - After the fixes: 51 tests pass; new skeleton fingerprint `6ea30073…5d1117`; all 120
   sessions pass every check when filled offline.
 
-**Still to do in Step 3 (needs the researcher's laptop):**
-1. Free setup check (`python scripts\check_setup.py`).
-2. Choose the filler model from the real price list; record it in the pre-registration
-   (Section 13.1) before the filler run.
-3. Paid filler pilot on 2 development sessions (estimated a few cents), after cost approval.
+**Setup check (2026-12-10, researcher's laptop):** passed on Windows with Python 3.14.5;
+tiktoken `o200k_base` works; key accepted; price list saved to `runs/` (474 models).
+
+**Filler model (2026-12-10):** `tencent/hy4-flash` ($0.07 / $0.281 per 1M tokens), reasoning
+off; recorded in the pre-registration (13.1) before any filler run. Hunyuan is excluded from
+compactor, reader and judge roles.
+
+**Still to do in Step 3:**
+1. ~~Free setup check.~~ Done.
+2. ~~Choose the filler model.~~ Done.
+3. Paid filler pilot on s006 and s079 (estimate about $0.05, cap $0.25), after cost approval.

@@ -49,16 +49,20 @@ All tests should pass.
 First the free estimate:
 
 ```powershell
-python scripts\fill_sessions.py --split dev --limit 2 --dry-run
+python scripts\fill_sessions.py --sessions s006,s079 --dry-run
 ```
 
 Then, if you approve, the paid run with a spending cap. The script asks you to type `yes`:
 
 ```powershell
-python scripts\fill_sessions.py --split dev --limit 2 --max-usd 0.10
+python scripts\fill_sessions.py --sessions s006,s079 --max-usd 0.25
 python scripts\check_sessions.py
-python scripts\preview_session.py s001
+python scripts\preview_session.py s006
+python scripts\preview_session.py s079
 ```
+
+The pilot uses two short development sessions from different topics (travel and health; the
+health topic has the strictest leak filter).
 
 The preview is written to `results\previews\`. If a run stops early (cap reached, internet
 problem), run the same command again: finished calls are read from `runs\cache\` and are not

@@ -34,15 +34,16 @@ placement:
   within_min_distance: 0.15    # within-history: first mention at least 15% before its revision
 
 filler:
-  # Set after the free setup check (scripts/check_setup.py). Its model family is then
-  # excluded from compactors and readers (pre-registration, Sections 6.1 and 6.3).
-  model: null
+  # Chosen 2026-12-10 from the setup check's price list (runs/models_snapshot_20261210.json):
+  # $0.07 in / $0.281 out per 1M tokens. The Hunyuan (tencent) family is therefore excluded
+  # from compactor, reader and judge roles (pre-registration, Sections 6.1, 6.3 and 9).
+  model: tencent/hy4-flash
   temperature: 0.9
   max_tokens: 4500             # per call
   block_tokens: 2800           # filler asked for per call (about 8 exchanges)
   max_attempts_per_block: 4    # extra calls allowed when a block leaks or is malformed
   json_mode: true              # ask for JSON output (response_format)
-  extra_body: {}               # provider options, e.g. {reasoning: {enabled: false}}
+  extra_body: {reasoning: {enabled: false}}   # no hidden reasoning: it would eat max_tokens
   concurrency: 12              # sessions written in parallel
   # Fallback prices (USD per 1M tokens) used only by --dry-run when offline.
   fallback_price_in: 0.10
