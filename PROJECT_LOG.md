@@ -89,7 +89,7 @@ tag `step-1-approved`.
 ## Step 2: Related work (2026-12-10)
 
 **Built:**
-- `paper/refs.bib`: 29 references, all checked against their source pages (the "verify"
+- `paper/refs.bib`: 27 references, all checked against their source pages (the "verify"
   notes are removed). Fixes: Chroma cited as a technical report; DOIs added.
 - `paper/sections/related_work.tex`: four themed paragraphs, a positioning paragraph, and
   Table 1, which compares 8 works on 7 properties.
@@ -122,6 +122,6 @@ tag `step-1-approved`.
 - Bullets converted to prose.
 - Introduction contribution 4 reworded as a *test* of explicit supersession marking.
 
-Bibliography: 33 entries.
+Bibliography: 31 entries after review (27 before).
 
 **Approval:** pending.

@@ -1,6 +1,6 @@
 # Step 2 notes: related work review (2026-12-10)
 
-All references in `paper/refs.bib` (29 entries) were checked against their source pages on
+All references in `paper/refs.bib` (27 entries in the first draft; 31 after the review) were checked against their source pages on
 2026-12-10: authors, titles, dates, venues, and every number quoted in the paper.
 
 ## 1. Novelty sweep: new or newly found work that matters
