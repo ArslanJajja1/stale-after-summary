@@ -8,8 +8,8 @@ section.
 | Step | Work | Paper section | Status |
 | --- | --- | --- | --- |
 | 1 | Research questions and hypotheses | Introduction draft; Appendix A | **Approved 2026-12-10** (tag `step-1-approved`) |
-| 2 | Related-work review | Related Work; verified references | **In review** (branch `step-2`) |
-| 3 | Conversation generator | Benchmark Design | Not started |
+| 2 | Related-work review | Related Work; verified references | **Approved 2026-12-10** (tag `step-2-approved`) |
+| 3 | Conversation generator | Benchmark Design | **Next** |
 | 4 | Experiment design (models, prompts, controls) | Experimental Setup | Not started |
 | 5 | Scoring and judge validation | Setup; judge appendix | Not started |
 | 6 | Pilot run (about $10 to $15) | Appendix: pilot and costs | Not started |
@@ -124,4 +124,4 @@ tag `step-1-approved`.
 
 Bibliography: 31 entries after review (27 before).
 
-**Approval:** pending.
+**Approval:** approved by the researcher on 2026-12-10.
