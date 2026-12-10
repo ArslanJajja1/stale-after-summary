@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 
-from _common import PLACEHOLDER, SESSIONS, load_cfg, read_json
+from _common import PLACEHOLDER, SESSIONS, load_cfg, read_json, session_files
 
 from stale import checks
 
@@ -18,7 +18,7 @@ def main() -> None:
     ap.add_argument("--placeholder", action="store_true")
     args = ap.parse_args()
     folder = PLACEHOLDER if args.placeholder else SESSIONS
-    files = sorted(folder.glob("s[0-9][0-9][0-9].json"))
+    files = session_files(folder)
     if not files:
         raise SystemExit(f"No sessions in {folder}")
     cfg = load_cfg()

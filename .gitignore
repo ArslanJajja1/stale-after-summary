@@ -32,3 +32,6 @@ desktop.ini
 # generated locally, not part of the dataset
 data/sessions_placeholder/
 results/previews/
+
+# written sessions: only the compressed copies (.json.gz) and manifest are committed
+data/sessions/s*.json

@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 
-from _common import PLACEHOLDER, ROOT, SESSIONS, read_json, load_skeletons
+from _common import PLACEHOLDER, ROOT, SESSIONS, load_skeletons, read_json, session_files
 
 from stale.filler import TemplateFiller, fill_session
 
@@ -84,10 +84,11 @@ def main() -> None:
             sk = load_skeletons(ids=[args.session_id])[0]
             sess = asyncio.run(fill_session(sk, TemplateFiller()))
     else:
-        path = SESSIONS / f"{args.session_id}.json"
-        if not path.exists():
-            raise SystemExit(f"{path} not found. Write it first, or use --placeholder.")
-        sess = read_json(path)
+        found = [p for p in session_files(SESSIONS) if p.name.startswith(args.session_id + ".")]
+        if not found:
+            raise SystemExit(f"{args.session_id} not found in {SESSIONS}. Write it first, or use "
+                             "--placeholder.")
+        sess = read_json(found[0])
     out = args.out or ROOT / "results" / "previews" / (
         f"{args.session_id}{'_placeholder' if args.placeholder else ''}"
         f"{'_facts' if args.facts_only else ''}{'_plain' if args.plain else ''}.md")

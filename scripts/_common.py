@@ -27,7 +27,20 @@ def load_cfg() -> dict:
 
 
 def read_json(path: Path) -> dict:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+    path = Path(path)
+    if path.suffix == ".gz":
+        import gzip
+
+        with gzip.open(path, "rt", encoding="utf-8") as f:
+            return json.load(f)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def session_files(folder: Path) -> list[Path]:
+    """Session files in a folder: sXXX.json, or the compressed sXXX.json.gz kept in git."""
+    plain = {p.name[:4]: p for p in folder.glob("s[0-9][0-9][0-9].json")}
+    packed = {p.name[:4]: p for p in folder.glob("s[0-9][0-9][0-9].json.gz")}
+    return [plain.get(k) or packed[k] for k in sorted(set(plain) | set(packed))]
 
 
 def write_json(path: Path, data, indent: int | None = 1) -> None:
