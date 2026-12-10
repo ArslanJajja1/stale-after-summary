@@ -65,7 +65,7 @@ of sentence templates, so in implicit chains only the value itself shows that so
 changed. Explicit revisions use a change verb (``change'', ``update'', ``back to'') and
 explicit repeats say that the value is unchanged. Second, a revision never restates the old
 value, so the number of times each value appears is fixed by design. Third, the assistant
-answers every fact turn with a short, neutral acknowledgement drawn from one pool (``Got it,
+answers every message that carries a fact with a short, neutral acknowledgement drawn from one pool (``Got it,
 noted.''), which never repeats a value and never says ``updated''. Explicit and implicit forms
 are balanced within every revision type, and within R0r for the repeat style.
 
@@ -87,6 +87,9 @@ Round~$k$ compacts the previous summary (if any) together with the raw turns of 
   3\% of the segment apart, with their order balanced, so location is not confounded with
   type or position. A within-history first mention lies at least 15\% of the segment before
   its revision, so the old value is never trivially adjacent; this makes H7 conservative.
+  Because round~1 may drop a cross-boundary chain's original statement, which would make its
+  revision look like a new fact, we also report H7 on the chains whose original statement
+  survived in the round-1 summary (a secondary analysis fixed before any compaction).
   \item \textbf{Segment 3} (15K tokens) contains filler only, so round~3 measures pure
   re-summarization.
 \end{itemize}
@@ -126,7 +129,7 @@ positions in distribution, as pre-registered. Probes for exceptions (R3) ask abo
 exception case or the general case, balanced.
 
 The resulting dataset (Table~\ref{tab:dataset}) has 120 sessions, 8 per domain and length,
-with 1,200 round-1 and 480 round-2 chains and 27--32 fact turns per session. Sessions are
+with 1,200 round-1 and 480 round-2 chains and 27--32 fact mentions per session. Sessions are
 split by a fixed seed into 24 development sessions (stratified by domain and length) and 96
 test sessions; only test sessions enter confirmatory analyses.
 
@@ -140,7 +143,7 @@ Domains $\times$ lengths $\times$ sessions & $5 \times 3 \times 8$ \\
 Slot templates (value / rule / item) & 100 (40 / 35 / 25) \\
 Round-1 chains (per type) & 1,200 (150) \\
 Round-2 chains (cross / within) & 480 (240 / 240) \\
-Fact turns per session & 27--32 (mean 29.7) \\
+Fact mentions per session & 27--32 (mean 29.7) \\
 Probes per compaction condition & 4,560 \\
 Tokens per session (segments 1/2/3) & 20--80K / 15K / 15K \\
 Total tokens & 9.6M \\
@@ -154,7 +157,7 @@ replicate). Token counts use the \texttt{o200k\_base} encoding.}
 \subsection{Filler conversation}
 \label{sec:filler}
 
-Between fact turns, the user and the assistant talk about everyday subtopics of the session's
+Around the fact sentences, the user and the assistant talk about everyday subtopics of the session's
 domain (for example, packing tips or garden layouts). Filler is written by Hunyuan Hy4 Flash (\texttt{tencent/hy4-flash} via OpenRouter, December
 2026; temperature 0.9, reasoning disabled), and the Hunyuan model family is excluded from all
 compactor, reader and judge roles. For each segment, the filler is written as one continuous stream of blocks of
@@ -177,7 +180,11 @@ answers the question. Each fact goes into the exchange closest to its target pos
 mentions of the same chain never share a message, and a round-1 last mention is only placed
 where it stays inside its pre-registered third. Actual positions and gaps are re-measured after
 splicing and stored with each session; a session whose segment length is more than 10\% off
-target is rejected.
+target is rejected. Two weaker cues remain: fact sentences are full, capitalized sentences while
+most user filler is casual (70\% starts in lower case), and only messages that carry a fact
+receive an acknowledgement. Both cues are identical for revised facts and controls, so
+comparisons between conditions are unaffected; absolute retention, however, may be higher than in
+real conversations, which makes our failure rates conservative.
 
 \paragraph{Resulting filler.}
 Writing the filler for all 120 sessions took 7,605 calls and cost US\$1.89. The leak filter

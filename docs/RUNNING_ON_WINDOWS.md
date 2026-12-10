@@ -4,7 +4,7 @@ Paid model calls run on your laptop, because OpenRouter is not reachable from Cl
 sandboxes. Everything here uses PowerShell inside the project folder:
 
 ```powershell
-cd C:\Users\arslanharoon\Documents\Research\Stale-after-summary
+cd <your project folder>\Stale-after-summary
 ```
 
 ## One-time setup

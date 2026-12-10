@@ -35,3 +35,4 @@ results/previews/
 
 # written sessions: only the compressed copies (.json.gz) and manifest are committed
 data/sessions/s*.json
+runs_backup_*.zip

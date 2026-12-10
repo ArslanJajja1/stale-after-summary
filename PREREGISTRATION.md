@@ -350,3 +350,10 @@ and `src/stale/`; the generated skeletons are in `data/skeletons/` (fingerprint 
    the difference in C rate from R0r controls of the same kind, and H2 recomputed on these
    differences (difference in differences), with cluster-bootstrap CIs. Reason: found in the
    Step 3 review (`docs/step3_review.md`, item A3). H2's primary test is unchanged.
+5. **2026-12-10, added secondary analysis for H7 (not in the Holm family), before any
+   compaction data.** If the round-1 summary drops a cross-boundary chain's original statement,
+   its revision in segment 2 looks like a new fact and is easier to keep, which would bias the
+   cross-boundary C rate upward. We therefore also report H7 restricted to chains whose original
+   statement is present in the round-1 summary, and the share of chains where it is not. This
+   requires labelling each cross-boundary chain's original statement in summary 1. Reason: Step 3
+   second review (`docs/step3_review.md`, item A1). H7's primary test is unchanged.
