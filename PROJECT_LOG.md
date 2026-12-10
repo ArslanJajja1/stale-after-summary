@@ -9,8 +9,8 @@ section.
 | --- | --- | --- | --- |
 | 1 | Research questions and hypotheses | Introduction draft; Appendix A | **Approved 2026-12-10** (tag `step-1-approved`) |
 | 2 | Related-work review | Related Work; verified references | **Approved 2026-12-10** (tag `step-2-approved`) |
-| 3 | Conversation generator | Benchmark Design | **Ready for approval** (branch `step-3`) |
-| 4 | Experiment design (models, prompts, controls) | Experimental Setup | Not started |
+| 3 | Conversation generator | Benchmark Design | **Approved 2026-12-10** (tag `step-3-approved`) |
+| 4 | Experiment design (models, prompts, controls) | Experimental Setup | **Next** |
 | 5 | Scoring and judge validation | Setup; judge appendix | Not started |
 | 6 | Pilot run (about $10 to $15) | Appendix: pilot and costs | Not started |
 | 7 | Full experiments | (results saved) | Not started |
@@ -248,3 +248,19 @@ compactor, reader and judge roles.
 - For later steps: Step 5 scorer notes (active bookings were only "noted"; ordinary-word rule
   values; number normalization); judge audit of development filler; Step 10: check the filler
   model's output terms before release.
+
+**Approval:** approved by the researcher on 2026-12-10.
+
+**Approval record:** merge commit `a8760d6196cf0e3af69a8ac9cb1d29dcfddea611` on `main`.
+- Skeleton fingerprint (all 120 `data/skeletons/sXXX.json`):
+  `6ea30073aeb6bd4d60c30e6d539342694186993d466c330d683f0b58535d1117`.
+- Session fingerprint (all 120 uncompressed `data/sessions/sXXX.json`):
+  `267c98375fa9b7106f3aa9abe66e2c048fc8940205bbb20091fbcbd29d7bd250`.
+- SHA-256 of `paper/sections/benchmark.tex`:
+  `95729bfd9b58331bb97f07d49ed6963c265a397f1c2f8110adde4eb0fc5cef9d`.
+- SHA-256 of `configs/generation.yaml`:
+  `c62eacb1e3c76e205fdab99716d34041fabde0de97d62b680cf5c9eeed3b5e64`.
+- SHA-256 of `PREREGISTRATION.md` (Sections 1 to 12 unchanged since `step-1-approved`; Section
+  13 updated): `48ba8aa62f4eba039643cb7065477557411a6854621e7e42e42868b2b91ebf1f`.
+
+The researcher creates the tag `step-3-approved` on that commit from GitHub.
