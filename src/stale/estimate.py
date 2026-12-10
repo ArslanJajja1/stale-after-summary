@@ -151,7 +151,8 @@ def compaction_tally(cfg: dict, sessions: list[dict], cnt: Counter, model: str, 
             seg = cnt.messages(segment_messages(s, k))
             carry = 0 if k == 1 else summ + 30 + (12 if gem else 0)
             prefix = system + carry + seg
-            long = tier_at is not None and (prefix + final + summ) * factor >= tier_at
+            extra = summ if (gem or retry) else 0  # second pass / retry also send a summary
+            long = tier_at is not None and (prefix + final + extra) * factor >= tier_at
             tal = root.high() if long else root
             for _ in range(replicates):
                 # first pass
