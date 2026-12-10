@@ -1,0 +1,272 @@
+"""Cost estimate for the compaction and reader runs (free; no API calls).
+
+Input sizes come from the real sessions and prompt files. Sizes we cannot know before the pilot
+(summary length, reasoning tokens, how often the length control needs its retry) come from the
+`estimate` section of configs/experiment.yaml and are replaced by pilot measurements in Step 6.
+
+Two numbers are given for compaction: without caching (the worst case) and with caching, where
+repeated round-1 prefixes are billed at the provider's cache-read price for an assumed share of
+calls (`hit_rate`). The caching test in the pilot measures the real share.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .experiment import (cells, history_until, model_entry, probes_for,
+                         retained_messages, segment_messages)
+
+OVERHEAD = 4  # tokens per chat message
+
+
+@dataclass
+class Price:
+    inp: float
+    out: float
+    cache_read: float | None = None
+    cache_write: float | None = None
+
+
+def load_prices(snapshot_path: str | Path) -> tuple[dict[str, Price], dict, str]:
+    data = json.loads(Path(snapshot_path).read_text(encoding="utf-8"))
+    out, raw = {}, {}
+    for m in data["data"]:
+        p = m.get("pricing") or {}
+        try:
+            out[m["id"]] = Price(float(p["prompt"]), float(p["completion"]),
+                                 float(p["input_cache_read"]) if p.get("input_cache_read") else None,
+                                 float(p["input_cache_write"]) if p.get("input_cache_write") else None)
+        except (KeyError, TypeError, ValueError):
+            continue
+        raw[m["id"]] = m
+    return out, raw, data.get("fetched_at", "")
+
+
+class Counter:
+    """Approximate token counts, calibrated on the sessions' recorded (tiktoken) counts."""
+
+    def __init__(self, sessions: list[dict]):
+        chars = toks = 0
+        for s in sessions:
+            for seg in s["segments"]:
+                chars += sum(len(m["content"]) for m in seg["messages"])
+                toks += seg["tokens"]
+        self.chars_per_token = chars / toks if toks else 4.0
+
+    def text(self, t: str) -> int:
+        return round(len(t or "") / self.chars_per_token)
+
+    def messages(self, msgs: list[dict]) -> int:
+        return sum(self.text(m["content"]) + OVERHEAD for m in msgs)
+
+
+@dataclass
+class Tally:
+    inp: float = 0.0          # input tokens billed at full price
+    cached: float = 0.0       # input tokens billed at the cache-read price
+    written: float = 0.0      # input tokens written to cache (Anthropic charges extra)
+    out: float = 0.0
+    calls: int = 0
+
+    def add(self, other: "Tally") -> None:
+        for k in ("inp", "cached", "written", "out", "calls"):
+            setattr(self, k, getattr(self, k) + getattr(other, k))
+
+    def cost(self, price: Price, use_cache: bool = True) -> float:
+        if not use_cache:
+            return (self.inp + self.cached) * price.inp + self.out * price.out
+        read = price.cache_read if price.cache_read is not None else price.inp
+        c = self.inp * price.inp + self.cached * read + self.out * price.out
+        if price.cache_write is not None and price.cache_write > price.inp:
+            c += self.written * (price.cache_write - price.inp)
+        return c
+
+
+@dataclass
+class Estimate:
+    rows: list[dict] = field(default_factory=list)
+    extras: list[dict] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+
+def _effort(cfg: dict, model: str) -> str:
+    return (model_entry(cfg, model).get("reasoning") or {}).get("effort", "none")
+
+
+def compaction_tally(cfg: dict, sessions: list[dict], cnt: Counter, model: str, prompt: str,
+                     shared_round1: int, replicates: int, rounds: int, hit_rate: float) -> Tally:
+    """Tokens for one (model, prompt) cell over the given sessions.
+
+    shared_round1: how many round-1 calls (for this session and model) share the same prefix,
+    counting all prompts with the shared layout and all replicates.
+    """
+    est = cfg["estimate"]
+    p = cfg["prompts"][prompt]
+    t = cfg["_texts"]
+    summ = est["summary_tokens"].get(prompt, est["summary_tokens"]["default"])
+    out_per_call = summ + est["reasoning_tokens"][_effort(cfg, model)]
+    gem = p["layout"] == "gemini_cli"
+    system = cnt.text(t[prompt + ":system"] if gem else cfg["compaction_system"]) + OVERHEAD
+    final = cnt.text(t["gemini_first"] if gem else t[prompt]) + OVERHEAD
+    retry = est["length_retry_rate"] if p.get("matched_to") else 0.0
+    tal = Tally()
+    for s in sessions:
+        for k in range(1, rounds + 1):
+            seg = cnt.messages(segment_messages(s, k))
+            carry = 0 if k == 1 else summ + 30 + (12 if gem else 0)
+            prefix = system + carry + seg
+            for _ in range(replicates):
+                # first pass
+                if k == 1:
+                    hit = hit_rate * (1 - 1 / max(shared_round1, 1))
+                    tal.cached += prefix * hit
+                    tal.inp += prefix * (1 - hit) + final
+                    tal.written += prefix * (1 / max(shared_round1, 1))
+                else:
+                    tal.inp += prefix + final
+                    if gem:
+                        tal.written += prefix
+                tal.out += out_per_call
+                tal.calls += 1
+                extra_calls = (1.0 if gem else 0.0) + retry
+                if extra_calls:
+                    # second pass / retry: same prefix (cache hit), plus the first summary
+                    tal.cached += prefix * hit_rate * extra_calls
+                    tal.inp += (prefix * (1 - hit_rate) + final + summ + 60) * extra_calls
+                    tal.out += out_per_call * extra_calls
+                    tal.calls += extra_calls
+    return tal
+
+
+def reader_tally(cfg: dict, sessions: list[dict], cnt: Counter, prompt: str, replicates: int,
+                 rounds: int, output_tokens: int, condition: str = "summary") -> Tally:
+    est = cfg["estimate"]
+    t = cfg["_texts"]
+    summ = est["summary_tokens"].get(prompt, est["summary_tokens"]["default"])
+    fixed = (cnt.text(t["reader_system"]) + cnt.text(t["reader_wrapper"]) +
+             cnt.messages(t["reader_filler"]) + cnt.text(t["reader_questions"]) +
+             cnt.text(cfg["reader"]["summary_ack"]) + 4 * OVERHEAD)
+    tal = Tally()
+    for s in sessions:
+        for k in range(1, rounds + 1):
+            probes = probes_for(cfg, s, k)
+            q = sum(cnt.text(p["question"]) + 2 for p in probes)
+            kept = 0
+            if condition == "retention":
+                msgs, _ = retained_messages(cfg, s, k, prompt)
+                kept = cnt.messages(msgs)
+            tal.inp += (fixed + summ + q + kept) * replicates
+            tal.out += output_tokens * replicates
+            tal.calls += replicates
+    return tal
+
+
+def baseline_tally(cfg: dict, sessions: list[dict], cnt: Counter, rounds: int,
+                   output_tokens: int) -> Tally:
+    t = cfg["_texts"]
+    fixed = cnt.text(t["reader_system_full"]) + cnt.messages(t["reader_filler"]) + \
+        cnt.text(t["reader_questions"]) + OVERHEAD
+    tal = Tally()
+    for s in sessions:
+        for k in range(1, rounds + 1):
+            q = sum(cnt.text(p["question"]) + 2 for p in probes_for(cfg, s, k))
+            tal.inp += fixed + q + cnt.messages(history_until(s, k))
+            tal.out += output_tokens
+            tal.calls += 1
+    return tal
+
+
+def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: str = "full",
+             include_exploratory: bool = True, replicates: int | None = None,
+             rounds: int | None = None, hit_rate: float = 0.8,
+             model_swap: dict[str, str] | None = None,
+             the_cells: list[tuple[str, str]] | None = None,
+             extras: bool = True) -> Estimate:
+    replicates = replicates or cfg["replicates"]
+    rounds = rounds or cfg["rounds"]
+    model_swap = model_swap or {}
+    est = cfg["estimate"]
+    cnt = Counter(sessions)
+    if the_cells is None:
+        the_cells = cells(cfg, include_exploratory=include_exploratory, plan=plan)
+    the_cells = [(model_swap.get(m, m), p) for m, p in the_cells]
+    shared = {}
+    for m, p in the_cells:
+        if cfg["prompts"][p]["layout"] != "gemini_cli":
+            shared[m] = shared.get(m, 0) + 1
+    reader = cfg["reader"]["id"]
+    r_out = est["reader_output_tokens"] + est["reasoning_tokens"][cfg["reader"]["reasoning"]
+                                                                  ["effort"]]
+    judge = est["judge_price_model"]
+    out = Estimate()
+    for m, p in the_cells:
+        gem = cfg["prompts"][p]["layout"] == "gemini_cli"
+        n_shared = replicates if gem else shared[m] * replicates
+        comp = compaction_tally(cfg, sessions, cnt, m, p, n_shared, replicates, rounds, hit_rate)
+        rd = reader_tally(cfg, sessions, cnt, p, replicates, rounds, r_out)
+        summ = est["summary_tokens"].get(p, est["summary_tokens"]["default"])
+        jt = Tally(inp=rd.calls * (summ + est["judge_input_overhead_tokens"]),
+                   out=rd.calls * est["judge_output_tokens"], calls=rd.calls)
+        row = {"model": m, "prompt": p,
+               "exploratory": bool(cfg["prompts"][p].get("exploratory")),
+               "flagship": any(f["id"] == m for f in cfg["models"]["flagship"]),
+               "calls": comp.calls,
+               "input_mtok": (comp.inp + comp.cached) / 1e6, "output_mtok": comp.out / 1e6,
+               "compaction_usd_no_cache": comp.cost(prices[m], use_cache=False),
+               "compaction_usd": comp.cost(prices[m]),
+               "reader_usd": rd.cost(prices[reader], use_cache=False),
+               "judge_usd": jt.cost(prices[judge], use_cache=False)}
+        row["total_usd"] = row["compaction_usd"] + row["reader_usd"] + row["judge_usd"]
+        row["total_usd_no_cache"] = (row["compaction_usd_no_cache"] + row["reader_usd"] +
+                                     row["judge_usd"])
+        out.rows.append(row)
+    if not extras:
+        return out
+    # Reader-only extras (one run each, deterministic reader at temperature 0)
+    base = baseline_tally(cfg, sessions, cnt, rounds, r_out)
+    out.extras.append({"item": "Full-history baseline (fixed reader)",
+                       "usd": base.cost(prices[reader], use_cache=False)})
+    nohist = reader_tally(cfg, sessions, cnt, "generic", 1, rounds, r_out)
+    nohist.inp -= est["summary_tokens"]["default"] * nohist.calls
+    out.extras.append({"item": "No-history baseline (fixed reader)",
+                       "usd": nohist.cost(prices[reader], use_cache=False)})
+    if include_exploratory:
+        ret = 0.0
+        for m, p in the_cells:
+            if p in cfg["exploratory_retention"]:
+                ret += reader_tally(cfg, sessions, cnt, p, replicates, rounds, r_out,
+                                    condition="retention").cost(prices[reader], use_cache=False)
+        out.extras.append({"item": "Tool-faithful retention reader (exploratory)", "usd": ret})
+    # Self-reading (H5 secondary): after scoring, only probes whose slot the summary dropped.
+    drop_share = 0.25
+    self_usd = 0.0
+    for m, p in the_cells:
+        rd = reader_tally(cfg, sessions, cnt, p, replicates, rounds,
+                          est["reader_output_tokens"] + est["reasoning_tokens"][_effort(cfg, m)])
+        self_usd += rd.cost(prices[m], use_cache=False) * drop_share
+    out.extras.append({"item": f"Self-reading for H5 (after scoring; assumes {drop_share:.0%} of "
+                               "summaries have a dropped slot)", "usd": self_usd})
+    out.notes.append(f"Token counts approximated at {cnt.chars_per_token:.2f} characters per "
+                     "token (calibrated on the sessions' tiktoken counts).")
+    out.notes.append(f"Caching figures assume {hit_rate:.0%} of repeatable prefixes are served "
+                     "from cache.")
+    return out
+
+
+def summarize(e: Estimate) -> dict:
+    main = [r for r in e.rows if not r["exploratory"]]
+    expl = [r for r in e.rows if r["exploratory"]]
+    s = {
+        "main_cells": len(main), "exploratory_cells": len(expl),
+        "main_usd": sum(r["total_usd"] for r in main),
+        "main_usd_no_cache": sum(r["total_usd_no_cache"] for r in main),
+        "exploratory_usd": sum(r["total_usd"] for r in expl),
+        "flagship_usd": sum(r["total_usd"] for r in e.rows if r["flagship"]),
+        "extras_usd": sum(x["usd"] for x in e.extras),
+    }
+    s["total_usd"] = s["main_usd"] + s["exploratory_usd"] + s["extras_usd"]
+    s["total_usd_no_cache"] = (s["main_usd_no_cache"] +
+                               sum(r["total_usd_no_cache"] for r in expl) + s["extras_usd"])
+    return s

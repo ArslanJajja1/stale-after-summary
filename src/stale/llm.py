@@ -132,7 +132,7 @@ class OpenRouterClient:
         if p is None:
             raise RuntimeError(f"No price known for {model}; refusing to call it. "
                                "Run scripts/check_setup.py to download the price list.")
-        chars = sum(len(m["content"]) for m in messages)
+        chars = sum(len(content_text(m["content"])) for m in messages)
         return (chars / 3) * p.prompt + max_tokens * p.completion  # generous: 3 chars/token
 
     # -- the call ----------------------------------------------------------------------
@@ -202,6 +202,13 @@ class OpenRouterClient:
             except openai.APIStatusError as exc:  # 402 no credit, 400 bad request, ...
                 raise RuntimeError(f"OpenRouter refused the request ({exc.status_code}): "
                                    f"{getattr(exc, 'message', exc)}") from None
+
+
+def content_text(content) -> str:
+    """Text of a message's content: a string, or a list of parts (e.g. with a cache point)."""
+    if isinstance(content, str):
+        return content
+    return "".join(part.get("text", "") for part in content or [] if isinstance(part, dict))
 
 
 def message_text(record: dict) -> str:

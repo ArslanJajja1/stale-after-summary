@@ -18,30 +18,13 @@ import argparse
 import asyncio
 import time
 
-from _common import PLACEHOLDER, ROOT, RUNS, SESSIONS, load_cfg, load_skeletons, write_json
+from _common import (PLACEHOLDER, ROOT, RUNS, SESSIONS, key_spend_left, load_cfg,
+                     load_skeletons, write_json)
 
 from stale import checks, tokens
 from stale.filler import LLMFiller, TemplateFiller, estimate_cost, fill_session
 from stale.llm import (BudgetExceeded, OpenRouterClient, fetch_models, load_latest_prices,
                        save_models_snapshot, utc_now)
-
-
-def key_spend_left() -> float | None:
-    """What the API key may still spend before its own limit (free call; None if no limit)."""
-    import httpx
-
-    from stale.llm import BASE_URL, load_api_key
-
-    try:
-        key = load_api_key(ROOT / ".env")
-        d = httpx.get(f"{BASE_URL}/key", headers={"Authorization": f"Bearer {key}"},
-                      timeout=30).json().get("data", {})
-    except Exception:  # noqa: BLE001 - this check is only advisory
-        return None
-    if d.get("limit") is None:
-        return None
-    rem = d.get("limit_remaining")
-    return rem if rem is not None else d["limit"] - (d.get("usage") or 0)
 
 
 def parse_args():
