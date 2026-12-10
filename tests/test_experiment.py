@@ -382,7 +382,7 @@ def test_long_prompt_price_tier(xcfg, sessions):
     ss = [sessions["s006"]]  # 20K-token session: round 1 is about 20K tokens
     cell = [(HAIKU, "generic")]
     base = estimate(xcfg, ss, prices, the_cells=cell, hit_rate=0, extras=False).rows[0]
-    prices[HAIKU] = Price(1e-6, 5e-6, tiers=((15_000, tier),))
+    prices[HAIKU] = Price(1e-6, 5e-6, tiers=((22_000, tier),))  # x1.2 tokenizer: round 1 only
     high = estimate(xcfg, ss, prices, the_cells=cell, hit_rate=0, extras=False).rows[0]
     assert base["long_prompt_calls"] == 0 and high["long_prompt_calls"] == 3  # round 1 x 3 reps
     assert high["compaction_usd"] > 2 * base["compaction_usd"]
