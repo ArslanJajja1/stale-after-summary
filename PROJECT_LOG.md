@@ -10,7 +10,7 @@ section.
 | 1 | Research questions and hypotheses | Introduction draft; Appendix A | **Approved 2026-12-10** (tag `step-1-approved`) |
 | 2 | Related-work review | Related Work; verified references | **Approved 2026-12-10** (tag `step-2-approved`) |
 | 3 | Conversation generator | Benchmark Design | **Approved 2026-12-10** (tag `step-3-approved`) |
-| 4 | Experiment design (models, prompts, controls) | Experimental Setup | **Next** |
+| 4 | Experiment design (models, prompts, controls) | Experimental Setup | **In progress** (branch `step-4`) |
 | 5 | Scoring and judge validation | Setup; judge appendix | Not started |
 | 6 | Pilot run (about $10 to $15) | Appendix: pilot and costs | Not started |
 | 7 | Full experiments | (results saved) | Not started |
@@ -264,3 +264,19 @@ compactor, reader and judge roles.
   13 updated): `48ba8aa62f4eba039643cb7065477557411a6854621e7e42e42868b2b91ebf1f`.
 
 The researcher creates the tag `step-3-approved` on that commit from GitHub.
+
+## Step 4: Experiment design (started 2026-12-10)
+
+**Decisions from the researcher (2026-12-10):**
+- Use the Claude Code, Codex and Gemini CLI compaction prompts, each also with its own
+  company's models ("native" pairings), inside a full prompt x model grid so that prompt and
+  model effects can be separated.
+- Use good models from each provider: each provider's current fast model in the grid, and
+  flagship models on their own tool's prompt.
+- Budget: **decide after the Step 6 pilot** between the full plan (grid with Gemini 3.8 Flash
+  and all three flagship native results) and the budget plan (cheaper Gemini, one flagship
+  result). Plan for the full design; cut in the pre-registered order (6.6) if needed.
+- Backup of `runs/` made by the researcher (`runs_backup_20261210.zip`, also copied off the
+  laptop).
+- OSF registration: postponed by the researcher. **Must be done before Step 7** (the
+  confirmatory runs on test sessions).
