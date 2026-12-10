@@ -77,7 +77,9 @@ has SHA-256 `41ae09b5fa048d7cdb63904f1a68473554ded4487c3d502373dbaa61d5bbb9ca`.
 
 **Tag note:** Claude's session cannot push git tags to GitHub (blocked by the session proxy).
 The researcher creates the tag `step-1-approved` on that commit from the GitHub website
-(Releases → Draft a new release).
+(Releases → Draft a new release). **Done:** tag `step-1-approved` exists on GitHub (at
+commit `71ac0a6`, the log-only commit right after the merge; `PREREGISTRATION.md` is
+identical at both commits).
 
 **OSF registration DOI:** pending. OSF was down for maintenance on 2026-12-10; register later.
 
@@ -107,5 +109,19 @@ tag `step-1-approved`.
   LongMemEval knowledge-update subset.
 - Allowed domains can be set in claude.ai Settings → Capabilities. Adding `openrouter.ai`
   may let Claude run experiments directly (to be tested in Step 6).
+
+**Internal review (2026-12-10):** recorded in `docs/step2_review.md`. Fixed:
+- 3 literature gaps: MemoryAgentBench (ICLR 2026), the knowledge-conflict survey (EMNLP
+  2024), and Mem0's update/delete and invalidation operations. Entity tracking (ACL 2023)
+  also added.
+- Table 1: "×" now defined as "not reported or not studied"; MemoryAgentBench row added;
+  CompactBench revision kinds listed.
+- "First" claim hedged.
+- Supersede described fairly, including its training contribution.
+- CompactBench's append-only ledger distinguished from our supersession-marking ledger.
+- Bullets converted to prose.
+- Introduction contribution 4 reworded as a *test* of explicit supersession marking.
+
+Bibliography: 33 entries.
 
 **Approval:** pending.
