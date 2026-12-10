@@ -162,7 +162,9 @@ def compaction_messages(cfg: dict, prompt_id: str, history: list[dict],
     carry = carry_messages(cfg, prompt_id, prev_summary) if prev_summary is not None else []
     if p["layout"] == "gemini_cli":
         system = t[prompt_id + ":system"]
-        final = t["gemini_later"] if prev_summary is not None else t["gemini_first"]
+        # Gemini CLI picks the "later" instruction only if the history holds a <state_snapshot>
+        later = prev_summary is not None and "<state_snapshot>" in prev_summary
+        final = t["gemini_later"] if later else t["gemini_first"]
     else:
         system = cfg["compaction_system"]
         final = t[prompt_id]
@@ -239,15 +241,16 @@ async def compaction_round(client, cfg: dict, session: dict, model: str, prompt_
                             **kw)
     calls = [call_info(rec)]
     summary = _text(rec)
-    if p["layout"] == "gemini_cli":  # second pass: verify, as Gemini CLI does
-        verify = msgs + [{"role": "assistant", "content": summary},
-                         {"role": "user", "content": cfg["_texts"]["gemini_verify"]}]
+    if p["layout"] == "gemini_cli":
+        # Second pass, as in Gemini CLI: the same history (without the first instruction), the
+        # first summary as a model turn, then the check. Its trimmed answer is the final summary;
+        # if it is empty, the first summary is kept.
+        verify = msgs[:-1] + [{"role": "assistant", "content": summary},
+                              {"role": "user", "content": cfg["_texts"]["gemini_verify"]}]
         rec2 = await client.chat(model, prepare(cfg, model, verify, cache_index),
                                  salt=salt + "|pass2", **kw)
         calls.append(call_info(rec2))
-        second = _text(rec2)
-        if second.strip():  # Gemini CLI keeps the first summary if the check returns nothing
-            summary = second
+        summary = (_text(rec2).strip() or summary).strip()
     length = None
     if target is not None:
         lo, hi = length_bounds(target, p["tolerance"])
@@ -285,7 +288,9 @@ async def run_chain(client, cfg: dict, session: dict, model: str, prompt_id: str
     p = cfg["prompts"][prompt_id]
     out, prev = [], None
     for k in range(1, (rounds or cfg["rounds"]) + 1):
-        target = await ledger_words(k) if p.get("matched_to") else None
+        target = None
+        if p.get("matched_to"):
+            target = max(await ledger_words(k), p.get("min_target_words", 1))
         r = await compaction_round(client, cfg, session, model, prompt_id, replicate, k, prev,
                                    target)
         out.append(r)

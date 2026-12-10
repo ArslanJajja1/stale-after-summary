@@ -87,6 +87,9 @@ def main() -> None:
         if not comp_files:
             raise SystemExit("No saved summaries match. Run scripts/run_compaction.py first.")
         if args.reader == "self":
+            print("Note: for H5, self-reading is meant only for probes whose fact the summary "
+                  "dropped; that selection needs the Step 5 labels. Until then, --reader self "
+                  "reads all probes (use it only for small checks).")
             readers = sorted({c["model"] for _, c in comp_files})
         else:
             readers = [cfg["reader"]["id"]]

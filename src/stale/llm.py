@@ -154,12 +154,16 @@ class OpenRouterClient:
             return hit
 
         worst = self.worst_case(model, messages, max_tokens)
-        async with self.spend.lock:
-            if self.spend.spent + self.spend.reserved + worst > self.spend.max_usd:
-                raise BudgetExceeded(
-                    f"Spending cap ${self.spend.max_usd:.2f} reached "
-                    f"(spent ${self.spend.spent:.4f}, next call up to ${worst:.4f}).")
-            self.spend.reserved += worst
+        while True:  # reserve the worst case; wait while other calls still hold reservations
+            async with self.spend.lock:
+                if self.spend.spent + self.spend.reserved + worst <= self.spend.max_usd:
+                    self.spend.reserved += worst
+                    break
+                if self.spend.reserved <= 0 or self.spend.spent + worst > self.spend.max_usd:
+                    raise BudgetExceeded(
+                        f"Spending cap ${self.spend.max_usd:.2f} reached "
+                        f"(spent ${self.spend.spent:.4f}, next call up to ${worst:.4f}).")
+            await asyncio.sleep(0.2)
 
         started = utc_now()
         try:

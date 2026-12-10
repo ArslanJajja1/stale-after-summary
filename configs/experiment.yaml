@@ -53,6 +53,7 @@ prompts:
     matched_to: ledger           # target = word count of the ledger summary, same cell and round
     tolerance: 0.10              # pre-registration 6.2: within +/-10%
     max_retries: 1               # one corrective retry if outside the range; the closer one is kept
+    min_target_words: 10         # if the ledger summary failed (under 10 words), aim for 10
     label: "Generic, length-matched to the ledger (control)"
   instruction_only:
     kind: ours

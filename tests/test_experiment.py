@@ -141,10 +141,13 @@ def test_gemini_layout(xcfg, sessions):
     r1 = ex.compaction_messages(xcfg, "gemini_cli", hist, None)
     assert r1[0]["content"] == xcfg["_texts"]["gemini_cli:system"]
     assert r1[-1]["content"] == xcfg["_texts"]["gemini_first"]
-    r2 = ex.compaction_messages(xcfg, "gemini_cli", hist, "SNAP")
-    assert r2[1] == {"role": "user", "content": "SNAP"}
+    r2 = ex.compaction_messages(xcfg, "gemini_cli", hist, "<state_snapshot>S</state_snapshot>")
+    assert r2[1] == {"role": "user", "content": "<state_snapshot>S</state_snapshot>"}
     assert r2[2] == {"role": "assistant", "content": xcfg["_texts"]["gemini_ack"]}
     assert r2[-1]["content"] == xcfg["_texts"]["gemini_later"]
+    # like Gemini CLI: without a <state_snapshot> in the history, the "first" instruction is used
+    r3 = ex.compaction_messages(xcfg, "gemini_cli", hist, "plain text summary")
+    assert r3[-1]["content"] == xcfg["_texts"]["gemini_first"]
 
 
 def test_length_control_prompt_has_numbers(xcfg, sessions):
@@ -179,6 +182,12 @@ def test_gemini_chain_two_passes_and_carry(tmp_path, xcfg, sessions):
     assert all(len(r["calls"]) == 2 for r in chain["rounds"])
     second_round = _plain(fake.requests[2]["messages"])
     assert second_round[1]["content"] == "<state_snapshot>verified</state_snapshot>"
+    assert second_round[-1]["content"] == xcfg["_texts"]["gemini_later"]
+    # the check pass: history, first summary as a model turn, check (no first instruction)
+    write, check = _plain(fake.requests[0]["messages"]), _plain(fake.requests[1]["messages"])
+    assert check[:-2] == write[:-1]
+    assert check[-2]["role"] == "assistant" and check[-3]["role"] == "assistant"
+    assert check[-1]["content"] == xcfg["_texts"]["gemini_verify"]
     assert fake.requests[0]["extra_body"]["reasoning"] == {"effort": "low"}
 
 

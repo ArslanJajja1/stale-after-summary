@@ -280,3 +280,37 @@ The researcher creates the tag `step-3-approved` on that commit from GitHub.
   laptop).
 - OSF registration: postponed by the researcher. **Must be done before Step 7** (the
   confirmatory runs on test sessions).
+- On the four prompt questions, "go with your recommendations": (1) the Anthropic API's
+  documented default prompt stands in for Claude Code, whose prompt is not public (no leaked or
+  extracted copies are used); (2) keep Gemini CLI's second "check" call; (3) add the exploratory
+  tool-faithful retention condition (reader only); (4) use Codex's open prompt with all models,
+  including GPT, and note the limitation.
+
+**Built (branch `step-4`, not yet approved):**
+- Production prompts with exact sources: `prompts/production/` (+ `SOURCES.md`).
+- Our prompts (`prompts/ours/`: generic, ledger v0, length control, instruction-only) and the
+  reader prompts (`prompts/reader/`).
+- `configs/experiment.yaml`: 7 prompts, 5 grid models, 3 flagship pairings, per-model reasoning
+  settings, reader `z-ai/glm-5.3-flash` (temperature 0, reasoning low = its minimum).
+- Runner: `src/stale/experiment.py`, `runner.py`, `estimate.py`; scripts `run_compaction.py`,
+  `run_reader.py`, `check_experiment.py`, `estimate_experiment.py`. 72 offline tests pass.
+- Pre-registration 13.1 (Step 4 block) and 13.2 items 6–7 logged before any run.
+- Paper Section 4 (Experimental Setup) drafted, except scoring (Step 5).
+- Explanation: `docs/step4_design.md`; senior review: `docs/step4_review.md`.
+
+**Cost estimate (free, 2026-12-10 prices, main run on 96 test sessions, 80% cache hits assumed):**
+
+| Plan | Estimate |
+| --- | --- |
+| A. Full (5 grid models x 7 prompts + 3 flagships) | about $650 ($830 without caching) |
+| B. Full, Gemini 3.5 Flash-Lite in the grid | about $530 |
+| C. Budget (no flagships) | about $350 |
+| D. Budget, Gemini 3.5 Flash-Lite in the grid | about $230 |
+
+Available credit: about $340. The earlier rough figure for plan A ($350–400) was too low (see
+`docs/step4_review.md`, B1).
+
+**Next:** the small paid check (`run_compaction.py --preset smoke`, about $0.80; reader about
+$0.02), after the researcher's approval, run on the researcher's laptop.
+
+**Spending so far:** Step 3 $1.9094; Step 4 $0.00.

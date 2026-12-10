@@ -274,3 +274,30 @@ def cache_report(out: Path, models: list[str] | None = None) -> list[dict]:
         r["round1_cached_share"] = (r["round1_cached_tokens"] / r["round1_prompt_tokens"]
                                     if r["round1_prompt_tokens"] else 0.0)
     return sorted(rows.values(), key=lambda r: r["model"])
+
+
+def quality_report(out: Path, models: list[str] | None = None) -> dict:
+    """Counts of summaries that need a look: empty, cut off, or with leftover thinking text."""
+    rep = {"summaries": 0, "empty": [], "cut_off": [], "think_tags": [], "length_missed": [],
+           "words": {}, "reasoning_tokens": {}}
+    for path in (Path(out) / "compactions").rglob("*.json"):
+        c = read_json(path)
+        if models and c["model"] not in models:
+            continue
+        for rd in c["rounds"]:
+            name = f"{c['session_id']} {c['model']} {c['prompt']} rep{c['replicate']} " \
+                   f"round{rd['round']}"
+            rep["summaries"] += 1
+            if not rd["summary"].strip():
+                rep["empty"].append(name)
+            if any(call.get("finish_reason") == "length" for call in rd["calls"]):
+                rep["cut_off"].append(name)
+            if "<think>" in rd["summary"] or "</think>" in rd["summary"]:
+                rep["think_tags"].append(name)
+            lm = rd.get("length_match")
+            if lm and not lm["within"]:
+                rep["length_missed"].append(name)
+            rep["words"].setdefault(f"{c['model']} {c['prompt']}", []).append(rd["words"])
+            rt = [call.get("reasoning_tokens") or 0 for call in rd["calls"]]
+            rep["reasoning_tokens"].setdefault(c["model"], []).extend(rt)
+    return rep

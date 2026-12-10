@@ -1,4 +1,156 @@
 % Section 4: Experimental setup (Steps 4-5)
 \section{Experimental Setup}
 \label{sec:setup}
-\todo{Written in Steps 4 and 5: models, prompts, baselines, controls, scoring, judge validation.}
+
+All conditions, models and settings below were fixed and logged in the pre-registration
+before any compaction or reader call. Exact prompt texts, configuration files and the code
+that builds every request are in our repository.
+
+\subsection{Multi-round compaction}
+\label{sec:protocol}
+
+A \emph{compaction chain} is one session compacted by one compactor (a model and a prompt).
+In round 1 the compactor receives segment~1 followed by the compaction prompt and returns
+summary~1. In round 2 it receives summary~1, the new segment~2 and the prompt, and returns
+summary~2; round 3 repeats this with segment~3, which contains filler only. The prompt is
+always the last message, as in the production tools. Only the summary is carried into the
+next round and shown to the reader, so every fact can reach the reader only through the
+summary. Each chain is run three times (independent replicates). Summaries that are empty,
+truncated or malformed are kept and scored as they are, never regenerated; the output limit
+(16{,}000 tokens) is set high enough that truncation should be rare.
+
+\subsection{Compaction prompts}
+\label{sec:prompts}
+
+We test seven prompts (Table~\ref{tab:prompts}). Three are production prompts that are
+publicly available, each run with its tool's call procedure rather than as a bare
+instruction.
+
+\paragraph{Anthropic API.} Anthropic's server-side compaction~\citep{anthropic2026compaction}
+documents a default summary prompt; we append it as the final user message. Claude Code's own
+compaction prompt is not published, and we do not use copies obtained from its compiled
+program. The documented API prompt is Anthropic's public default for the same task.
+
+\paragraph{Codex CLI.} With non-OpenAI providers, Codex~\citep{openai2026codex} appends its
+compaction prompt to the history; the next history begins with the summary preceded by a fixed
+summary prefix, which we reproduce. With OpenAI models, Codex instead uses a server-side
+compaction that returns an encrypted item, which cannot be read or scored. We therefore use
+the local prompt with every model, including OpenAI's.
+
+\paragraph{Gemini CLI.} Gemini CLI~\citep{google2026geminicli} places its compression prompt
+in the system instruction and asks the model to reason in a scratchpad and then write a
+\texttt{<state\_snapshot>}. A second call shows the model its snapshot and asks it to check
+and, if needed, improve it; the answer to this verification call is the summary. As in the
+tool, the scratchpad is not removed, the instruction for a later compression is used only
+when the history already contains a snapshot, and the summary enters the next round as a user
+turn followed by a fixed model reply.
+
+\paragraph{Our prompts.} The \emph{generic} prompt asks for a summary that will replace the
+conversation and contain what is needed to continue it. The \emph{supersession ledger} asks
+for three parts: the current state of every fact (latest value only; cancelled items as
+cancelled; rules with their exception or current scope), a change log listing each revised
+item with its current and replaced version, and other context. Its final text is designed on
+development sessions only (Section~\ref{sec:mitigation}). The \emph{length-matched control}
+is the generic prompt told to match the word count of the ledger summary for the same
+session, model, replicate and round within $\pm$10\%; if the first answer is outside this
+range, one corrective request is made and the answer closer to the target is kept. This
+control separates the effect of the ledger's structure from the effect of a longer summary.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}l l l@{}}
+\toprule
+Prompt & Source & Role \\
+\midrule
+Anthropic API & documented default & production \\
+Codex CLI & open source & production \\
+Gemini CLI & open source, 2 calls & production \\
+Generic & ours & baseline \\
+Supersession ledger & ours & method \\
+Length-matched & generic + length & control \\
+Instruction only & generic + 1 sentence & exploratory \\
+\bottomrule
+\end{tabular}
+\caption{Compaction prompts. Every prompt is run on every grid model.}
+\label{tab:prompts}
+\end{table}
+
+\subsection{Compactor models}
+\label{sec:models}
+
+The grid crosses every prompt with five current fast models from five companies
+(Table~\ref{tab:models}): three proprietary models from the companies whose compaction tools
+we test, and two open-weight models. Each production prompt is therefore also run on its own
+company's model (a \emph{native} pairing).
+In addition, each company's top-tier model is run with its own tool's prompt. All models are
+accessed through OpenRouter~\citep{openrouter2026}. Following the pre-registration, we use each
+model's default temperature and turn reasoning off; where a model cannot turn it off, we set
+the lowest level it allows. Every request and response is stored, including the provider that
+served it and the exact model version returned.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}l r l@{}}
+\toprule
+Model (OpenRouter ID) & \$ in / out & Reasoning \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Grid: all prompts}} \\
+\texttt{claude-haiku-5.5} & 0.10 / 0.50 & off \\
+\texttt{gpt-6-luna} & 0.10 / 0.50 & off \\
+\texttt{gemini-3.8-flash} & 0.83 / 4.13 & low$^\ast$ \\
+\texttt{deepseek-v4.1-flash} & 0.05 / 0.25 & off \\
+\texttt{qwen4-35b-a3b} & 0.02 / 0.14 & off \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Top tier: own company's prompt}} \\
+\texttt{claude-sonnet-5.5} & 2.00 / 10.0 & low$^\ast$ \\
+\texttt{gpt-6.2-sol} & 2.00 / 10.0 & low$^\ast$ \\
+\texttt{gemini-3.1-pro-preview} & 2.00 / 12.0 & low$^\ast$ \\
+\bottomrule
+\end{tabular}
+\caption{Compactor models, with OpenRouter prices per million input and output tokens on
+10 December 2026. $^\ast$Reasoning cannot be turned off; lowest level used.}
+\label{tab:models}
+\end{table}
+
+\draftnote{Which top-tier models are run is fixed after the pilot, following the
+pre-registered budget-cut order; this paragraph and Table~\ref{tab:models} are updated then.}
+
+\subsection{Reader and probes}
+\label{sec:reader}
+
+After every round, a fixed reader answers one neutral probe per fact chain that is due at
+that round. The reader is \texttt{glm-5.3-flash}, a model from a company that supplies no
+compactor and did not write the filler, at temperature 0 with reasoning at its lowest level.
+Its context is a system prompt that allows ``I don't know'', the summary, a fixed
+acknowledgement, two fixed small-talk exchanges with no slot information, and then all of the
+round's probes in one message, in a fixed random order, answered in JSON. No turn of the
+original conversation is shown. On development sessions we compare batched with one-probe-per-call
+answers before the main run.
+
+Two baselines use the same reader: the full conversation instead of a summary (an upper
+bound), and no summary at all (the guessing level). A chain is excluded from all conditions if
+the reader fails its probe with the full conversation, since the fact was then not clear in the
+conversation itself. For H5, each compactor also reads its own summaries for the probes whose
+fact the summary dropped.
+
+\subsection{Exploratory conditions}
+\label{sec:exploratory}
+
+Two conditions are exploratory and outside the hypothesis tests. The \emph{instruction-only}
+prompt adds one sentence to the generic prompt asking the model to state the current version
+of anything the user changed, cancelled, made an exception to or limited, without the ledger
+structure. \emph{Tool-faithful retention} shows the reader, in addition to the summary, what
+Codex CLI and Gemini CLI keep word for word: the most recent user messages up to 20{,}000
+tokens (Codex CLI, placed before the summary), or the newest 30\% of the compacted history
+(Gemini CLI, after the summary). It estimates how much of the loss measured on summaries alone
+the retained text recovers in these tools. For Gemini CLI the estimate is an upper bound,
+because the tool summarizes only the older 70\% of the history, whereas our summaries cover all
+of it.
+
+\subsection{Scoring}
+\label{sec:scoring}
+
+\todo{Step 5: deterministic value extraction, the LLM judge, labels C/S/B/M/D and reader
+labels, judge validation against hand labels.}

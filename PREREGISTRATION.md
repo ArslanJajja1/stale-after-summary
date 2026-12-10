@@ -329,6 +329,49 @@ and `src/stale/`; the generated skeletons are in `data/skeletons/` (fingerprint 
   2026-12-10), temperature 0.9, reasoning disabled, JSON output requested. The **Hunyuan
   (tencent) model family is excluded** from all compactor, reader and judge roles.
 
+**Compaction and reader details (Step 4), logged 2026-12-10, before any compaction or reader
+run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full explanation:
+`docs/step4_design.md`.
+
+- **Production prompts (6.2):** three publicly available prompts, each with its tool's call
+  procedure. (1) The Anthropic API's documented default compaction prompt (server-side
+  compaction, `compact_20260112`); Claude Code's own prompt is not published and is not used.
+  (2) OpenAI Codex CLI, commit `fa16aac8053cba61278a31911cd0ea63971f950a`: the prompt as the
+  final user message; the next round's summary begins with Codex's summary prefix. Codex's
+  local-compaction prompt is used with all models, including OpenAI models (with which the real
+  tool uses an encrypted server-side summary). (3) Google Gemini CLI, commit
+  `35ffa2f5c33482848418bda71b8e3585b93d2d6b`: the compression prompt as the system instruction,
+  the tool's anchor instruction (the "later" version only if the history contains a
+  `<state_snapshot>`), a second verification call whose trimmed answer is the summary (the first
+  summary if it is empty), the scratchpad kept, and the summary carried as a user turn followed by
+  the tool's fixed model reply. Our prompts and the Anthropic prompt are the final user message;
+  the earlier summary enters the next round as a labelled user message.
+- **Only the summary** is carried between rounds and shown to the reader (6.3).
+- **Grid models (every prompt):** `anthropic/claude-haiku-5.5`, `openai/gpt-6-luna`,
+  `google/gemini-3.8-flash`, `deepseek/deepseek-v4.1-flash-1017`, `qwen/qwen4-35b-a3b`.
+  **Top-tier models, each with its own company's production prompt:**
+  `anthropic/claude-sonnet-5.5` + Anthropic API prompt, `openai/gpt-6.2-sol` + Codex CLI
+  prompt, `google/gemini-3.1-pro-preview` + Gemini CLI prompt. OpenRouter prices on
+  2026-12-10 are recorded in `docs/step4_design.md` and every run manifest. Which of these are
+  run is fixed after the pilot by the cut order of 6.6, and logged here before Step 7.
+- **Sampling and reasoning (6.2):** no temperature is sent to compactors (model default).
+  Reasoning `effort: none` where available (Haiku 5.5, GPT-6 Luna, DeepSeek, Qwen); otherwise the
+  lowest allowed level, `low` (Gemini 3.8 Flash, Sonnet 5.5, GPT-6.2 Sol, Gemini 3.1 Pro).
+  Output limit 16,000 tokens per call.
+- **Length-matched control (6.2):** the generic prompt plus a target of N words (allowed range
+  ±10%), where N is the word count of the ledger summary for the same session, model, replicate
+  and round (at least 10 words, in case the ledger summary failed). If the answer is outside the
+  range, one corrective request is made and the answer closer to N is kept.
+- **Fixed reader (6.3):** `z-ai/glm-5.3-flash`, temperature 0, reasoning at its lowest level
+  (`low`; it cannot be turned off), JSON answers. Context: system prompt, the summary in a user
+  message, a fixed assistant reply ("Thanks, I have read the summary."), the 2 fixed filler
+  exchanges, then all of the round's probes in one message, in a fixed random order (seed
+  20261210). If a summary is empty, the reader is told that no summary is available.
+- **Full-history baseline:** the same reader, system prompt adapted to the conversation, the
+  whole conversation up to the round, the filler exchanges and the probes.
+- **Self-reading (H5):** the compactor model reads its own summaries with the same context;
+  temperature 0 where the model accepts it, otherwise its default; its own reasoning setting.
+
 ### 13.2 Deviations and clarifications
 
 1. **2026-12-10, clarification of "about 10 fact chains" (Section 6.1).** Each session has the
@@ -357,3 +400,15 @@ and `src/stale/`; the generated skeletons are in `data/skeletons/` (fingerprint 
    statement is present in the round-1 summary, and the share of chains where it is not. This
    requires labelling each cross-boundary chain's original statement in summary 1. Reason: Step 3
    second review (`docs/step3_review.md`, item A1). H7's primary test is unchanged.
+6. **2026-12-10, added exploratory analysis, before any compaction data.** "Tool-faithful
+   retention": for the Codex CLI and Gemini CLI prompts, the fixed reader additionally sees what
+   the tool keeps word for word besides the summary (Codex: the most recent user messages up to
+   20,000 tokens, before the summary; Gemini CLI: the newest 30% of the compacted history, after
+   the summary). Reason: the main design (6.3) scores the summary alone, while these tools keep
+   extra text; this shows how much of the loss that text recovers. Not part of any hypothesis
+   test. For Gemini CLI this is an upper bound: the real tool summarizes only the older 70% of
+   the history, while our summaries cover all of it.
+7. **2026-12-10, clarification of compactor self-reading (6.3), before any data.** Each
+   compactor model reads its own summaries only for probes whose slot the summary dropped (label
+   D), because H5 is defined on exactly these probes. Reason: the other probes do not enter H5,
+   and reading them would add cost without adding to the analysis.

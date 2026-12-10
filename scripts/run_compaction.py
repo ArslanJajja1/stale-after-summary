@@ -6,8 +6,8 @@ PAID when run normally (it calls the compactor models on OpenRouter). Always sta
     python scripts/run_compaction.py --sessions s006 --models anthropic/claude-haiku-5.5 \
         --prompts generic,ledger --replicates 2 --rounds 1 --max-usd 0.30   # small paid test
 
-Small paid check before the pilot (one short dev session, round 1, 2 replicates; every model
-with the generic and ledger prompts, Gemini CLI's two passes, and the three flagship pairings):
+Small paid check before the pilot (one short dev session, round 1, 2 replicates; every grid
+model with the generic, ledger and Gemini CLI prompts, and the three flagship pairings):
 
     python scripts/run_compaction.py --preset smoke --dry-run
 
@@ -36,7 +36,7 @@ from stale.estimate import load_prices, estimate
 from stale.experiment import cells, load_experiment, model_entry
 from stale.llm import OpenRouterClient, fetch_models, load_latest_prices, save_models_snapshot, \
     utc_now
-from stale.runner import Runner, cache_report
+from stale.runner import Runner, cache_report, quality_report
 
 OUT = RUNS / "experiment"
 
@@ -96,8 +96,11 @@ SMOKE_SESSION = "s006"  # 20K-token development session
 
 
 def smoke_cells(cfg) -> list[tuple[str, str]]:
-    out = [(m["id"], p) for m in cfg["models"]["grid"] for p in ("generic", "ledger")]
-    out.append(("google/gemini-3.8-flash", "gemini_cli"))
+    # generic + ledger: caching across prompts and replicates; gemini_cli on every grid model:
+    # its check pass sends two model turns in a row, as the tool does, which some providers
+    # might refuse; flagships: each with its own tool's prompt.
+    out = [(m["id"], p) for m in cfg["models"]["grid"]
+           for p in ("generic", "ledger", "gemini_cli")]
     out += [(m["id"], m["prompt"]) for m in cfg["models"]["flagship"]]
     return out
 
@@ -197,6 +200,19 @@ def main() -> None:
     for r in report:
         print(f"  {r['model']:38} round 1: {r['round1_cached_share']:5.1%} of input from cache; "
               f"all rounds: {r['cached_share']:5.1%}; ${r['cost_usd']:.4f}")
+    q = quality_report(OUT, models)
+    print(f"Summaries saved for these models: {q['summaries']}. Empty: {len(q['empty'])}, cut off: "
+          f"{len(q['cut_off'])}, with <think> text: {len(q['think_tags'])}, length control "
+          f"outside +/-10%: {len(q['length_missed'])}.")
+    for key in ("empty", "cut_off", "think_tags", "length_missed"):
+        for name in q[key][:5]:
+            print(f"  {key}: {name}")
+    print("Average words per summary:")
+    for k, v in sorted(q["words"].items()):
+        print(f"  {k:52} {sum(v) / len(v):7.0f}")
+    print("Average reasoning tokens per call:")
+    for k, v in sorted(q["reasoning_tokens"].items()):
+        print(f"  {k:52} {sum(v) / len(v):7.0f}")
     if runner.failures:
         print(f"{len(runner.failures)} item(s) failed (see runs/experiment/failures.jsonl).")
     if runner.stopped:
