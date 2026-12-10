@@ -437,4 +437,9 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     computed, but only as an automatic cross-check: items where it disagrees with the judge are
     listed for the hand validation; it does not set any label. The judge runs through the Batch
     API; its model is chosen and validated in Step 5 (κ ≥ 0.70, 9.3).
+12. **2026-12-10, no Batch API (replaces the batch parts of items 10 and 11), before any data.**
+    OpenRouter's Batch API is not used. Its only low-cost host for the reader refused every test
+    batch, even a one-word request, and the researcher decided against it. The fixed reader uses
+    normal calls on one fixed host, Z.ai (the model's developer; fp8), at temperature 0. The AI
+    judge also uses normal calls on one fixed host; its model is chosen in Step 5.
 

@@ -132,8 +132,8 @@ compactor and did not write the filler, at temperature 0 with reasoning at its l
 Its context is a system prompt that allows ``I don't know'', the summary, a fixed
 acknowledgement, two fixed small-talk exchanges with no slot information, and then all of the
 round's probes in one message, in a fixed random order, answered in JSON. No turn of the
-original conversation is shown. Reader calls go through OpenRouter's batch interface on one fixed
-provider; each answer is stored like a normal response. On development sessions we compare batched with one-probe-per-call
+original conversation is shown. All reader calls are served by one fixed host, the model's
+developer. On development sessions we compare batched with one-probe-per-call
 answers before the main run.
 
 Two baselines use the same reader: the full conversation instead of a summary (an upper

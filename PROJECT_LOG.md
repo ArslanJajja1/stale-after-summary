@@ -354,4 +354,11 @@ the batch reader (about $0.01), run on the researcher's laptop.
   submit batch to provider."; nothing was charged. Next: a field-by-field batch test
   (`scripts/check_batch.py`) to find which request field the host refuses.
 
+**Batch API test (2026-12-10):** five one-question batches to Together (minimal request,
+temperature 0, JSON answers, reasoning low, full reader settings) all ended "Failed to submit
+batch to provider."; nothing was charged. **Researcher's decision: no Batch API.** The reader uses
+normal calls on Z.ai (the model's developer); the judge uses normal calls; logged in
+PREREGISTRATION 13.2 item 12. Estimate: whole study about $205 with Mistral Large as judge, about
+$150–175 with a cheaper judge that passes the Step 5 check.
+
 **Spending so far:** Step 3 $1.9094; Step 4 $0.7925.
