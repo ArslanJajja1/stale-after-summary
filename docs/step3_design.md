@@ -136,11 +136,10 @@ in Step 2.)
 
 | Run | Estimated cost |
 | --- | --- |
-| Pilot: 2 development sessions (s006 travel, s079 health) | about $0.05 |
-| All 24 development sessions | about $0.95 |
-| All 120 sessions | about $4.75 |
+| Pilot: 2 development sessions (s006 travel, s079 health) | **paid $0.0196** (estimate $0.05) |
+| All 120 sessions | up to $4.72 at listed prices; about $2.40 at the price the pilot paid |
 
-These estimates are deliberately cautious (+25% for thrown-away filler).
+The estimate is calibrated on the pilot and includes 25% extra for thrown-away filler.
 
 ## 12. Decisions taken in this step (you can change any of them before approval)
 

@@ -64,6 +64,21 @@ python scripts\preview_session.py s079
 The pilot uses two short development sessions from different topics (travel and health; the
 health topic has the strictest leak filter).
 
+## Step 3, part D: filler for all 120 sessions (paid, only after you approve the cost)
+
+Before you start, plug the laptop in and stop it from sleeping (Settings > System > Power >
+Screen and sleep: "Never" while plugged in). The run takes about 3 hours.
+
+```powershell
+python scripts\fill_sessions.py --split all --overwrite --dry-run
+python scripts\fill_sessions.py --split all --overwrite --max-usd 5
+python scripts\check_sessions.py
+```
+
+`--overwrite` re-writes the two pilot sessions with the final code. If the run stops (cap,
+internet, sleep), continue with the same command **without** `--overwrite`; finished calls come
+from `runs\cache\` and are not paid again.
+
 The preview is written to `results\previews\`. If a run stops early (cap reached, internet
 problem), run the same command again: finished calls are read from `runs\cache\` and are not
 paid again.

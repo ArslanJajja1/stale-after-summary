@@ -153,3 +153,20 @@ def test_personal_plan_statements_are_rejected_in_user_filler(dataset):
     assert lc.problems("My budget is tight this month.", "user")
     assert not lc.problems("Many people set a budget before they travel.", "user")
     assert not lc.problems("I booked nothing yet" .replace("I booked", "Have you looked"), "user")
+
+
+def test_parser_recovers_complete_exchanges_from_cut_off_output():
+    good = "Sure, here is a long helpful answer about packing light for trips."
+    cut = ('{"exchanges":[{"user":"tips?","assistant":"' + good + '"},'
+           '{"user":"more?","assistant":"' + good + '"},'
+           '{"user":"and?","assistant":"final. final. final. final. final. fin')
+    out = parse_exchanges(cut)
+    assert out is not None and len(out) == 2
+    assert parse_exchanges('{\n"User": "hi there", "Assistant": "' + good + '"\n}')
+
+
+def test_looping_and_meta_text_is_rejected(dataset):
+    lc = LeakChecker(dataset[0])
+    assert lc.problems("final. final. final. final. final. final.", "assistant")
+    assert lc.problems("Done. (end meta) Let's output.", "assistant")
+    assert not lc.problems("A language exchange partner can help you practise.", "assistant")
