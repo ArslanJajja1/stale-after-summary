@@ -12,7 +12,7 @@ section.
 | 3 | Conversation generator | Benchmark Design | **Approved 2026-12-10** (tag `step-3-approved`) |
 | 4 | Experiment design (models, prompts, controls) | Experimental Setup | **Approved 2026-12-11** (tag `step-4-approved`) |
 | 5 | Scoring and judge validation | Setup; judge appendix | **Approved 2026-12-11** (tag `step-5-approved`) |
-| 6 | Pilot run (about $6) | Appendix: pilot and costs | Not started |
+| 6 | Pilot run (about $6) | Appendix: pilot and costs | **Approved 2026-12-11** (tag `step-6-approved`) |
 | 7 | Full experiments | (results saved) | Not started |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | Not started |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
@@ -39,8 +39,16 @@ section.
 | 2026-12-11 | Step 5: second reference labels, Grok 4.7 (xAI, 40 calls) | 0.8532 | 5.0964 |
 | 2026-12-11 | Step 5: judge audit of all development filler (Muse Ember, 431 calls) | 0.2580 | 5.3544 |
 | 2026-12-11 | Step 5: planted-sentence check of the filler audit (8 calls) | 0.0060 | 5.3604 |
+| 2026-12-11 | Step 6: length-control test, new 3-try procedure (5 dev sessions, 4 core models, 153 paid calls) | 0.1924 | 5.5528 |
+| 2026-12-11 | Step 6: shortening check on the 24 control summaries still too long (66 calls) | 0.0595 | 5.6123 |
+| 2026-12-11 | Step 6: judge on all Step 5 development results (Muse Ember, 620 paid calls, 100 from cache; estimate $0.50) | 0.4215 | 6.0338 |
+| 2026-12-11 | Step 6: batched vs single check, fixed reader one question per call on the generic summaries (5 dev sessions, 760 calls, Together) | 0.2435 | 6.2773 |
+| 2026-12-11 | Step 6: judge on those single answers (60 calls) | 0.0333 | 6.3106 |
+| 2026-12-11 | Step 6 pilot: compaction, 12 dev sessions, 4 core models x 6 main prompts, 1 replicate, 3 rounds (922 paid calls, 557 from cache; 8 chains lost to a connection drop and re-run) | 2.2770 | 8.5876 |
+| 2026-12-11 | Step 6 pilot: fixed reader (Together) | 0.2651 | 8.8527 |
+| 2026-12-11 | Step 6 pilot: judge (Muse Ember, Google Vertex) | 0.7342 | 9.5869 |
 
-Spending log (`runs/spend.jsonl`) total on 2026-12-11: $5.3599 (the table's sums differ by rounding).
+Spending log (`runs/spend.jsonl`) total on 2026-12-11: $9.5848 (the table's sums differ by rounding).
 
 ## Setup notes (2026-12-09)
 
@@ -550,3 +558,80 @@ log-only commit right after the merge), from GitHub.
 
 **Next:** Step 6 (fix the length-matched control, pilot).
 
+
+## Step 6: Pilot run (started 2026-12-11, branch `step-6`)
+
+**Length-matched control (approved by the researcher, PREREGISTRATION 13.2 item 20):** up to 3
+corrective requests; too long: the model shortens its own summary (`prompts/ours/length_condense.md`);
+too short: retry with the whole conversation; the number of words asked for adapts to the last
+miss. Development check: within ±10% in about 42 of 57 summaries (Step 5: 19 of 60). DeepSeek and
+GPT-6 Luna still often stay too long, which makes H6 harder for the ledger, not easier. Analysis
+rule fixed: H6 adds the log word ratio (control / ledger) as a covariate, plus a sensitivity
+analysis on the pairs inside the range; the miss rate is reported per model.
+
+**Judge on all Step 5 development results** (`scripts/run_judge.py --out judge_validation`,
+$0.4215, 0 label problems; `scripts/score_results.py` → `runs/judge_validation/scores.md`):
+- C rate of revised facts by prompt: Codex CLI 0.74, Claude API 0.78, Gemini CLI 0.83,
+  generic 0.85, length-matched control 0.88, ledger 0.91. The ledger almost removes drops
+  (D 0.01 vs 0.09 generic) but keeps the middle value of some 3-step changes (S 0.21 on R5
+  reversion and R6 multi-step update), a model error rather than a format problem.
+- **Ledger prompt:** kept unchanged as the final ledger prompt (`prompts/ours/ledger_v0.md`).
+  Reason: it already beats the generic prompt and the control on development data, and further
+  tuning on 5 sessions would risk fitting to them.
+- **Ceiling check (B4): passed.** Revised-fact C rates are 0.51 to 0.99 across the 24
+  model x prompt cells, not above 95% everywhere, so the sessions are not made harder.
+
+**Power analysis (6.4, free; `scripts/power_analysis.py --out judge_validation`, 2,000 simulated
+runs per case):** pilot rates from the 5 judged development sessions, chain and session spread
+fitted to them, 96 test sessions, a 10-point difference, replicates not counted, session-clustered
+logistic test. Power at p < 0.05/7 (strictest Holm step): H1 1.00, H2 1.00, H7 1.00; with doubled
+chain spread and session spread 1.0: 0.99, 0.98, 1.00. 96 test sessions are enough; no sessions
+are added. (To be re-run on the 12-session pilot.) Note: H7's pilot rates are close (within 0.97,
+cross 0.95), so H7 may well not be supported; that is a result, not a power problem.
+
+**Batched vs single reader questions (6.3; 760 probe answers on the generic summaries of the 5
+judged development sessions, asked both ways, both judged):** same judge label in 741 of 760
+(97.5%). Correct 0.846 both ways; Stale 0.047 batched vs 0.038 single; Abstain 0.104 vs 0.112.
+The main run keeps batched questions (one call per summary); the small difference in stale
+answers is reported.
+
+**Pilot (2026-12-11, run by Claude on the laptop with the researcher's OK; `runs/step6_pilot/`):**
+12 development sessions, each length 4 times, each domain 2 or 3 times: s103, s048, s081, s036,
+s022 (Step 5; cached calls reused), s006, s079, s014, s108, s045, s070, s089 (new). 4 core models
+x 6 main prompts, 1 replicate, 3 rounds: 288 chains, 864 summaries (none empty; 2 cut off), all
+read and judged (0 label problems). Cost $3.28 (compaction $2.28, reader $0.27, judge $0.73);
+estimate $3.95 for the whole pilot including the Step 5 part.
+- C rate of revised facts: Codex CLI 0.75, Claude API 0.77, Gemini CLI 0.78, length-matched
+  control 0.81, generic 0.82, **ledger 0.90**. Reader Correct on revised facts: ledger 0.91,
+  generic 0.84, control 0.82.
+- Ceiling check passed: revised-fact C rate 0.55 (GPT-6 Luna, Codex CLI) to 0.97 (GPT-6 Luna,
+  ledger); one of 24 cells above 0.95.
+- Length-matched control within ±10%: 83 of 144 (Haiku 24/36, GPT-6 Luna 21/36, DeepSeek 13/36,
+  Qwen 25/36); 48 too long, 13 too short. Handled by the analysis rule of item 20.
+- Power (`scripts/power_analysis.py --out step6_pilot`): at p < 0.05/7, H1, H2 and H7 all 1.00;
+  pessimistic case (chain spread doubled, session spread 1.0): 0.98, 0.92, 0.97. **Final sample
+  size: the 96 test sessions** (logged in PREREGISTRATION 13.2 item 21).
+- Cost calibration: the pilot's summaries cost $3.30 in total (all calls, cached ones included)
+  against an estimate of $2.82 (x1.17); reader and judge match their estimates. Applied to the
+  main run (`scripts/estimate_experiment.py`: $169.63, of which summarizing $97.84), the main run
+  is about $186 and the whole study about $196, against the key's $200 limit.
+
+**Researcher's decision (2026-12-11): budget plan** (PREREGISTRATION 13.2 item 22). Extension:
+Gemini 3.5 Flash-Lite (Google AI Studio, Flex, $0.15 / $1.25 per 1M; dated version
+`google/gemini-3.5-flash-lite-20260721`) on every prompt instead of Gemini 3.8 Flash, and one
+flagship, GPT-6.2 Sol with the Codex CLI prompt (Claude Sonnet 5.5 and Gemini 3.1 Pro dropped:
+cut 1 of 6.6). Claude chose GPT-6.2 Sol: cheapest flagship, and the Codex prompt was weakest in the
+pilot. `configs/experiment.yaml` updated (dropped models kept under `alternatives`), tests updated
+(135 pass). `scripts/estimate_experiment.py`: main run $141.17 (summarizing $70.13); with the
+pilot's x1.17 on summarizing, about $153; whole study about $163 against the $200 key limit.
+Before Step 7: one small paid check that Flash-Lite answers with these settings (Flex tier,
+reasoning `minimal`), a few cents.
+
+**Paper:** Appendix (Deviations) new item on the length-matched control; new Appendix "Pilot and
+Costs" (pilot table, checks and decisions, power, costs and the budget plan); Setup updated
+(length control: up to three corrective requests; extension models of the budget plan).
+Compiled with `latexmk -pdf main.tex`, no undefined references.
+
+**Approval:** approved by the researcher on 2026-12-11. Still open before Step 7: the
+researcher reads two filler sessions in full; OSF registration; the small paid check of Gemini
+3.5 Flash-Lite with its settings.

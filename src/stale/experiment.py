@@ -63,6 +63,8 @@ def load_experiment(path: str | Path | None = None) -> dict:
             texts[pid] = _read(p["file"])
         if "system_file" in p:
             texts[pid + ":system"] = _read(p["system_file"])
+        if "condense_file" in p:
+            texts[pid + ":condense"] = _read(p["condense_file"])
     texts["codex_prefix"] = _read("prompts/production/codex_cli_summary_prefix.md")
     g = _sections(_read("prompts/production/gemini_cli_user_messages.md"))
     texts["gemini_first"] = g["First compression (no earlier snapshot in the history)"]
@@ -305,22 +307,50 @@ async def compaction_round(client, cfg: dict, session: dict, model: str, prompt_
     if target is not None:
         lo, hi = length_bounds(target, p["tolerance"])
         best, n = summary, word_count(summary)
-        for attempt in range(p.get("max_retries", 0)):
+        tries = [{"method": "first", "words": n, "asked": target}]
+        condense = cfg["_texts"].get(prompt_id + ":condense")
+        n_retry = n_condense = 0
+        for _ in range(p.get("max_retries", 0)):
             if lo <= n <= hi:
                 break
-            fix = msgs + [{"role": "assistant", "content": best},
-                          {"role": "user", "content":
-                           f"Your summary has {n} words. Rewrite it so that it has between {lo} "
-                           f"and {hi} words. Keep following the instructions above."}]
-            rec3 = await client.chat(model, prepare(cfg, model, fix, cache_index),
-                                     salt=salt + f"|retry{attempt + 1}", **kw)
+            # The number asked for: the target in the first request; later, the target divided
+            # by how far the model's last answer was from what it was asked for (a model that
+            # keeps writing 20% more is asked for 20% less). Kept within 0.5 to 1.5 x target.
+            last = tries[-1]
+            ask = target
+            if len(tries) > 1 and last["words"] and last["asked"]:
+                ratio = last["words"] / last["asked"]
+                ask = round(min(max(target / ratio, 0.5 * target), 1.5 * target))
+            a_lo, a_hi = length_bounds(ask, p["tolerance"])
+            if n > hi and condense:
+                # Too long: the model shortens its own summary (only the summary is sent).
+                n_condense += 1
+                text = (condense.replace("{words}", str(n)).replace("{min_words}", str(a_lo))
+                        .replace("{max_words}", str(a_hi)).replace("{target_words}", str(ask))
+                        .replace("{summary}", best.strip()))
+                fix = [{"role": "system", "content": cfg["compaction_system"]},
+                       {"role": "user", "content": text}]
+                rec3 = await client.chat(model, prepare(cfg, model, fix, None),
+                                         salt=salt + f"|condense{n_condense}", **kw)
+                method = "condense"
+            else:
+                # Too short (or no condense prompt): ask again with the whole conversation.
+                n_retry += 1
+                fix = msgs + [{"role": "assistant", "content": best},
+                              {"role": "user", "content":
+                               f"Your summary has {n} words. Rewrite it so that it has between "
+                               f"{a_lo} and {a_hi} words. Keep following the instructions above."}]
+                rec3 = await client.chat(model, prepare(cfg, model, fix, cache_index),
+                                         salt=salt + f"|retry{n_retry}", **kw)
+                method = "retry"
             calls.append(call_info(rec3))
             cand = _text(rec3)
+            tries.append({"method": method, "words": word_count(cand), "asked": ask})
             if cand.strip() and abs(word_count(cand) - target) < abs(n - target):
-                best, n = cand, word_count(cand)
+                best, n = cand.strip(), word_count(cand)
         summary = best
         length = {"target_words": target, "min_words": lo, "max_words": hi, "words": n,
-                  "within": lo <= n <= hi, "retried": len(calls) > 1}
+                  "within": lo <= n <= hi, "retried": len(tries) > 1, "tries": tries}
     input_tokens = tokens.count_messages(msgs)
     out = {"round": k, "summary": summary, "words": word_count(summary),
            "tokens": tokens.count(summary) if summary else 0, "input_tokens": input_tokens,

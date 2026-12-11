@@ -83,9 +83,11 @@ explicitly allowed to answer ``I don't know''.
 \section{Deviations from the Pre-registration}
 \label{app:deviations}
 
-All changes are logged with dates in Section~13 of the pre-registration. The one deviation so far
-concerns the judge validation: the reference labels are AI labels instead of the researcher's
-hand labels (item~\ref{dev:reference} below). The following were logged on 2026-12-10, before
+All changes are logged with dates in Section~13 of the pre-registration. Two of them change a
+pre-registered procedure: the reference labels of the judge validation are AI labels instead of
+the researcher's hand labels (item~\ref{dev:reference} below), and the length-matched control
+gets a new corrective procedure, fixed on development data before any test data
+(item~\ref{dev:length}). The following were logged on 2026-12-10, before
 any paid run or data collection:
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
   \item \textbf{Number of chains.} Each session has the planned ten round-1 chains (1,200 in
@@ -116,6 +118,15 @@ The following were logged on 2026-12-11, before any test data:
   Because Anthropic is a compactor family, a second reference from a family with no other role in
   the study, xAI Grok 4.7, labelled the same items with the same rubric. The judge must reach
   $\kappa \ge 0.70$ against each reference, for summary and for reader labels.
+  \item \label{dev:length}\textbf{Length-matched control.} With one corrective request, the control missed its
+  $\pm$10\% word target in 41 of 60 development summaries, mostly by being too long. It now gets
+  up to three corrective requests and keeps the answer closest to the target: a summary that is
+  too long is shortened by the model from the summary alone, one that is too short is rewritten
+  with the whole conversation, and the number of words asked for adapts to the model's last miss.
+  On development data, about 42 of 57 summaries then fell within the range. Summaries are never
+  cut. H6 therefore adds the log ratio of control to ledger words as a covariate, and a
+  sensitivity analysis repeats it on the pairs within the range. Because the misses are mostly
+  too long, they give the control more room and make H6 harder for the ledger to pass.
 \end{enumerate}
 Design details that the pre-registration left to later steps (slot library, placement ranges,
 balancing, filler screening) are logged in its Section~13.1 and described in
@@ -185,3 +196,65 @@ development items. Summary labels: C/S/B/M/D; reader labels: five classes. $^{a}
 75 reader items.}
 \label{tab:judge-validation}
 \end{table*}
+
+\section{Pilot and Costs}
+\label{app:pilot}
+
+\paragraph{Pilot.} Before any test data, we ran the design on 12 development sessions (each
+length four times, each domain two or three times): the four core models with the six main
+prompts, one replicate and three rounds (288 chains, 864 summaries, none empty). The fixed reader
+answered every probe and the judge labelled every summary and answer. Table~\ref{tab:pilot} shows
+the share of revised facts kept correctly (C) per prompt. These development numbers only served
+the checks below; they are not results of the study.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Prompt & C & D & Reader correct \\
+\midrule
+Codex CLI & 0.75 & 0.17 & 0.76 \\
+Claude API & 0.77 & 0.16 & 0.77 \\
+Gemini CLI & 0.78 & 0.17 & 0.78 \\
+Length-matched control & 0.81 & 0.12 & 0.82 \\
+Generic & 0.82 & 0.09 & 0.84 \\
+Supersession ledger & 0.90 & 0.02 & 0.91 \\
+\bottomrule
+\end{tabular}
+\caption{Pilot on 12 development sessions: revised facts (R1--R6) kept correctly (C) or dropped
+(D) in the summaries, and reader answers labelled Correct, pooled over the four core models and
+three rounds (1,488 items per prompt).}
+\label{tab:pilot}
+\end{table}
+
+\paragraph{Checks and decisions.} (i)~\emph{Ledger prompt:} the first version was kept unchanged.
+It already kept more revised facts than the generic prompt and the length-matched control and
+almost never dropped one; its remaining errors are mostly stale middle values of three-step
+changes (R5, R6), which further tuning on a few development sessions was unlikely to fix
+reliably. (ii)~\emph{Ceiling:} revised-fact C rates ranged from 0.55 to 0.97 across the 24
+model--prompt cells, so the sessions were not made harder. (iii)~\emph{Length-matched control:}
+83 of 144 control summaries fell within $\pm$10\% of the ledger summary's length; 48 were too
+long (most often for DeepSeek, 21 of 36), which the H6 analysis handles as described in
+Appendix~\ref{app:deviations}. (iv)~\emph{Batched probes:} on the generic summaries of five
+sessions, the reader also answered every probe in its own call; 741 of 760 answers received the
+same label (97.5\%), with the same Correct rate (0.846) and slightly fewer stale answers when asked
+one by one (0.038 vs.\ 0.047). The main run asks all probes of a summary in one call.
+(v)~\emph{Power:} we simulated the main run 2,000 times per hypothesis from the pilot rates, with
+between-session and between-chain variation fitted to the pilot, a 10-point difference, the 96 test
+sessions, replicates counted as no extra information, and a logistic test with standard errors
+clustered by session. Power at $p < 0.05/7$ was 1.00 for H1, H2 and H7, and at least 0.92 with the
+variation doubled, so the sample was not enlarged.
+
+\paragraph{Costs.} All calls went through OpenRouter on one fixed provider per model; prices,
+providers and model versions are recorded with every call. Development work before the main run
+(filler generation for all 120 sessions, provider checks, the judge validation and the pilot)
+cost \$9.58. The pilot's summaries cost 17\% more than our estimate, mostly from the extra length
+requests of the control; reader and judge costs matched their estimates. With this correction,
+the planned extension (Gemini 3.8 Flash on every prompt and three top-tier models on their own
+prompts) would have brought the study to about \$196 against a budget of \$200. Before any test
+data, we therefore replaced Gemini 3.8 Flash with Gemini 3.5 Flash-Lite and kept one top-tier
+model, GPT-6.2 Sol with the Codex CLI prompt (cut~1 of the pre-registered order: fewer top-tier
+models). We kept GPT-6.2 Sol because it is the cheapest of the three and its company's prompt kept
+the fewest revised facts in the pilot. The main run is estimated at about \$153 and the whole
+study at about \$163.
