@@ -11,7 +11,7 @@ section.
 | 2 | Related-work review | Related Work; verified references | **Approved 2026-12-10** (tag `step-2-approved`) |
 | 3 | Conversation generator | Benchmark Design | **Approved 2026-12-10** (tag `step-3-approved`) |
 | 4 | Experiment design (models, prompts, controls) | Experimental Setup | **Approved 2026-12-11** (tag `step-4-approved`) |
-| 5 | Scoring and judge validation | Setup; judge appendix | In progress (branch `step-5`) |
+| 5 | Scoring and judge validation | Setup; judge appendix | **Approved 2026-12-11** (tag `step-5-approved`) |
 | 6 | Pilot run (about $6) | Appendix: pilot and costs | Not started |
 | 7 | Full experiments | (results saved) | Not started |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | Not started |
@@ -523,5 +523,7 @@ filler audit sentence; Limitations, AI reference labels. **Compiled** with MiKTe
 (installed on the laptop for the user, 2026-12-11; `latexmk -pdf main.tex`): 14 pages, no
 undefined references, no overfull boxes.
 
-**Next:** Step 5 approval; then Step 6 (fix the length-matched control, pilot).
+**Approval:** approved by the researcher on 2026-12-11.
+
+**Next:** Step 6 (fix the length-matched control, pilot).
 
