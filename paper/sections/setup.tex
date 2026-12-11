@@ -164,9 +164,21 @@ tool itself never runs.
 \subsection{Scoring}
 \label{sec:scoring}
 
-An LLM judge labels every summary (C/S/B/M/D for every slot) and every reader answer. It sees
-the session's ground-truth chains but not the condition, and its model family is not used as a
-compactor. A deterministic value extractor runs alongside it only as a cross-check: items where
-the two disagree are listed for the hand validation.
+An LLM judge labels every summary (C/S/B/M/D for every slot) and every reader answer, following
+one written rubric (Appendix~\ref{app:judge}). It sees the session's ground-truth chains but not
+the condition, and its model family is not used as a compactor, reader or filler. The judge is
+Meta Muse Ember 1.0 (\texttt{meta/muse-ember-20261109}, Google Vertex, temperature 0, JSON
+output, reasoning effort \emph{low}). It labels each summary in one call and each reader round in
+a separate call, so that its errors on a summary and on the answers drawn from it are not linked.
+A deterministic value matcher runs alongside it only as a cross-check.
 
-\todo{Step 5: judge model, rubric, and agreement with the researcher's blind hand labels.}
+\paragraph{Judge validation.} Following the pre-registration, 208 development items were
+labelled blind to model and prompt: 128 summary items from 32 summaries (balanced over models,
+prompts, rounds and revision types; in each summary, two items drawn from those where the value
+matcher saw an old value, an unclear match or nothing) and 80 reader answers. The reference
+labels are AI labels, not hand labels (Appendix~\ref{app:deviations}): one set made with Claude
+Opus 5.5 and a second with xAI Grok 4.7, a family with no other role in the study. The judge
+agrees with both references: Cohen's $\kappa = 0.94$ and $0.89$ for summary labels and $0.89$ and
+$0.81$ for reader labels, above the pre-registered threshold of 0.70
+(Table~\ref{tab:judge-validation}). Most disagreements concern reader answers about cancelled or
+postponed bookings (R2) and exceptions (R3).

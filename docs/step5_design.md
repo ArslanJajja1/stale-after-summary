@@ -180,6 +180,27 @@ item comes from; not to be opened before the labelling is finished). Label set f
    on these development items and validated again on a new hand-labelled set (pre-registration
    9.3); the first result is reported too.
 
+### Reference labels (2026-12-11, PREREGISTRATION 13.2 item 19)
+
+The researcher labelled the 208 items with **Claude Opus 5.5 (high effort)** in the labelling
+tool, not by hand, and exported them (`hand_labels_b688e0d77af896d7_2026-12-110933.json`; the
+file name is the tool's default). These are **reference A**. Because Anthropic is a compactor
+family, **xAI Grok 4.7** labels the same items as **reference B** (`scripts/run_reference_rater.py`:
+the full rubric, the same view as the tool, one call per summary page and one per 10 answers,
+reasoning high). Pass rule, fixed before any judge label: κ ≥ 0.70 against each reference, for
+summary and for reader labels.
+
+Extra rater: 4 fresh Claude Opus 5.5 agents (`claude-opus-5-5`) labelled the items blind, each
+reading only the rubric and its 52 items
+(`runs/judge_validation/labelling/claude_extra_rater_b688e0d77af896d7.json`). They agree with
+reference A on 207 of 208 labels (κ 0.97 for summary labels, 1.00 for reader labels): the same
+model gives the same labels, which says nothing about a second family.
+
+Scripts: `scripts/run_judge_validation.py` (judge calls exactly as in the main run: one per summary
+with all its probed facts, one per reader round; version guard of item 18),
+`scripts/analyze_judge_validation.py` (κ, bootstrap CIs, per type and per model, disagreements),
+`src/stale/agreement.py` (tests in `tests/test_agreement.py`).
+
 ## What comes next
 
 4. ~~Connection and endpoint check.~~ Done (above).
@@ -187,8 +208,10 @@ item comes from; not to be opened before the labelling is finished). Label set f
    and 4,560 reader answers ($0.1649) on s103, s048, s081, s036, s022 (4 core models x 6 main
    prompts, 1 replicate, 3 rounds), in `runs/judge_validation/`. Finding for Step 6: the
    length-matched control missed its ±10% target in 41 of 60 summaries.
-6. The researcher's blind hand labels (see "Labelling set" below).
-7. Paid, small: the candidates label the same items; Claude labels them as the extra rater.
-8. κ overall and per revision type; choose the judge with the rule above.
+6. ~~Reference labels.~~ Done: AI labels (Claude Opus 5.5 via the tool; Grok 4.7), item 19.
+7. ~~Judge and extra rater on the same items.~~ Done: Muse Ember $0.0658, Grok 4.7 $0.8532.
+8. ~~κ overall and per revision type.~~ Done: Muse Ember passes (κ 0.94 / 0.89 summary, 0.89 /
+   0.81 reader, against Claude / Grok). Report:
+   `runs/judge_validation/validation/meta__muse-ember_b688e0d77af896d7.md`.
 9. Judge audit of the development filler.
 10. Paper: scoring paragraph and judge appendix.

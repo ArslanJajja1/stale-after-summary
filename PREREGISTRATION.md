@@ -508,3 +508,17 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     level, `minimal`, used 152 reasoning tokens on the test summary and `low` 309; both gave the same
     labels; `low` was chosen for a little more deliberation at about $5 extra for the study). As for
     the other models (item 14), the paid scripts stop if this ID points to another version.
+19. **2026-12-11, reference labels for the judge validation (9.3), before any judge label of the
+    validation set.** Deviation from 9.3: the 208 validation items (label set `b688e0d77af896d7`)
+    were not labelled by hand. The researcher labelled them with **Claude Opus 5.5
+    (`claude-opus-5-5`), high effort**, in the blind labelling tool, and exported them from it
+    (file `hand_labels_b688e0d77af896d7_2026-12-110933.json`, 208 labels written in 2 min 39 s).
+    Reason: time. Because Anthropic is a compactor family, a **second reference** from a family
+    with no other role in the study labels the same items with the same rubric and the same view:
+    **xAI Grok 4.7** (`x-ai/grok-4.7`, dated version `x-ai/grok-4.7-20260916`, reasoning high,
+    temperature 0; `scripts/run_reference_rater.py`). Pass rule, fixed now: the judge passes if
+    Cohen's κ ≥ 0.70 against **each** reference, for summary labels and for reader labels (four
+    values). Also reported: κ between the two references, the judge against the items on which
+    both references agree, and 4 fresh Claude Opus 5.5 agents that labelled the items blind as an
+    extra rater (207 of 208 labels equal to reference A). The paper describes the reference labels
+    as AI labels, not hand labels.

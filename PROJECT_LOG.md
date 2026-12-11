@@ -35,8 +35,10 @@ section.
 | 2026-12-11 | Step 5: judge endpoint check, Muse Ember, 4 accepted calls (`scripts/check_judge.py`) | 0.0038 | 2.9338 |
 | 2026-12-11 | Step 5: development summaries for labelling (5 dev sessions, 4 core models x 6 main prompts, 1 replicate, 3 rounds; 474 calls) | 1.0787 | 4.0125 |
 | 2026-12-11 | Step 5: fixed reader on those summaries (Together, 360 calls) | 0.1649 | 4.1774 |
+| 2026-12-11 | Step 5: judge validation, Muse Ember on the 208 items (Google Vertex, 108 calls) | 0.0658 | 4.2432 |
+| 2026-12-11 | Step 5: second reference labels, Grok 4.7 (xAI, 40 calls) | 0.8532 | 5.0964 |
 
-Spending log (`runs/spend.jsonl`) total on 2026-12-11: $4.1769 (the table's sums differ by rounding).
+Spending log (`runs/spend.jsonl`) total on 2026-12-11: $5.0959 (the table's sums differ by rounding).
 
 ## Setup notes (2026-12-09)
 
@@ -473,6 +475,40 @@ revision type, model, prompt, round and session, half enriched by the value matc
 passed an in-page test in headless Edge (23/23). The validation analysis is fixed in
 `docs/step5_design.md` before any label exists.
 
-**Next:** the researcher labels the 208 items (about 2.5 to 3 hours; the 32 summaries have about
-36,600 words, the highlights help) and exports the file.
+**Reference labels (2026-12-11, PREREGISTRATION 13.2 item 19, deviation from 9.3):** the
+researcher labelled the 208 items with **Claude Opus 5.5 (high effort)** in the tool, not by
+hand, for reasons of time, and exported them (`runs/judge_validation/labelling/
+hand_labels_b688e0d77af896d7_2026-12-110933.json`, SHA-256 `1621aaa3...7cc5d9`; 208 labels
+written between 09:27:55 and 09:30:34 UTC). These are reference A. Second reference, from a family
+with no other role in the study: **xAI Grok 4.7** (`x-ai/grok-4.7-20260916`, reasoning high),
+same rubric and view (`scripts/run_reference_rater.py`). Pass rule, fixed before any judge label:
+κ ≥ 0.70 against each reference, for summary and for reader labels. Extra rater: 4 fresh Claude
+Opus 5.5 agents, blind, 207 of 208 labels equal to reference A (free).
+
+**Judge validation (2026-12-11, run by Claude on the laptop with the researcher's OK):**
+`scripts/run_judge_validation.py` (version check passed: `meta/muse-ember-20261109`; all 108 calls
+served by Google; 208 of 208 items labelled, no parse problems; $0.0658) and
+`scripts/run_reference_rater.py` (Grok 4.7, all 40 calls served by xAI; 208 of 208; $0.8532).
+Analysis `scripts/analyze_judge_validation.py`; report
+`runs/judge_validation/validation/meta__muse-ember_b688e0d77af896d7.md`.
+
+| Comparison | Summary κ (n=117) [95% CI] | Reader κ (n=80) [95% CI] |
+| --- | --- | --- |
+| Judge vs reference A (Claude Opus 5.5) | 0.94 [0.82, 1.00] | 0.89 [0.78, 0.97] |
+| Judge vs reference B (Grok 4.7) | 0.89 [0.79, 0.97] | 0.81 [0.67, 0.92] |
+| Judge vs items where A = B (113 / 75) | 0.97 [0.89, 1.00] | 0.91 [0.79, 1.00] |
+| Reference A vs reference B | 0.89 [0.79, 0.97] | 0.86 [0.74, 0.97] |
+
+**Result: Muse Ember passes** (all four κ ≥ 0.70) and is the judge for the study. Original
+statements (P/A): 11/11 with A, 10/11 with B. 14 items differ from a reference (6 from A); the
+weakest types are R2 and R3 reader answers (raw agreement 0.78 with B: "on hold" bookings,
+exception answers). In the random half alone, reader answers are almost all Correct, so κ is not
+informative there (raw agreement 0.92 to 0.98).
+
+**Paper:** Setup, "Scoring" with the validation paragraph; Appendix "Scoring Rubric and Judge
+Validation" (rubric, validation, table); deviations appendix lists items 16 to 19. Not compiled:
+this laptop has no LaTeX (`latexmk` not found).
+
+**Next:** compile the PDF; judge audit of the development filler; Step 5 approval; then Step 6
+(fix the length-matched control, pilot).
 
