@@ -635,3 +635,34 @@ Compiled with `latexmk -pdf main.tex`, no undefined references.
 **Approval:** approved by the researcher on 2026-12-11. Still open before Step 7: the
 researcher reads two filler sessions in full; OSF registration; the small paid check of Gemini
 3.5 Flash-Lite with its settings.
+
+**Approval record:** merge commit `244cd033b88f32f0026cd8ef2550a32250442f53` on `main`.
+- SHA-256 of `PREREGISTRATION.md` (Sections 1 to 12 unchanged since `step-1-approved`; Section
+  13.2 items 20 to 22 added in Step 6):
+  `75ff9fbfda6dbdbef64d9190b764198cd4d93ba2c8a332e2d9d8ae4eb29d0265`.
+- SHA-256 of `configs/experiment.yaml` (budget plan):
+  `f17c1a6b25c3455e19738445378f3742a01bb002bff4dce32f4ebedcc1957af4`.
+- SHA-256 of `src/stale/experiment.py`:
+  `c70e8adc4e08458d653c44a4b6ecd2102ab63a019a9df48dbbacb1ac50816e92`.
+- SHA-256 of `prompts/ours/ledger_v0.md` (final ledger prompt):
+  `fa03e54dbd938a893b663380660669a2b616491156736334d1061a675a810745`.
+- SHA-256 of `prompts/ours/length_condense.md`:
+  `cc84ead63feb2826247debb4325b031e1fac93bc726e8100097caabb2c3df31e`.
+- SHA-256 of `scripts/power_analysis.py`:
+  `327fbf3dbc39576a9d0ccdfebb116d29f49e595a8177c38f9d81a7fbebe04c7a`.
+- SHA-256 of `scripts/run_judge.py`:
+  `d4f35b849b3538d4d78ba558d4358feb8802874d909b63e9219ab92ae4c4a42b`.
+- SHA-256 of `scripts/score_results.py`:
+  `ef47cc95e007371f2efd5576da7a9baa6fd8a7f4ed0cad0527776d7c5c474d50`.
+- Prompt fingerprint (same method as Step 5, now 20 files under `prompts/`):
+  `26e59e17731f71a0c01eec35a74e4c7ec86292607c51b19d86b29e17cf1955d3`.
+- SHA-256 of `paper/sections/appendix.tex`:
+  `cd125f4de9eb6a61c4bd39d5f3a48d9ca1e773005afee51876f2cc35a8bcdbac`.
+- SHA-256 of `paper/sections/setup.tex`:
+  `56deee32e089a871623b9791bd21e917cf1e3ff5a33450efd853e49fb5988e16`.
+
+The researcher creates the tag `step-6-approved` on the commit that records this approval (the
+log-only commit right after the merge), from GitHub.
+
+**Next:** Step 7 (full experiments), after the OSF registration, the two filler readings and the
+Flash-Lite check.
