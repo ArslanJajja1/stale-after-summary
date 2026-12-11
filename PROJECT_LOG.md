@@ -47,8 +47,9 @@ section.
 | 2026-12-11 | Step 6 pilot: compaction, 12 dev sessions, 4 core models x 6 main prompts, 1 replicate, 3 rounds (922 paid calls, 557 from cache; 8 chains lost to a connection drop and re-run) | 2.2770 | 8.5876 |
 | 2026-12-11 | Step 6 pilot: fixed reader (Together) | 0.2651 | 8.8527 |
 | 2026-12-11 | Step 6 pilot: judge (Muse Ember, Google Vertex) | 0.7342 | 9.5869 |
+| 2026-12-12 | Before Step 7: Gemini 3.5 Flash-Lite check, s006 round 1, 3 prompts (4 paid calls) | 0.0113 | 9.5982 |
 
-Spending log (`runs/spend.jsonl`) total on 2026-12-11: $9.5848 (the table's sums differ by rounding).
+Spending log (`runs/spend.jsonl`) total on 2026-12-12: $9.5962 (the table's sums differ by rounding).
 
 ## Setup notes (2026-12-09)
 
@@ -666,3 +667,32 @@ log-only commit right after the merge), from GitHub.
 
 **Next:** Step 7 (full experiments), after the OSF registration, the two filler readings and the
 Flash-Lite check.
+
+## Before Step 7 (2026-12-12, branch `step-7`)
+
+**Flash-Lite check (researcher's OK):** `run_compaction.py --out checks/flashlite_20261212
+--sessions s006 --models google/gemini-3.5-flash-lite --prompts generic,ledger,gemini_cli
+--rounds 1`: 3 summaries (329, 318 and 437 words), none empty or cut off, all served by Google AI
+Studio in the Flex tier, 0 reasoning tokens. $0.0113 in total (a connection drop stopped the
+first attempt after one call). `check_experiment.py --endpoints`: all providers and tiers found
+(`runs/endpoints_20261212.json`).
+
+**Filler reading (by Claude, at the researcher's request, instead of the researcher):** s026
+(scheduling, 20K) and s113 (home, 80K) read in full by four Claude readers (s113 in three parts),
+plus a search of all 120 sessions. Findings: stray Chinese words in filler (855 messages;
+292 tokens in 86 test sessions); filler that can read as withdrawing a fact in the same user
+message (s023 test, s026 and s057 development); two topic-level near-leaks without a value in the
+sessions read (s026 segment 3, cancelling meetings without an agenda; s113, a before/during/after
+photo system), not flagged by the Step 5 judge audit; re-asked questions in 15-40% of user turns
+and some garbled words. Overall the filler reads as plausible but clearly generated chat.
+
+**Fix of the test sessions (researcher's approval; PREREGISTRATION 13.2 item 23):** 295 edits in
+290 messages of 86 test sessions (`data/fixes/test_filler_fixes.json`, applied by
+`scripts/fix_test_filler.py`; English for the Chinese tokens proposed by a Claude agent and
+spot-checked): Chinese tokens replaced by English, the s023 sentence removed, one s100 exchange
+about a non-English word reworded. Verified against the committed versions: no development file
+changed, no fact or acknowledgement part changed, no message added or removed, no non-Latin
+characters left in test filler; 261 fewer tokens in total. `check_sessions.py`: 120 sessions,
+0 errors, 0 warnings; 135 tests pass. New session fingerprint (`pack_sessions.py`):
+`d0e3ecbd34663ae678d26121bcb4dc3986a3d8fb5057b0d9b63f51f4ef8e6e66`. Paper: Benchmark (resulting
+filler) and the Limitations plan updated.
