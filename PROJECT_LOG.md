@@ -525,5 +525,28 @@ undefined references, no overfull boxes.
 
 **Approval:** approved by the researcher on 2026-12-11.
 
+**Approval record:** merge commit `ef202e14c557888cfc70ec9a6da77faa4ec109eb` on `main`.
+- SHA-256 of `PREREGISTRATION.md` (Sections 1 to 12 unchanged since `step-1-approved`; Section
+  13 updated, items up to 19): `e2996064f6f52d8da1286dc44f0e244633c9d241e988b6f1a330b7e9b6055151`.
+- SHA-256 of `configs/judge.yaml`:
+  `1e7b4d2d106ea47d141acb53613649801e431e652d9b0ccf8a31eef473fb0195`.
+- SHA-256 of `docs/step5_rubric.md`:
+  `45cb58ae37150278fb2b77459c27f3f9435de34e727c6f14aeeabb5256405c84`.
+- SHA-256 of `src/stale/judge.py`:
+  `984b6663863fa1673d5b899b5f1f067b661653a9ca052a16da373f3fd0f3e9d3`.
+- SHA-256 of `src/stale/scoring.py`:
+  `a6648c37239cfe22d17907ad61c31b18fc7fb369d4fc4b042c61eb8fe808c3e2`.
+- Prompt fingerprint (SHA-256 of the sorted `sha256sum` lines of all 19 files under `prompts/`,
+  run inside `prompts/` as `find . -type f | sort | xargs sha256sum | sha256sum`):
+  `ce12801e3b3cd04f5cd30e94a5503852130a26d54dc0f71a55d58df0264fab7f`.
+- Label set fingerprint: `b688e0d77af896d7`.
+- SHA-256 of `paper/sections/setup.tex`:
+  `2466a86242b70865a733d75cb063a329faaf5529de20d4acc618cc1179fa0f1a`.
+- SHA-256 of `paper/sections/appendix.tex`:
+  `4d4e3a41c4602ec60acd759778fcd8fcaecb3b34d7950d2e097be18c6dc96a4d`.
+
+The researcher creates the tag `step-5-approved` on the commit that records this approval (the
+log-only commit right after the merge), from GitHub.
+
 **Next:** Step 6 (fix the length-matched control, pilot).
 
