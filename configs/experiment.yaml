@@ -185,4 +185,4 @@ estimate:
   reader_output_tokens: 400
   judge_input_overhead_tokens: 2500
   judge_output_tokens: 600       # compact JSON labels
-  judge_price_model: mistralai/mistral-large-2512   # placeholder until Step 5
+  judge_price_model: meta/muse-ember   # per-row judge figures; the total uses configs/judge.yaml
