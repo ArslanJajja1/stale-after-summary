@@ -466,6 +466,13 @@ cached responses can be reused by the Step 6 pilot.
   Luna +10 to +53%). H6 compares the ledger with this control, so the length matching must be
   fixed (or its tolerance reconsidered and logged) on development data before Step 7.
 
-**Next:** sample the 200 items for blind hand labelling (stratified by revision type, model and
-prompt), build the labelling tool, then the researcher labels.
+**Labelling set and tool (2026-12-11, free):** `scripts/make_label_set.py` (seed 20261211; label set
+`b688e0d77af896d7`): 208 items (128 summary facts on 32 summaries, 80 reader answers), balanced over
+revision type, model, prompt, round and session, half enriched by the value matcher. The tool
+(`runs/judge_validation/labelling/label_tool.html`, offline, keyboard labels, autosave, export)
+passed an in-page test in headless Edge (23/23). The validation analysis is fixed in
+`docs/step5_design.md` before any label exists.
+
+**Next:** the researcher labels the 208 items (about 2.5 to 3 hours; the 32 summaries have about
+36,600 words, the highlights help) and exports the file.
 
