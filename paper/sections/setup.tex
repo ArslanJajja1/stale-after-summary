@@ -53,8 +53,9 @@ item with its current and replaced version, and other context. Its final text is
 development sessions only (Section~\ref{sec:mitigation}). The \emph{length-matched control}
 is the generic prompt told to match the word count of the ledger summary for the same
 session, model, replicate and round within $\pm$10\%; if the first answer is outside this
-range, one corrective request is made and the answer closer to the target is kept. This
-control separates the effect of the ledger's structure from the effect of a longer summary.
+range, up to three corrective requests are made and the answer closest to the target is kept
+(Appendix~\ref{app:deviations}, item~\ref{dev:length}). This control separates the effect of the
+ledger's structure from the effect of a longer summary.
 
 \begin{table}[t]
 \centering
@@ -83,10 +84,12 @@ Four current fast models from four companies form the \emph{core} grid
 (Table~\ref{tab:models}): two proprietary models from companies whose compaction tools we
 test, and two open-weight models. Every prompt runs on every core model on all 96 test
 sessions, so each production prompt is also run on its own company's model where that model is
-in the core (a \emph{native} pairing). The \emph{extension} adds Google's fast model on every
-prompt and each company's top-tier model with its own tool's prompt. Because these models cost
-far more per call, the extension runs on 16 test sessions drawn at random, one from each domain
-$\times$ length cell plus one extra; all extension models share these sessions.
+in the core (a \emph{native} pairing). The \emph{extension} adds Google's low-cost model on
+every prompt and OpenAI's top-tier model with its own tool's prompt (Codex CLI). It runs on 16
+test sessions drawn at random, one from each domain $\times$ length cell plus one extra; both
+extension models share these sessions. After the pilot showed that the planned extension (a
+faster Gemini model and three top-tier models) would leave no budget margin, we kept one top-tier
+model, as the pre-registered cut order allows (Appendix~\ref{app:pilot}).
 
 All models are accessed through OpenRouter~\citep{openrouter2026}. Each model is always served
 by the same provider, without fallback, and where the provider offers a lower-priority
@@ -111,15 +114,13 @@ Model & Served by & \$ in / out \\
 \texttt{qwen4-35b-a3b} & Prime Int., Flex & 0.03 / 0.18 \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Extension: 16 sessions}} \\
-\texttt{gemini-3.8-flash} (all) & AI Studio, Flex & 0.38 / 1.88 \\
-\texttt{claude-sonnet-5.5} (own) & Anthropic & 2.00 / 10.0 \\
+\texttt{gemini-3.5-flash-lite} & AI Studio, Flex & 0.15 / 1.25 \\
 \texttt{gpt-6.2-sol} (own) & OpenAI & 2.00 / 10.0 \\
-\texttt{gemini-3.1-pro} (own) & AI Studio, Flex & 1.00 / 6.00 \\
 \bottomrule
 \end{tabular}
 \caption{Compactor models, serving provider and tier, and price per million input and output
-tokens on 10 December 2026. ``All'': every prompt; ``own'': the company's own production
-prompt. Reasoning is off for the core models; the extension models cannot turn it off and run
+tokens on 10--11 December 2026. Gemini runs every prompt; ``own'': the company's own
+production prompt. Reasoning is off for the core models; the extension models cannot turn it off and run
 at the lowest level.}
 \label{tab:models}
 \end{table}

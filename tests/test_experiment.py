@@ -43,8 +43,11 @@ def _plain(messages):
 
 
 class FakeProvider:
-    def __init__(self, fail_models=(), fail_code=400, ledger_words=300):
+    def __init__(self, fail_models=(), fail_code=400, ledger_words=300, control_words=50,
+                 condense_factor=1.0):
         self.requests = []
+        self.control_words = control_words
+        self.condense_factor = condense_factor
         self.prefixes = set()
         self.fail_models = set(fail_models)
         self.fail_code = fail_code
@@ -81,13 +84,16 @@ class FakeProvider:
                                            for i in range(n)]})
         elif "Critically evaluate the <state_snapshot>" in last:
             text = "<state_snapshot>verified</state_snapshot>"
+        elif "Rewrite it to that length" in last:
+            lo, hi = map(int, re.search(r"between (\d+) and (\d+) words", last).groups())
+            text = " ".join(["brief"] * round(self.condense_factor * (lo + hi) // 2))
         elif "Rewrite it so that it has between" in last:
             lo, hi = map(int, re.search(r"between (\d+) and (\d+) words", last).groups())
             text = " ".join(["word"] * ((lo + hi) // 2))
         elif "CHANGE LOG" in last:  # the ledger prompt
             text = " ".join(["ledger"] * self.ledger_words)
         elif "{target_words}" not in last and "words long (between" in last:
-            text = " ".join(["short"] * 50)  # length control misses on the first try
+            text = " ".join(["short"] * self.control_words)  # misses on the first try
         else:
             text = f"summary by {kw['model']}"
         return _Resp({"id": "gen", "model": kw["model"] + "-v1", "provider": "Fake",
@@ -267,6 +273,40 @@ def test_runner_warms_cache_and_matches_length(tmp_path, xcfg, sessions):
     assert len(fake.requests) == n and not r2.written
 
 
+def test_length_control_condenses_a_long_summary(tmp_path, xcfg, sessions):
+    # too long: the model shortens its own summary; only the summary is sent, not the history
+    fake = FakeProvider(ledger_words=300, control_words=900)
+    out = tmp_path / "exp"
+    out.mkdir()
+    r = Runner(client(tmp_path, fake), xcfg, out, log=lambda *a: None)
+    asyncio.run(r.run_compactions([sessions["s006"]], [(HAIKU, "ledger"),
+                                                       (HAIKU, "length_control")], [1], 1))
+    assert not r.failures
+    lc = json.loads(compaction_path(out, HAIKU, "length_control", "s006", 1).read_text())
+    m = lc["rounds"][0]["length_match"]
+    assert m["within"] and [x["method"] for x in m["tries"]] == ["first", "condense"]
+    cond = [q for q in fake.requests if "Rewrite it to that length" in
+            _plain(q["messages"])[-1]["content"]]
+    assert len(cond) == 1 and len(cond[0]["messages"]) == 2
+    assert "short short" in _plain(cond[0]["messages"])[-1]["content"]
+    assert not any("Rewrite it so that" in _plain(q["messages"])[-1]["content"]
+                   for q in fake.requests)
+
+
+def test_length_control_adjusts_the_number_asked_for(tmp_path, xcfg, sessions):
+    # a model that always writes 25% more than asked: the second request asks for less
+    fake = FakeProvider(ledger_words=300, control_words=900, condense_factor=1.25)
+    out = tmp_path / "exp"
+    out.mkdir()
+    r = Runner(client(tmp_path, fake), xcfg, out, log=lambda *a: None)
+    asyncio.run(r.run_compactions([sessions["s006"]], [(HAIKU, "ledger"),
+                                                       (HAIKU, "length_control")], [1], 1))
+    m = json.loads(compaction_path(out, HAIKU, "length_control", "s006", 1).read_text()
+                   )["rounds"][0]["length_match"]
+    assert [x["asked"] for x in m["tries"]] == [300, 300, 240]
+    assert [x["words"] for x in m["tries"]] == [900, 375, 300] and m["within"]
+
+
 def test_length_control_without_ledger_is_skipped(tmp_path, xcfg, sessions):
     fake = FakeProvider()
     out = tmp_path / "exp"
@@ -393,7 +433,7 @@ def test_estimate_shapes(xcfg, sessions):
     e = estimate(xcfg, ss, prices)
     calls = {(r["model"], r["prompt"]): r["calls"] for r in e.rows}
     assert calls[(HAIKU, "gemini_cli")] == 2 * calls[(HAIKU, "generic")]
-    assert len(e.rows) == 5 * 7 + 3
+    assert len(e.rows) == 5 * 7 + 1  # budget plan: one flagship
     draft = [x for x in e.extras if x["item"].startswith("Gemini CLI first drafts")]
     assert len(draft) == 1 and draft[0]["usd"] > 0
     no_expl = estimate(xcfg, ss, prices, include_exploratory=False)
@@ -448,9 +488,10 @@ def test_exploratory_prompt_runs_one_replicate(tmp_path, xcfg, sessions):
 def test_plan_parts(xcfg):
     parts = ex.plan_parts(xcfg)
     assert len(parts["core"]) == 4 * 7
-    assert ("google/gemini-3.8-flash", "gemini_cli") in parts["extension"]
-    assert ("anthropic/claude-sonnet-5.5", "anthropic_api") in parts["extension"]
-    assert len(parts["extension"]) == 7 + 3
+    # budget plan (2026-12-11): Gemini 3.5 Flash-Lite on every prompt, one flagship
+    assert ("google/gemini-3.5-flash-lite", "gemini_cli") in parts["extension"]
+    assert ("openai/gpt-6.2-sol", "codex_cli") in parts["extension"]
+    assert len(parts["extension"]) == 7 + 1
     assert len(xcfg["plan"]["extension_sessions"]) == 16
 
 
