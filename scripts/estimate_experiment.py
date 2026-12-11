@@ -20,6 +20,9 @@ from stale.estimate import effective_prices, estimate, load_prices
 from stale.experiment import load_experiment, plan_parts
 from stale.llm import load_latest_prices
 
+from estimate_judge import count_calls, judge_usd
+from stale.judge import load_judge_config
+
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
@@ -60,9 +63,14 @@ def main() -> None:
     print("\nReader-only and later items:")
     for x in e_core.extras:
         print(f"  {x['item']}: ${x['usd']:.2f}")
+    # The AI judge: configs/judge.yaml (one summary call and one reader call per summary round,
+    # measured sizes); this replaces the per-row placeholder above.
+    jcfg = load_judge_config()
+    jm = jcfg["candidates"][0]
+    judge = judge_usd(count_calls(cfg), jcfg["estimate"], jm["price"])
     main_usd = comp + reader + judge + extras
     print(f"\nMain run total: ${main_usd:.2f}  (summarizing ${comp:.2f}, reader ${reader:.2f}, "
-          f"AI judge ${judge:.2f}, extras ${extras:.2f})")
+          f"AI judge ${judge:.2f} with {jm['id']}, extras ${extras:.2f})")
     pilot_sessions = [s for L in ("20K", "50K", "80K")
                       for s in [x for x in dev if x["length_level"] == L][:4]]
     main_prompts = [c for c in parts["core"] if not cfg["prompts"][c[1]].get("exploratory")]
