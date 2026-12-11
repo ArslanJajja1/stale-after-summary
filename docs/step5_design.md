@@ -213,5 +213,6 @@ with all its probed facts, one per reader round; version guard of item 18),
 8. ~~κ overall and per revision type.~~ Done: Muse Ember passes (κ 0.94 / 0.89 summary, 0.89 /
    0.81 reader, against Claude / Grok). Report:
    `runs/judge_validation/validation/meta__muse-ember_b688e0d77af896d7.md`.
-9. Judge audit of the development filler.
-10. Paper: scoring paragraph and judge appendix.
+9. ~~Judge audit of the development filler.~~ Done: 1 harmless flag in 2.2M tokens; planted
+   statements caught 6 of 6 ($0.2640 in total).
+10. ~~Paper: scoring paragraph and judge appendix.~~ Done; PDF compiled (14 pages).
