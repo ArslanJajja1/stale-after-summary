@@ -13,7 +13,7 @@ section.
 | 4 | Experiment design (models, prompts, controls) | Experimental Setup | **Approved 2026-12-11** (tag `step-4-approved`) |
 | 5 | Scoring and judge validation | Setup; judge appendix | **Approved 2026-12-11** (tag `step-5-approved`) |
 | 6 | Pilot run (about $6) | Appendix: pilot and costs | **Approved 2026-12-11** (tag `step-6-approved`) |
-| 7 | Full experiments | (results saved) | Not started |
+| 7 | Full experiments | (results saved) | In progress (branch `step-7`; $40-50 plan) |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | Not started |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
 | 10 | Release | Reproducibility; README; arXiv | Not started |
@@ -701,3 +701,38 @@ filler) and the Limitations plan updated.
 commit tagged `step-1-approved` (`71ac0a6`, 2026-12-10) in the public GitHub repository; its
 history dates every later change. The paper says so and does not claim a registry deposit
 (Appendix A updated).
+
+## Step 7: main run (started 2026-12-13, branch step-7)
+
+**Researcher's decision (2026-12-13): Step 7 for $40-50** (PREREGISTRATION 13.2 item 24). The
+plan of item 22 (about $153) was cut to about $49, estimated from the pilot's measured costs:
+- Main run: all 96 test sessions, 4 core models x 6 main prompts, 3 rounds, **1 replicate**
+  (was 3; on the pre-registration's "never cut" list, so logged as a deviation). Power is
+  unchanged because the power analysis counts sessions, not replicates. About $34.40 with reader
+  and judge.
+- Extension (Gemini 3.5 Flash-Lite on every prompt, GPT-6.2 Sol with Codex CLI) on the 16
+  extension sessions, 1 replicate: about $6.05.
+- Stability (RQ5): core models x generic and ledger, 3 replicates on the 16 extension sessions
+  (2 extra replicates): about $2.75. Hypothesis tests use replicate 1 only.
+- Exploratory parts (instruction-only prompt on the core models, tool-faithful retention, Gemini
+  CLI first drafts) on the 16 extension sessions only: about $1.65.
+- Baselines (full history, no history) on all 96 sessions: about $3.45; H5 self-reading about
+  $0.50.
+- Spending cap for Step 7: $55. Whole study about $59.
+
+Why this plan: about 30% of the pilot's summary cost came from 28 Claude Haiku calls (round 1 of
+the 80K sessions is about 120K Claude tokens, above Haiku's 100K-token threshold where prices are
+5x). Fewer sessions would have cost power; replicates add none to H1-H7.
+
+Code (`configs/experiment.yaml` `replicates: 1`, `plan.exploratory_on`, `plan.stability`;
+`plan_parts` gives core / core_exploratory / extension / stability; `run_compaction.py --part
+stability`; `run_reader.py` limits retention and first drafts to the extension sessions; both
+estimators follow the plan). 136 tests pass. Paper: Setup (one replicate, stability, exploratory
+on 16 sessions), Appendix B (deviation `dev:replicates`), Appendix C costs, Limitations plan.
+`scripts/estimate_experiment.py` now gives $53.58 for the main run; its judge figure is about
+1.6x the pilot's actual judge cost per summary, so the pilot-based $49 is used.
+
+**Compaction (2026-12-13):** first started with 3 sessions at a time (2 groups done, $0.11), then
+restarted with 8 at a time (`run_compaction.py --split test --groups-at-once 8 --concurrency 40
+--max-usd 40`; log `runs/step7_compaction_run.log`); finished calls came from runs/cache.
+
