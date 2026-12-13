@@ -203,7 +203,9 @@ class OpenRouterClient:
         import openai
 
         kwargs = {k: v for k, v in request.items() if k != "extra_body"}
-        delay = 2.0
+        # waits before retries 1, 2, 3 (a client can set longer ones, e.g. for a busy host)
+        delays = list(getattr(self, "retry_delays", None) or (2.0, 5.0, 12.5))
+        delay = delays[0]
         for attempt in range(retries + 1):
             try:
                 return await self.client.chat.completions.create(
@@ -213,7 +215,7 @@ class OpenRouterClient:
                 if attempt == retries:
                     raise
                 await asyncio.sleep(delay)
-                delay *= 2.5
+                delay = delays[attempt + 1] if attempt + 1 < len(delays) else delay * 2.5
             except openai.APIStatusError as exc:  # 402 no credit, 400 bad request, ...
                 raise RuntimeError(f"OpenRouter refused the request ({exc.status_code}): "
                                    f"{getattr(exc, 'message', exc)}") from None

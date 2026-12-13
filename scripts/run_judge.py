@@ -171,6 +171,9 @@ async def run(args) -> None:
     prices, _ = load_latest_prices(RUNS)
     client = OpenRouterClient(runs_dir=RUNS, max_usd=args.max_usd, prices=prices,
                               env_path=RUNS.parent / ".env")
+    # The judge's host answers 502 when many calls arrive at once: still 3 retries
+    # (pre-registration 10), but with longer waits.
+    client.retry_delays = (10.0, 30.0, 90.0)
     st = jcfg["settings"]
     extra = dict(routing(entry.get("provider"), None))
     if entry.get("reasoning"):
