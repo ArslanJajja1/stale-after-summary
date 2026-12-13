@@ -11,7 +11,8 @@ from __future__ import annotations
 from _common import load_sessions
 
 from stale.estimate import Counter, reader_tally
-from stale.experiment import load_experiment, plan_parts, prompt_replicates
+from stale.experiment import (exploratory_sessions, load_experiment, plan_parts,
+                              prompt_replicates, stability_replicates)
 from stale.judge import call_cost, load_judge_config
 
 
@@ -23,18 +24,29 @@ def count_calls(cfg: dict) -> dict:
     rounds, reps = cfg["rounds"], cfg["replicates"]
     summ_tokens = cfg["estimate"]["summary_tokens"]
     cnt = Counter(test)
+    x_ids = {s["session_id"] for s in exploratory_sessions(cfg, test)}
     n_sum = n_read = sum_tokens = 0.0
-    for sessions, cells in ((test, parts["core"]), (ext, parts["extension"])):
+    # (sessions, cells, replicates, main): the stability cells add only their extra replicates,
+    # which enter RQ5 alone (no retention, first drafts or self-reading)
+    jobs = [(test, parts["core"], reps, True), (ext, parts["core_exploratory"], reps, True),
+            (ext, parts["extension"], reps, True),
+            (ext, parts["stability"], stability_replicates(cfg) - reps, False)]
+    for sessions, cells, n_rep, main in jobs:
+        if n_rep <= 0:
+            continue
+        x_sessions = [s for s in sessions if s["session_id"] in x_ids]
         for m, p in cells:
-            r = prompt_replicates(cfg, p, reps)
+            r = prompt_replicates(cfg, p, n_rep)
             calls = reader_tally(cfg, sessions, cnt, p, r, rounds, 0).calls
             n_sum += calls
             n_read += calls                                   # main reader
             sum_tokens += calls * summ_tokens.get(p, summ_tokens["default"])
-            if p in cfg["exploratory_retention"]:
-                n_read += calls                               # retention reader
-            if cfg["prompts"][p]["layout"] == "gemini_cli":   # first drafts, round 1
-                fd = reader_tally(cfg, sessions, cnt, p, r, [1], 0).calls
+            if not main:
+                continue
+            if p in cfg["exploratory_retention"] and x_sessions:  # retention reader
+                n_read += reader_tally(cfg, x_sessions, cnt, p, r, rounds, 0).calls
+            if cfg["prompts"][p]["layout"] == "gemini_cli" and x_sessions:  # first drafts
+                fd = reader_tally(cfg, x_sessions, cnt, p, r, [1], 0).calls
                 n_sum += fd
                 n_read += fd
                 sum_tokens += fd * summ_tokens.get(p, summ_tokens["default"])

@@ -316,10 +316,12 @@ def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: st
     out.extras.append({"item": "No-history baseline (fixed reader)",
                        "usd": nohist.cost(prices[reader], use_cache=False)})
     if include_exploratory:
+        from .experiment import exploratory_sessions
+        x_sessions = exploratory_sessions(cfg, sessions)  # item 24: extension sessions only
         ret = 0.0
         for m, p in the_cells:
-            if p in cfg["exploratory_retention"]:
-                ret += reader_tally(cfg, sessions, cnt, p, replicates, rounds, r_out,
+            if p in cfg["exploratory_retention"] and x_sessions:
+                ret += reader_tally(cfg, x_sessions, cnt, p, replicates, rounds, r_out,
                                     condition="retention").cost(prices[reader], use_cache=False)
         out.extras.append({"item": "Tool-faithful retention reader (exploratory)", "usd": ret})
         fd = cfg.get("exploratory_first_draft")
@@ -328,10 +330,10 @@ def estimate(cfg: dict, sessions: list[dict], prices: dict[str, Price], plan: st
             usd = 0.0
             share = cfg.get("judge", {}).get("share_of_items", 1.0)
             for m, p in the_cells:
-                if cfg["prompts"][p]["layout"] != fd["layout"]:
+                if cfg["prompts"][p]["layout"] != fd["layout"] or not x_sessions:
                     continue
                 reps_p = prompt_replicates(cfg, p, replicates)
-                rd = reader_tally(cfg, sessions, cnt, p, reps_p, list(fd["rounds"]), r_out)
+                rd = reader_tally(cfg, x_sessions, cnt, p, reps_p, list(fd["rounds"]), r_out)
                 summ = est["summary_tokens"].get(p, est["summary_tokens"]["default"])
                 jt = Tally(inp=rd.calls * share * (summ + est["judge_input_overhead_tokens"]),
                            out=rd.calls * share * est["judge_output_tokens"],

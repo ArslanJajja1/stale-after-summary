@@ -17,7 +17,7 @@ import json
 from _common import RUNS, load_sessions
 
 from stale.estimate import effective_prices, estimate, load_prices
-from stale.experiment import load_experiment, plan_parts
+from stale.experiment import load_experiment, plan_parts, stability_replicates
 from stale.llm import load_latest_prices
 
 from estimate_judge import count_calls, judge_usd
@@ -39,11 +39,23 @@ def main() -> None:
     ext_ids = set(cfg["plan"]["extension_sessions"])
     ext = [s for s in test if s["session_id"] in ext_ids]
     e_core = estimate(cfg, test, eprices, the_cells=parts["core"], hit_rate=args.hit_rate)
-    e_ext = estimate(cfg, ext, eprices, the_cells=parts["extension"], hit_rate=args.hit_rate,
-                     extras=False)
+    e_ext = estimate(cfg, ext, eprices, the_cells=parts["extension"] + parts["core_exploratory"],
+                     hit_rate=args.hit_rate, extras=False)
     rows = e_core.rows + e_ext.rows
-    print(f"Main run: core on {len(test)} test sessions, extension on {len(ext)}; prices: "
-          f"config endpoints + {snap.name}\n")
+    st_reps = stability_replicates(cfg)
+    if parts["stability"] and st_reps > cfg["replicates"]:
+        # extra replicates only: replicate 1 is part of the core rows
+        hi = estimate(cfg, ext, eprices, the_cells=parts["stability"], replicates=st_reps,
+                      hit_rate=args.hit_rate, extras=False).rows
+        lo = estimate(cfg, ext, eprices, the_cells=parts["stability"], hit_rate=args.hit_rate,
+                      extras=False).rows
+        for h, l in zip(hi, lo):
+            rows.append({**h, **{k: h[k] - l[k] for k in ("calls", "compaction_usd",
+                                                           "reader_usd", "judge_usd")}})
+    print(f"Main run: core on {len(test)} test sessions ({cfg['replicates']} replicate(s)); "
+          f"extension, exploratory prompt and stability ({st_reps} replicates of "
+          f"{', '.join((cfg['plan'].get('stability') or {}).get('prompts', []))}) on {len(ext)}; "
+          f"prices: config endpoints + {snap.name}\n")
     print(f"{'model':38} {'cells':>5} {'calls':>7} {'summarizing':>12} {'reader':>7} "
           f"{'judge':>7}")
     by: dict[str, list] = {}

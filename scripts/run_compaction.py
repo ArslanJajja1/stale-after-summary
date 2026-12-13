@@ -1,4 +1,5 @@
-"""Compact sessions with each (model, prompt) of the design, for 3 rounds and 3 replicates.
+"""Compact sessions with each (model, prompt) of the design, for 3 rounds (Step 7 plan: one
+replicate; three for the stability cells, PREREGISTRATION 13.2 item 24).
 
 PAID when run normally (it calls the compactor models on OpenRouter). Always start with --dry-run.
 
@@ -17,9 +18,13 @@ Check of providers and Flex tiers (one call per model, round 1, s006; plus Claud
     python scripts/run_compaction.py --preset tiers --dry-run
 
 Choosing what to run (default: the plan in configs/experiment.yaml):
-  --part core|extension|all   core: the 4 core models x all prompts on every selected session;
-                              extension: Gemini 3.8 Flash x all prompts + each flagship with
-                              its own tool's prompt, only on the plan's 16 extension sessions
+  --part core|extension|stability|all
+                          core: the 4 core models x the main prompts on every selected session
+                          (and the exploratory prompt on the extension sessions);
+                          extension: Gemini 3.5 Flash-Lite x all prompts + the flagship with its
+                          own tool's prompt, only on the plan's 16 extension sessions;
+                          stability: the core models' extra replicates of the stability prompts
+                          on the extension sessions (RQ5; replicate 1 comes from core)
   --models a,b            only these models (flagship models get their own tool's prompt)
   --prompts a,b           only these prompts
   --no-exploratory        leave out the exploratory instruction-only prompt
@@ -43,7 +48,7 @@ from _common import RUNS, ROOT, confirm_spend, git_commit, load_sessions, write_
 from stale import tokens
 from stale.estimate import effective_prices, estimate, load_prices
 from stale.experiment import (load_experiment, model_entry, plan_parts, prompt_replicates,
-                              request_options, version_problems)
+                              request_options, stability_replicates, version_problems)
 from stale.llm import OpenRouterClient, fetch_models, load_latest_prices, save_models_snapshot, \
     utc_now
 from stale.runner import Runner, cache_report, quality_report
@@ -62,7 +67,7 @@ def parse_args():
                                   "checks/<preset>)")
     ap.add_argument("--sessions", help="comma-separated session ids, e.g. s006,s079")
     ap.add_argument("--limit", type=int, help="only the first N selected sessions")
-    ap.add_argument("--part", choices=["core", "extension", "all"], default="all")
+    ap.add_argument("--part", choices=["core", "extension", "stability", "all"], default="all")
     ap.add_argument("--models", help="comma-separated model ids")
     ap.add_argument("--prompts", help="comma-separated prompt names")
     ap.add_argument("--no-exploratory", action="store_true")
@@ -123,33 +128,48 @@ def smoke_cells(cfg) -> list[tuple[str, str]]:
     return out
 
 
-def build_groups(cfg, args, sessions) -> list[tuple[str, list[dict], list[tuple[str, str]]]]:
-    """(label, sessions, cells) to run."""
+def build_groups(cfg, args, sessions) -> list[tuple[str, list[dict], list[tuple[str, str]], int]]:
+    """(label, sessions, cells, replicates) to run. --replicates sets every group's replicates."""
+    n = args.replicates or cfg["replicates"]
+    return [(lb, ss, cs, args.replicates or r or n)
+            for lb, ss, cs, r in _groups(cfg, args, sessions)]
+
+
+def _groups(cfg, args, sessions):
     if args.preset == "smoke":
-        return [("smoke", sessions, smoke_cells(cfg))]
+        return [("smoke", sessions, smoke_cells(cfg), None)]
     if args.preset == "tiers":
         short = [s for s in sessions if s["session_id"] == SMOKE_SESSION]
         long = [s for s in sessions if s["session_id"] == LONG_DEV_SESSION]
         cells = [(m["id"], "generic") for m in cfg["models"]["grid"]]
         cells += [(m["id"], m["prompt"]) for m in cfg["models"]["flagship"]]
-        return [("tiers: every model on its fixed provider and tier", short, cells),
+        return [("tiers: every model on its fixed provider and tier", short, cells, None),
                 ("tiers: Claude Haiku on an 80K session", long,
-                 [("anthropic/claude-haiku-5.5", "generic")])]
+                 [("anthropic/claude-haiku-5.5", "generic")], None)]
     if args.models or args.prompts:
-        return [("selected", sessions, select_cells(cfg, args))]
+        return [("selected", sessions, select_cells(cfg, args), None)]
     swap = dict(x.split("=", 1) for x in args.swap)
     parts = plan_parts(cfg, include_exploratory=not args.no_exploratory)
     groups = []
+    ext_ids = set(cfg["plan"]["extension_sessions"])
+    ext = [s for s in sessions if s["session_id"] in ext_ids]
+
+    def sw(cs):
+        return [(swap.get(m, m), p) for m, p in cs]
     if args.part in ("core", "all"):
-        groups.append(("core", sessions, [(swap.get(m, m), p) for m, p in parts["core"]]))
+        groups.append(("core", sessions, sw(parts["core"]), None))
+        if parts["core_exploratory"] and ext:
+            groups.append(("core, exploratory prompt (extension sessions)", ext,
+                           sw(parts["core_exploratory"]), None))
     if args.part in ("extension", "all"):
-        ext_ids = set(cfg["plan"]["extension_sessions"])
-        ext = [s for s in sessions if s["session_id"] in ext_ids]
         if ext:
-            groups.append(("extension", ext, [(swap.get(m, m), p) for m, p in parts["extension"]]))
+            groups.append(("extension", ext, sw(parts["extension"]), None))
         else:
             print("Note: none of the selected sessions is an extension session; the extension "
-                  "part (Gemini 3.8 Flash and the flagships) is skipped.")
+                  "part (Gemini 3.5 Flash-Lite and the flagship) is skipped.")
+    if args.part in ("stability", "all") and parts["stability"] and ext:
+        groups.append(("stability, RQ5 (extension sessions)", ext, sw(parts["stability"]),
+                       stability_replicates(cfg)))
     return groups
 
 
@@ -178,9 +198,8 @@ def main() -> None:
     groups = build_groups(cfg, args, sessions)
     if not groups:
         raise SystemExit("Nothing to run.")
-    reps = list(range(1, (args.replicates or cfg["replicates"]) + 1))
     rounds = args.rounds or cfg["rounds"]
-    all_cells = [c for _, _, cs in groups for c in cs]
+    all_cells = [c for _, _, cs, _ in groups for c in cs]
     if any(cfg["prompts"][p].get("matched_to") for _, p in all_cells) and \
             not any(p == "ledger" for _, p in all_cells):
         print("Note: the length-matched control needs ledger summaries; it will use ledger "
@@ -207,7 +226,8 @@ def main() -> None:
                              "pre-registration before running (or use --allow-new-version).")
 
     usd = usd_nc = calls = 0.0
-    for label, ss, cs in groups:
+    for label, ss, cs, nr in groups:
+        reps = list(range(1, nr + 1))
         n_reps = {p: prompt_replicates(cfg, p, len(reps)) for _, p in cs}
         print(f"[{label}] sessions: {len(ss)}  |  cells (model x prompt): {len(cs)}  |  "
               f"replicates: {len(reps)} (exploratory prompt: "
@@ -225,6 +245,13 @@ def main() -> None:
         usd += sum(r["compaction_usd"] for r in est.rows)
         usd_nc += sum(r["compaction_usd_no_cache"] for r in est.rows)
         calls += sum(r["calls"] for r in est.rows)
+        if label.startswith("stability") and nr > cfg["replicates"]:
+            # replicate 1 belongs to the main run: count only the extra replicates
+            once = estimate(cfg, ss, eprices, the_cells=cs, replicates=cfg["replicates"],
+                            rounds=rounds, hit_rate=args.hit_rate, extras=False)
+            usd -= sum(r["compaction_usd"] for r in once.rows)
+            usd_nc -= sum(r["compaction_usd_no_cache"] for r in once.rows)
+            calls -= sum(r["calls"] for r in once.rows)
     print(f"Results folder: {OUT.relative_to(ROOT)}")
     print(f"Estimate: about {calls:,.0f} calls  ->  about ${usd:.2f} with caching "
           f"(${usd_nc:.2f} if nothing is cached). Prices: config endpoints + {snap.name}.")
@@ -244,11 +271,12 @@ def main() -> None:
 
     async def go():
         try:
-            for label, ss, cs in groups:
+            for label, ss, cs, nr in groups:
                 if runner.stopped:
                     break
                 print(f"[{label}]")
-                await runner.run_compactions(ss, cs, reps, rounds, overwrite=args.overwrite,
+                await runner.run_compactions(ss, cs, list(range(1, nr + 1)), rounds,
+                                             overwrite=args.overwrite,
                                              groups_at_once=args.groups_at_once)
         finally:
             if hasattr(client.client, "close"):
@@ -259,9 +287,9 @@ def main() -> None:
     manifest = {
         "kind": "compaction", "started_at": started, "finished_at": utc_now(),
         "git_commit": git_commit(), "price_snapshot": snap.name, "prices_fetched_at": fetched,
-        "groups": [{"label": lb, "sessions": [s["session_id"] for s in ss], "cells": cs}
-                   for lb, ss, cs in groups],
-        "replicates": reps, "rounds": rounds,
+        "groups": [{"label": lb, "sessions": [s["session_id"] for s in ss], "cells": cs,
+                    "replicates": list(range(1, nr + 1))} for lb, ss, cs, nr in groups],
+        "rounds": rounds,
         "options": {m: request_options(cfg, m) for m in models},
         "endpoint_prices_per_million": {m: {"in": eprices[m].inp * 1e6,
                                             "out": eprices[m].out * 1e6,

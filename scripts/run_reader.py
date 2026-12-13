@@ -35,8 +35,9 @@ from _common import RUNS, ROOT, confirm_spend, git_commit, load_sessions, write_
 
 from stale.batch import BatchError, BatchRunner, worst_case_usd
 from stale.estimate import Counter, effective_prices, load_prices
-from stale.experiment import (history_until, load_experiment, probes_for, reader_messages,
-                              reader_settings, retained_messages, version_problems)
+from stale.experiment import (exploratory_sessions, history_until, load_experiment,
+                              probes_for, reader_messages, reader_settings, retained_messages,
+                              version_problems)
 from stale.llm import OpenRouterClient, content_text, load_latest_prices, utc_now
 from stale.runner import Runner, collect_batch_calls, read_json, write_from_cache
 
@@ -78,7 +79,15 @@ def main() -> None:
     if args.out:
         OUT = RUNS / args.out
     ids = args.sessions.split(",") if args.sessions else None
-    sessions = {s["session_id"]: s for s in load_sessions(args.split, ids)}
+    loaded = load_sessions(args.split, ids)
+    if args.condition in ("retention", "first_draft"):
+        # exploratory conditions: the extension sessions only (PREREGISTRATION 13.2 item 24)
+        kept = exploratory_sessions(cfg, loaded)
+        if len(kept) < len(loaded):
+            print(f"Exploratory condition: {len(kept)} of {len(loaded)} sessions (the plan's "
+                  "extension sessions).")
+        loaded = kept
+    sessions = {s["session_id"]: s for s in loaded}
     prices_simple, snap = load_latest_prices(RUNS)
     if snap is None:
         raise SystemExit("No price list yet. Run:  python scripts/check_setup.py")
