@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import time
 from pathlib import Path
 
@@ -33,8 +34,8 @@ from run_judge_validation import judge_entry, version_problem
 from stale.experiment import exploratory_sessions, load_experiment, routing
 from stale.judge import (call_cost, empty_summary_labels, load_judge_config, parse_labels,
                          reader_items, reader_messages, summary_items, summary_messages)
-from stale.llm import (OpenRouterClient, fetch_models, load_latest_prices, message_text,
-                       save_models_snapshot)
+from stale.llm import (BudgetExceeded, OpenRouterClient, fetch_models, load_latest_prices,
+                       message_text, save_models_snapshot)
 
 
 def summary_jobs(out: Path, jcfg: dict, prompts: set | None, overwrite: bool) -> list[dict]:
@@ -203,8 +204,20 @@ async def run(args) -> None:
                 break
         return res
 
+    failures: list[dict] = []
+
     async def label_file(j: dict) -> int:
-        rounds = await asyncio.gather(*(label_round(j, r) for r in j["rounds"]))
+        try:
+            rounds = await asyncio.gather(*(label_round(j, r) for r in j["rounds"]))
+        except BudgetExceeded:
+            raise
+        except Exception as exc:  # noqa: BLE001  (e.g. a host error after the retries)
+            failures.append({"file": str(j["src"].relative_to(RUNS.parent)).replace("\\", "/"),
+                             "kind": j["kind"], "condition": j.get("condition"),
+                             "error": f"{type(exc).__name__}: {exc}"[:300],
+                             "time": time.strftime("%Y-%m-%dT%H:%M:%S")})
+            print(f"  FAILED {failures[-1]['file']}: {failures[-1]['error']}")
+            return 0
         m = j["meta"]
         write_json(j["dest"], {
             "schema": "stale-judge/1", "kind": j["kind"], "source": str(j["src"].relative_to(
@@ -219,7 +232,13 @@ async def run(args) -> None:
         return sum(len(r["problems"]) for r in rounds)
 
     n_problems = sum(await asyncio.gather(*(label_file(j) for j in jobs)))
-    print(f"Labelled {len(jobs)} files; {n_problems} label problems. Spent "
+    if failures:
+        with open(out / "judge_failures.jsonl", "a", encoding="utf-8", newline="\n") as fh:
+            for f in failures:
+                fh.write(json.dumps(f) + "\n")
+        print(f"{len(failures)} file(s) failed and were not written (logged in "
+              f"runs/{args.out}/judge_failures.jsonl); run the same command again to retry them.")
+    print(f"Labelled {len(jobs) - len(failures)} files; {n_problems} label problems. Spent "
           f"${client.spend.spent:.4f} on {client.spend.calls} calls ({client.spend.cached} from "
           f"cache). Prices: {snap.name}.")
 
