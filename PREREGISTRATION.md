@@ -580,3 +580,23 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     listed in `data/fixes/test_filler_fixes.json` and applied by `scripts/fix_test_filler.py`
     (295 edits, 290 messages). Development sessions are left as they are, because the pilot and
     the judge validation used them. (c) and (d) are reported as limitations.
+24. **2026-12-13, Step 7 plan for a budget of $40-50 (6.2, 6.5, 6.6; items 6, 8, 9, 15, 22),
+    before any test run.** The researcher set a budget of $40-50 for Step 7; the plan of item 22
+    costs about $153. Changes: (a) **One replicate** per (session, model, prompt, round) in the
+    main run, instead of 3. This departs from the "never cut" list of 6.6. Reason: the power
+    analysis of item 21(d) counts sessions, not replicates, so the power of H1, H2 and H7 is
+    unchanged (at least 0.92 at p < 0.05/7 with doubled spreads), while the cost falls by about
+    two thirds. (b) **Stability (RQ5):** three replicates are kept for the generic and ledger
+    prompts on the 16 extension sessions, with the 4 core models; the flip rate (Section 7) is
+    computed there. The hypothesis tests use replicate 1 only, so these 16 sessions do not weigh
+    more than the others. (c) The extension (Gemini 3.5 Flash-Lite on every prompt; GPT-6.2 Sol
+    with the Codex CLI prompt) runs one replicate on the same 16 sessions. (d) The **exploratory
+    parts** run on the 16 extension sessions only: the instruction-only prompt for the core
+    models (item 9; Flash-Lite runs it as part of the extension), tool-faithful retention
+    (item 6) and the Gemini CLI first drafts (item 15). (e) Unchanged: all 96 test sessions, the 4
+    core models, the 6 main prompts, 3 rounds, all lengths, the R0/R0r controls, the fixed
+    reader, the length-matched control, both baselines on all 96 sessions, self-reading for H5,
+    the judge and the split. Estimate from the pilot's measured costs: about $49 (main run
+    $34.40, extension $6.05, baselines $3.45, H5 self-reading $0.50, exploratory parts $1.65,
+    stability $2.75); spending cap $55. Reported as a limitation: with one replicate, each
+    chain's label carries the model's sampling noise; RQ5 measures how large it is.
