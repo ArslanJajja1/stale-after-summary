@@ -696,3 +696,8 @@ characters left in test filler; 261 fewer tokens in total. `check_sessions.py`: 
 0 errors, 0 warnings; 135 tests pass. New session fingerprint (`pack_sessions.py`):
 `d0e3ecbd34663ae678d26121bcb4dc3986a3d8fb5057b0d9b63f51f4ef8e6e66`. Paper: Benchmark (resulting
 filler) and the Limitations plan updated.
+
+**Researcher's decision (2026-12-13): no OSF registration.** The frozen pre-registration is the
+commit tagged `step-1-approved` (`71ac0a6`, 2026-12-10) in the public GitHub repository; its
+history dates every later change. The paper says so and does not claim a registry deposit
+(Appendix A updated).
