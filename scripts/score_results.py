@@ -16,6 +16,7 @@ from collections import Counter, defaultdict
 from _common import RUNS, read_json, write_json
 from make_label_set import skeleton
 
+from stale.experiment import load_experiment
 from stale.judge import READER_LABELS, SUMMARY_LABELS, reader_items, summary_items
 
 REVISED = ("R1", "R2", "R3", "R4", "R5", "R6")
@@ -34,6 +35,7 @@ def summary_rows(out) -> list[dict]:
                     continue
                 c = it["chain"]
                 rows.append({"model": d["model"], "prompt": d["prompt"], "round": rd["round"],
+                             "replicate": d.get("replicate") or 1,
                              "session": d["session_id"], "type": c["type"],
                              "chain_id": c["chain_id"], "group": c["group"],
                              "location": c.get("location"), "position": c.get("position_bin"),
@@ -52,7 +54,10 @@ def reader_rows(out) -> list[dict]:
                 lab = rd["labels"].get(it["id"])
                 if lab is None:
                     continue
+                reader = d.get("reader")
                 rows.append({"model": d["model"], "prompt": d["prompt"], "round": rd["round"],
+                             "replicate": d.get("replicate") or 1,
+                             "reader": reader.get("model") if isinstance(reader, dict) else reader,
                              "condition": d.get("condition"), "mode": src.get("mode"),
                              "session": d["session_id"], "chain_id": it["chain_id"],
                              "type": it["chain"]["type"], "label": lab["label"]})
@@ -88,9 +93,15 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     out = RUNS / args.out
-    S, R_all = summary_rows(out), reader_rows(out)
-    single = [r for r in R_all if r["mode"] == "single"]
-    R = [r for r in R_all if r["mode"] != "single"]  # main tables: batched answers only
+    S_all, R_all = summary_rows(out), reader_rows(out)
+    # main tables: replicate 1 (replicates 2-3 only enter the stability check, RQ5), and for the
+    # reader the fixed reader on the summary alone, batched questions
+    fixed = load_experiment()["reader"]["id"]
+    S = [r for r in S_all if r["replicate"] == 1]
+    main_r = [r for r in R_all if r["replicate"] == 1 and r["reader"] in (fixed, None)
+              and r["condition"] in ("summary", None)]
+    single = [r for r in main_r if r["mode"] == "single"]
+    R = [r for r in main_r if r["mode"] != "single"]
     grp = lambda r: "revised" if r["type"] in REVISED else "control (R0, R0r)"  # noqa: E731
     s_head = ["Group", "n"] + list(SUMMARY_LABELS)
     r_head = ["Group", "n"] + list(READER_LABELS)
@@ -131,7 +142,7 @@ def main() -> None:
                       p for p in pairs if p[0] != p[1]).items()], key=lambda x: -x[1]),
                      ["Batched -> single", "n"]), ""]
     (out / "scores.md").write_text("\n".join(parts), encoding="utf-8", newline="\n")
-    write_json(out / "scores.json", {"summary_rows": S, "reader_rows": R_all})
+    write_json(out / "scores.json", {"summary_rows": S_all, "reader_rows": R_all})
     print("\n".join(parts[:9]))
     print(f"Full tables: {(out / 'scores.md').relative_to(RUNS.parent)}")
 
