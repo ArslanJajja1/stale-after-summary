@@ -517,3 +517,12 @@ def test_exploratory_sessions(xcfg):
           {"session_id": "s001", "split": "dev"}]
     kept = [s["session_id"] for s in ex.exploratory_sessions(xcfg, ss)]
     assert kept == [ext[0], "s001"]  # development sessions are never limited
+
+
+def test_dropped_chains():
+    rec = {"session_id": "s006", "rounds": [
+        {"round": 1, "labels": {"c00": {"label": "D"}, "c01": {"label": "C"}}},
+        {"round": 2, "labels": {"c00": {"label": "S"}, "o10": {"label": "D"}}},
+        {"round": 3, "labels": {}}]}
+    assert ex.dropped_chains(rec) == {1: {"s006_c00"}, 2: {"s006_o10"}, 3: set()}
+
