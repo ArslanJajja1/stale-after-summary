@@ -48,6 +48,8 @@ def load_prices(snapshot_path: str | Path) -> tuple[dict[str, Price], dict, str]
             price = _price(p)
             tiers = []
             for o in p.get("overrides") or []:
+                if "min_prompt_tokens" not in o:
+                    continue  # other kinds of override (e.g. time-of-day prices) are not tiers
                 merged = {**p, **o}
                 tiers.append((int(o["min_prompt_tokens"]), _price(merged)))
             price.tiers = tuple(sorted(tiers, key=lambda t: t[0]))
