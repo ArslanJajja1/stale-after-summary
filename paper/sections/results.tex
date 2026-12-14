@@ -1,4 +1,126 @@
 % Section 5: Results (Step 8)
 \section{Results}
 \label{sec:results}
-\todo{Written in Step 8: one subsection per research question.}
+
+Table~\ref{tab:hypotheses} gives the seven confirmatory tests. All six predictions about
+summaries hold; the prediction about readers (H5) fails in the opposite direction. Every
+conclusion is the same with the pre-registered fallback model, on the four core models alone,
+and without the summaries affected by a content filter (Appendix Table~\ref{tab:robustness}). We go through
+the research questions in turn. Unless stated otherwise, rates are pooled over all models and
+the six main prompts, and intervals are 95\% cluster-bootstrap intervals over sessions.
+
+\input{tables/hypotheses}
+
+\subsection{How often do revised facts survive? (RQ1)}
+\label{sec:rq1}
+
+After one compaction, 86.3\% of revised facts are stated in their current form, against 95.1\%
+of repeated controls, which are mentioned as often and at the same positions but never change
+(Table~\ref{tab:types}, Figure~\ref{fig:types}). Revision itself therefore costs about
+9 percentage points (H1), with repetition and position held equal. The lost facts are split
+between omission (\lab{d}, 6.2\%) and supersession errors (\lab{s}, \lab{b} or \lab{m}, 7.5\%):
+a summary that keeps a revised fact usually keeps the right version, but one fact in thirteen
+comes out stale, doubled or blended. Controls almost never do (0.4\%).
+
+Repetition protects facts on its own: a fact stated once (R0) is dropped three times as often as
+the same kind of fact stated two or three times (13.1\% vs 4.5\%). Revised facts sit between the
+two, because they are also mentioned more than once.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fact_types.pdf}
+\caption{Share of facts in their current form after one compaction, by revision type (all
+models and main prompts; 95\% cluster-bootstrap intervals). Gray: controls.}
+\label{fig:types}
+\end{figure}
+
+\input{tables/types}
+
+\subsection{What drives the failures? (RQ2)}
+\label{sec:rq2}
+
+\paragraph{Revision type.} Reversions (R5) are the hardest case: one in seven comes out stale,
+usually with the intermediate value presented as current (79.7\% \lab{c}). Multi-step updates
+(R6) follow (86.0\%). Retractions, exceptions and scope narrowing together keep their current
+state less often than simple updates (86.5\% vs 92.1\%; H2), and each of the three does so on
+its own (Table~\ref{tab:secondary}). Since revision type fixes the kind of slot in our design, we
+also compare each type with repeated controls of the same kind; the gap between R2--R4 and R1
+remains (6.4 points, Table~\ref{tab:secondary}). Scope narrowing has its own signature: 5.6\% of
+these facts state the broad and the narrowed rule side by side (\lab{b}).
+
+\paragraph{Position and length.} A fact whose last mention comes late in the compacted history is
+kept current somewhat more often than one mentioned early (88.1\% vs 85.3\%; H3). The middle
+third does not differ from the early third, so the advantage is confined to recent turns.
+Longer histories lower the \lab{c} rate (90.2\%, 85.6\% and 83.0\% for 20K, 50K and 80K
+tokens).
+
+\paragraph{Repeated compaction.} Each further compaction loses about five more points: 86.3\%,
+80.9\% and 75.3\% of revised facts are current after rounds 1, 2 and 3 (H4;
+Figure~\ref{fig:rounds}). Almost all of the loss is omission. Of the facts that are current in
+one summary, 6.3\% are dropped from the next, but only 0.7\% turn stale, doubled or blended.
+Errors, once made, persist: 90\% of stale facts are still stale one round later, and only 1.6\%
+are repaired.
+
+\paragraph{Revisions across a compaction boundary.} At round 2, a revision whose original
+statement had already been summarized is kept current less often than one whose old and new
+values are both in the raw turns (86.7\% vs 92.5\%; H7). The gap comes from the earlier summary:
+15.6\% of these original statements were already missing from summary~1, and then the revision
+has nothing to attach to. An exception whose rule was lost is itself lost in 97\% of cases, and
+a retraction of an item the summary no longer mentions is lost in 14\%. When the original
+statement survived summary~1, the gap shrinks to 1.3 points and is no longer clear
+($-3.7$ to $+1.1$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/rounds.pdf}
+\caption{Revised round-1 facts in their current form after one, two and three compactions, by
+prompt (all models).}
+\label{fig:rounds}
+\end{figure}
+
+\subsection{What do readers do with the summary? (RQ3)}
+\label{sec:rq3}
+
+When a summary drops a fact, models do not invent it: the fixed reader says it does not know in
+93.4\% of these probes, and gives a wrong value in 0.3\% (Table~\ref{tab:reader}). Compactors
+reading their own summaries behave the same way: they give a concrete value for only 7.0\% of
+dropped facts, far below the 50\% that H5 predicted, so H5 is rejected in the opposite direction.
+Qwen4 is the most willing to answer (16.7\% concrete), Claude Haiku and GPT-6 Luna the least
+(2.7\% and 2.6\%).
+
+Stale summaries are the dangerous case. When the summary states a superseded value, the reader
+passes it on in 82.7\% of probes and answers correctly in only 8.5\%. When the summary states the
+old and the new value without saying which holds, the reader picks the old one more often than
+the new one (54.5\% vs 37.3\%), and blended summaries lead to invented values in 32.4\% of
+probes. The full-history baseline answers 98.1\% of probes correctly, and without any context the
+reader always abstains, so the reader's errors trace back to the summary. A dropped fact costs an
+answer; a stale fact produces a confident wrong one.
+
+\input{tables/reader}
+
+\subsection{Models, prompts and stability}
+\label{sec:model-prompt}
+
+Production prompts lose more revised facts than our generic baseline prompt (84.5\% \lab{c}):
+the Anthropic API prompt keeps 82.1\%, Codex CLI 77.6\% and Gemini CLI 77.2\%
+(Table~\ref{tab:prompts-labels}), mostly through omission (\lab{d} 11.6\% to 17.6\%, against
+8.3\%). Their supersession error rates are similar to the generic prompt's (5.2\% to 7.0\% vs
+7.2\%). The prompts differ much more across rounds than after one compaction
+(Figure~\ref{fig:rounds}): after three compactions, Codex CLI and Gemini CLI keep about 68\% of
+revised facts. Models differ as well (Appendix Table~\ref{tab:model-prompt}). Two results need
+care. GPT-6.2 Sol with its own company's Codex CLI prompt keeps 98.3\% of revised facts, the best
+result in the study, but it runs on 16 sessions only. Claude Haiku 5.5 with the Gemini CLI prompt
+keeps only 40.9\%: its content filter stopped the first call in 284 of its 288 rounds, so the
+summary became the tool's verification reply, which mostly states that no snapshot exists (32 of
+these summaries are empty). Without any summary touched by the content filter, every confirmatory
+result keeps its direction and significance, and changes little in size
+(Appendix~\ref{app:results}).
+
+\input{tables/prompts}
+
+\paragraph{Stability (RQ5, exploratory).} Repeating the same compaction three times (generic and
+ledger prompts, four core models, 16 sessions) changes a fact's label in 22.7\% of cases (95\%
+interval 18.2 to 27.2). Claude Haiku is the most stable (13.8\%) and Qwen4 the least (35.7\%).
+Single labels are therefore noisy, which is why we draw conclusions only from rates pooled over
+many chains and sessions; a single compaction of a single conversation can look much better or
+much worse than these averages.

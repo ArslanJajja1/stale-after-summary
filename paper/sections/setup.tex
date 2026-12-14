@@ -186,3 +186,25 @@ agrees with both references: Cohen's $\kappa = 0.94$ and $0.89$ for summary labe
 $0.81$ for reader labels, above the pre-registered threshold of 0.70
 (Table~\ref{tab:judge-validation}). Most disagreements concern reader answers about cancelled or
 postponed bookings (R2) and exceptions (R3).
+
+\subsection{Analysis}
+\label{sec:stats}
+
+The confirmatory data are the first run of every chain with the six main prompts, all models and
+the 96 test sessions: 91{,}793 fact labels, of which 1{,}788 (1.9\%) are excluded because the
+reader failed the probe with the full conversation (71 of 3{,}648 full-history answers). Each
+hypothesis has one primary test, a mixed-effects logistic regression of \lab{c} (yes/no) with
+random intercepts for session and slot template. Its fixed effects are the hypothesis' contrast
+and the pre-registered design factors that vary in its data (prompt, model, domain, length, and
+revision type, position or round). H4 tests a linear trend over rounds. H5 tests whether the share
+of concrete answers differs from one half. H6 adds, for the control's summaries, the log ratio of
+their length to the ledger summary's, so that the ledger effect is estimated at equal length
+(Appendix~\ref{app:deviations}). Tests are two-sided Wald tests with Holm
+correction over the seven hypotheses; a hypothesis is supported if its adjusted $p$ is below 0.05
+and the effect has the predicted sign. We report percentage-point differences with 95\%
+intervals from a cluster bootstrap over sessions (2{,}000 resamples) and odds ratios from the
+model. Models are fitted with lme4 \citep{bates2015lme4} in R; all seven converged, so the
+fallback was not needed. As checks, we repeat each test
+with the pre-registered fallback (logistic regression with standard errors clustered by
+session), on the four core models only, and without the summaries affected by a content filter
+(Appendix~\ref{app:results}).

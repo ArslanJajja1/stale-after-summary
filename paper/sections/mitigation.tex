@@ -1,4 +1,45 @@
 % Section 6: Mitigation (Step 8)
 \section{A Supersession Ledger}
 \label{sec:mitigation}
-\todo{Written in Step 8: ledger vs. default vs. length-matched control, plus ablations.}
+
+The supersession ledger prompt asks the compactor to keep a list of facts in their current form
+and to record each change with the value it replaced (Section~\ref{sec:prompts}). It keeps
+90.4\% of revised facts current, against 81.9\% for the length-matched control, which is the
+generic prompt asked to write a summary of the same length (H6, $+8.5$ points, 95\% interval
+$+6.7$ to $+10.4$; Table~\ref{tab:hypotheses}). The gain does not come from length. It is larger,
+not smaller, on the 723 summary pairs in which the control met its length target within
+$\pm$10\% ($+11.0$ points; Table~\ref{tab:secondary}), and the ledger also beats the generic
+prompt without a length target ($+5.9$ points). It costs about as much as the generic prompt,
+since its summaries are short; the length-matched control is the most expensive prompt because
+of its corrective requests.
+
+\paragraph{The ledger mainly prevents omission.} Most of the gain is in dropped facts: the ledger
+drops 3.1\% of revised facts, the length-matched control 10.9\% and the generic prompt 8.3\%
+(Table~\ref{tab:prompts-labels}, Figure~\ref{fig:error-labels}). Its supersession error rate is barely lower (6.5\% vs 7.1\%
+and 7.2\%), and its stale rate is not lower at all (4.4\% vs 4.6\% and 4.1\%). A ledger entry
+that names a change can still name it in the wrong direction (Section~\ref{sec:analysis}). The
+ledger's real strength shows over repeated compaction (Figure~\ref{fig:rounds}): it keeps 90.3\%,
+90.3\% and 88.7\% of revised facts current after rounds 1, 2 and 3, while every other prompt
+falls by 8 to 18 points.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/error_labels.pdf}
+\caption{How revised facts go wrong, by prompt (all models and rounds): stale, both unmarked,
+blended and dropped. The ledger drops far fewer facts; its supersession errors are similar.}
+\label{fig:error-labels}
+\end{figure}
+
+\paragraph{Models.} The gain holds for four of the five models that run every prompt
+(Appendix Table~\ref{tab:model-prompt}): GPT-6 Luna gains 11.7 points over the generic prompt,
+Gemini 3.5 Flash-Lite 10.5, Qwen4 6.9 and DeepSeek 5.4. Claude Haiku 5.5 is the exception: it
+keeps about 91\% of revised facts with the generic prompt, the control and the ledger alike.
+
+\paragraph{Is the structure needed? (exploratory)} On the 16 extension sessions, a single added
+sentence asking the model to state the current version of anything the user changed, cancelled,
+made an exception to or limited (the instruction-only prompt) raises the \lab{c} rate by
+9.9 points over the generic prompt ($+6.6$ to $+13.7$). The ledger adds only 0.4 points on top
+($-2.5$ to $+3.2$). On this smaller sample, most of the benefit comes from telling the
+compactor that changes matter, not from the ledger's format. We report this as exploratory: the
+instruction-only prompt was not part of the confirmatory design and runs on one sixth of the
+sessions.

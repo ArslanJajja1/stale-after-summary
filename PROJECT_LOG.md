@@ -834,3 +834,54 @@ log-only commit right after the merge), from GitHub.
 **Next:** Step 8 (analysis and statistics): H1-H7 with Holm correction on replicate 1, RQ5 flip
 rates on the stability chains, the Haiku content-filter sensitivity check, and the Results,
 Mitigation and Error Analysis sections.
+
+## Step 8: analysis and statistics (started 2026-12-14, branch `step-8`)
+
+**Researcher's decision (2026-12-14):** install R and lme4 so the tests run as pre-registered
+(mixed-effects logistic regression). Installed R 4.6.2 for the current user only (winget,
+`%LOCALAPPDATA%\Programs\R`) and lme4 2.1.0 in the user library. No cost.
+
+**Pipeline (all free, no API calls):**
+1. `scripts/build_analysis_data.py --out experiment` -> `runs/experiment/analysis/`
+   `summary_labels.csv` (105,361 fact labels incl. 800 first-draft labels),
+   `reader_labels.csv` (122,989 answers), `baseline_labels.csv` (7,296). Each row carries the
+   design factors, the summary's empty / content-filter / truncation flags, the length-control
+   numbers and the full-history reader's label (exclusion rule, section 10).
+2. `scripts/hypothesis_tests.R <dir> [core|nofilter]` -> `hypothesis_tests*.csv`, `main_model.csv`.
+3. `scripts/analyze_results.py --out experiment` -> `results.json`, `results.md` (bootstrap
+   intervals, Holm, secondary, RQ1/RQ3/RQ5, exploratory).
+4. `scripts/make_result_tables.py` -> `paper/tables/*.tex`; `scripts/make_result_figures.py` ->
+   `paper/figures/{fact_types,error_labels,rounds}`.
+New helpers `src/stale/stats.py` (cluster bootstrap, Holm) with `tests/test_stats.py`.
+
+**Analysis choices made in Step 8 (within the pre-registration):**
+- Confirmatory data: replicate 1, the 6 main prompts, all 6 models, final summaries; chain x
+  round excluded when the full-history reader is not Correct (1,788 of 91,793 fact labels; 71
+  of 3,648 full-history answers).
+- Primary test per hypothesis: glmer, random intercepts session + slot template, fixed effects
+  = the contrast + the section 8 factors that vary in the hypothesis' data. H4: round as a
+  linear term on round-1 revised chains. H5: intercept-only model of "concrete" (any label but
+  Abstain) on self-reading answers to D probes, not R2. H6: revised facts, all rounds; covariate
+  log(control words / ledger words) on control rows (0 on ledger rows), so the ledger effect is
+  at equal length. If glmer reports a convergence problem, the clustered-SE fallback is primary.
+- "Default prompt" in the secondary list = the generic prompt (docs/step1_review.md, C5).
+- Instruction-only prompt kept out of the confirmatory data (exploratory, 16 sessions).
+- Post hoc sensitivity check (not pre-registered): without every summary in which a content
+  filter stopped a call (Claude Haiku 5.5; with the Gemini CLI prompt in 284 of 288 rounds, the
+  first call was filtered and the tool's verification reply became the summary).
+- Judge returned a label from the wrong set for 24 items (15 summary facts, 9 original
+  statements); treated as missing.
+- Error analysis: random sample (seed 20261210) of 60 supersession errors (25 S, 20 B, 15 M),
+  categories assigned by Claude in Step 8: `data/error_analysis/supersession_errors_sample.json`.
+  **The researcher checks these before approval.**
+
+**Run notes (2026-12-14).**
+- Rscript reads its script while it runs. Editing `scripts/hypothesis_tests.R` during the first
+  runs corrupted them (one crashed, the others could not be trusted); all were stopped and rerun
+  from a frozen copy (`runs/step8_frozen/hypothesis_tests.R`, same SHA-256 as the script). Never
+  edit an R script while it is running.
+- Bug found in that rerun's preparation: the H6 data hold only the ledger and length-matched
+  prompts, so setting "generic" as the reference prompt failed; the reference is now set only
+  when present.
+- With four R processes running, the laptop was overloaded (the test suite took 53 minutes
+  instead of 2). 141 tests pass.

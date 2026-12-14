@@ -1,4 +1,41 @@
 % Section 7: Error analysis (Step 8)
 \section{Error Analysis}
 \label{sec:analysis}
-\todo{Written in Step 8: hand-labelled failure categories with real examples.}
+
+To see what supersession errors look like, we read a random sample of 60 of them from the
+confirmatory data: 25 stale, 20 both-unmarked and 15 blended facts. For each, we compared the
+fact's ground-truth history with the judge's label and its quote from the summary, and assigned
+one category. The categories were assigned with an AI assistant (Claude Opus 5.5) and checked by
+the authors; the sample and its categories are released with the data.
+\draftnote{The researcher checks the 60 categories before Step 8 is approved.}
+
+\paragraph{Stale: wrong order more than missed changes.} In 16 of the 25 stale facts, all
+reversions or multi-step updates, the summary records that the value changed but gets the order
+wrong. It presents an intermediate value as the latest, or writes the history backwards. Ledger
+summaries are not immune: \emph{``Meal prep day: Wednesday (replaces: Thursday, which replaced
+Wednesday)''} for a user who moved from Thursday to Wednesday and back to Thursday. In the other
+9, the summary misses a single change: an update, a narrowed scope, or, in five cases, an
+exception, so that a rule is reported without the case it no longer covers.
+
+\paragraph{Both unmarked: changes reported as conflicts.} In 12 of the 20 both-unmarked facts,
+the old and the new state are stated side by side as if both held; eight of these are scope
+narrowings (\emph{``Copy assistant Priya on every calendar invite, but she only needs client
+meeting invites''}). In 6 more, the compactor notices the change but reports it as a
+contradiction to be checked rather than an update: \emph{``The user stated June 13 and later June
+20; these dates conflict, so clarify before relying on the date.''} The summary even states which
+value came later, yet does not treat it as the current one. Two list the values in order without
+saying which holds; these are the most lenient cases for a reader.
+
+\paragraph{Blended: merges, ranges and inversions.} Of the 15 blended facts, 5 add a detail the
+user never gave (often an extra condition such as ``weekdays''), 4 merge the fact with another
+fact's values or exceptions (\emph{``three quotes for every job, with one exception: the plumber
+and the chimney sweep''}, where the chimney sweep belongs to a different rule), 3 turn two values
+into a range (\emph{``\textasciitilde\$130--150 per day''}), and 3 invert a rule or its scope.
+
+\paragraph{What this means for designers.} Two of these patterns concern how compactors treat
+time. A later statement that changes an earlier one is a correction, not a conflict for the user
+to resolve, and a compaction prompt can say so. Getting the order of several changes right is
+harder. Our ledger already asks for a separate list of current values next to its change log,
+and still reverses some reversions. For facts that change more than twice, prompting alone may
+not be enough; keeping the last statement of each fact verbatim, or tracking revisions outside
+the summary, are natural next steps.
