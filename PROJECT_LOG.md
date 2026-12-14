@@ -875,7 +875,10 @@ New helpers `src/stale/stats.py` (cluster bootstrap, Holm) with `tests/test_stat
   statements); treated as missing.
 - Error analysis: random sample (seed 20261210) of 60 supersession errors (25 S, 20 B, 15 M),
   categories assigned by Claude in Step 8: `data/error_analysis/supersession_errors_sample.json`.
-  **The researcher checks these before approval.**
+  **The researcher checks these before approval.** Review page (offline, answers kept in the
+  browser): `python scripts/make_error_review_sheet.py` ->
+  `runs/step8_error_review/error_review.html`; each error shows the fact's true history, the
+  judge's label and quote, the summary around the quote and the whole summary.
 - Snapshot-only check (pre-registration 13.2 item 16(e)), approved by the researcher
   2026-12-14 ($0.0220, 20 calls): `scripts/run_judge.py --out experiment --what snapshot_only`
   relabels, on the `<state_snapshot>` block alone, every summary that contains a scratchpad.
