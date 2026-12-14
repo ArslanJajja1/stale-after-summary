@@ -141,8 +141,7 @@ class OpenRouterClient:
             "service_tier": record["response"].get("service_tier"),
             "batch_id": record.get("batch_id"),
         }
-        with self.ledger.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(line) + "\n")
+        append_line(self.ledger, json.dumps(line))
 
     # -- cost guard --------------------------------------------------------------------
     def worst_case(self, model: str, messages: list[dict], max_tokens: int) -> float:
@@ -219,6 +218,35 @@ class OpenRouterClient:
             except openai.APIStatusError as exc:  # 402 no credit, 400 bad request, ...
                 raise RuntimeError(f"OpenRouter refused the request ({exc.status_code}): "
                                    f"{getattr(exc, 'message', exc)}") from None
+
+
+def append_line(path: Path, text: str) -> None:
+    """Append one line to a log shared by several runs at once (e.g. runs/spend.jsonl). A lock
+    file keeps two processes from writing into each other's line (seen once on Windows)."""
+    lock_path = Path(str(path) + ".lock")
+    with open(lock_path, "a+b") as lk:
+        if os.name == "nt":
+            import msvcrt
+            for _ in range(200):  # up to about 20 s
+                try:
+                    lk.seek(0)
+                    msvcrt.locking(lk.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    time.sleep(0.1)
+        else:
+            import fcntl
+            fcntl.flock(lk.fileno(), fcntl.LOCK_EX)
+        try:
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(text + "\n")
+        finally:
+            if os.name == "nt":
+                try:
+                    lk.seek(0)
+                    msvcrt.locking(lk.fileno(), msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    pass
 
 
 def content_text(content) -> str:
