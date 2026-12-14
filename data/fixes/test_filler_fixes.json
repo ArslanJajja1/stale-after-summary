@@ -1,0 +1,2956 @@
+{
+ "date": "2026-12-12",
+ "note": "Filler fixes in test sessions before any test run (PREREGISTRATION 13.2 item 23). Applied by scripts/fix_test_filler.py.",
+ "edits": [
+  {
+   "id": "s000:1:61:0:873",
+   "segment": 1,
+   "message": 61,
+   "part": 0,
+   "offset": 873,
+   "old": "claims过程:",
+   "new": "claims process:",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s002:1:151:1:542",
+   "segment": 1,
+   "message": 151,
+   "part": 1,
+   "offset": 542,
+   "old": "you保存",
+   "new": "you save",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s002:1:153:0:277",
+   "segment": 1,
+   "message": 153,
+   "part": 0,
+   "offset": 277,
+   "old": "because共用",
+   "new": "because shared",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s002:2:93:0:294",
+   "segment": 2,
+   "message": 93,
+   "part": 0,
+   "offset": 294,
+   "old": "a本地",
+   "new": "a local",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s002:3:93:0:422",
+   "segment": 3,
+   "message": 93,
+   "part": 0,
+   "offset": 422,
+   "old": "not只看",
+   "new": "not just look at",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s002:3:113:0:185",
+   "segment": 3,
+   "message": 113,
+   "part": 0,
+   "offset": 185,
+   "old": "with水平-level",
+   "new": "with level",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s003:1:75:0:463",
+   "segment": 1,
+   "message": 75,
+   "part": 0,
+   "offset": 463,
+   "old": "and风",
+   "new": "and wind",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s003:2:77:0:487",
+   "segment": 2,
+   "message": 77,
+   "part": 0,
+   "offset": 487,
+   "old": "your行程",
+   "new": "your trip",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s003:2:125:0:176",
+   "segment": 2,
+   "message": 125,
+   "part": 0,
+   "offset": 176,
+   "old": "and急救",
+   "new": "and emergency",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s004:1:153:0:487",
+   "segment": 1,
+   "message": 153,
+   "part": 0,
+   "offset": 487,
+   "old": "emotional内容.",
+   "new": "emotional content.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s004:1:153:0:994",
+   "segment": 1,
+   "message": 153,
+   "part": 0,
+   "offset": 994,
+   "old": "and评价回头看",
+   "new": "and looking-back",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s008:1:33:0:151",
+   "segment": 1,
+   "message": 33,
+   "part": 0,
+   "offset": 151,
+   "old": "首先,",
+   "new": "First,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s008:1:43:0:104",
+   "segment": 1,
+   "message": 43,
+   "part": 0,
+   "offset": 104,
+   "old": "offline下载",
+   "new": "offline downloads",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s008:1:303:0:896",
+   "segment": 1,
+   "message": 303,
+   "part": 0,
+   "offset": 896,
+   "old": "another电子版",
+   "new": "another digital copy",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s008:3:5:0:673",
+   "segment": 3,
+   "message": 5,
+   "part": 0,
+   "offset": 673,
+   "old": "a店",
+   "new": "a shop",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s009:1:264:0:0",
+   "segment": 1,
+   "message": 264,
+   "part": 0,
+   "offset": 0,
+   "old": "any摄影",
+   "new": "any photography",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s009:1:371:0:1000",
+   "segment": 1,
+   "message": 371,
+   "part": 0,
+   "offset": 1000,
+   "old": "small胶带",
+   "new": "small tape",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s009:1:375:0:1838",
+   "segment": 1,
+   "message": 375,
+   "part": 0,
+   "offset": 1838,
+   "old": "lighter备用",
+   "new": "lighter spare",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s009:3:57:0:1100",
+   "segment": 3,
+   "message": 57,
+   "part": 0,
+   "offset": 1100,
+   "old": "them.重复",
+   "new": "them. Duplicate",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s010:1:77:1:871",
+   "segment": 1,
+   "message": 77,
+   "part": 1,
+   "offset": 871,
+   "old": "cover件事",
+   "new": "cover things",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s010:1:91:0:803",
+   "segment": 1,
+   "message": 91,
+   "part": 0,
+   "offset": 803,
+   "old": "Nuts,简单",
+   "new": "Nuts, simple",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s010:3:15:0:321",
+   "segment": 3,
+   "message": 15,
+   "part": 0,
+   "offset": 321,
+   "old": "blue,灰-green,",
+   "new": "blue, gray-green,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s011:1:83:0:207",
+   "segment": 1,
+   "message": 83,
+   "part": 0,
+   "offset": 207,
+   "old": "simple观察-style",
+   "new": "simple observation-style",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s011:1:143:0:580",
+   "segment": 1,
+   "message": 143,
+   "part": 0,
+   "offset": 580,
+   "old": "and食品",
+   "new": "and food items",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s011:3:39:0:1503",
+   "segment": 3,
+   "message": 39,
+   "part": 0,
+   "offset": 1503,
+   "old": "If信号",
+   "new": "If signal",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s013:1:191:1:954",
+   "segment": 1,
+   "message": 191,
+   "part": 1,
+   "offset": 954,
+   "old": "has招牌",
+   "new": "has posted",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s013:1:327:0:245",
+   "segment": 1,
+   "message": 327,
+   "part": 0,
+   "offset": 245,
+   "old": "break,中性",
+   "new": "break, neutral",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s013:2:13:0:939",
+   "segment": 2,
+   "message": 13,
+   "part": 0,
+   "offset": 939,
+   "old": "are港口-specific",
+   "new": "are port-specific",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s016:1:133:1:1034",
+   "segment": 1,
+   "message": 133,
+   "part": 1,
+   "offset": 1034,
+   "old": "a计数器-style",
+   "new": "a counter-style",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s016:1:187:0:1119",
+   "segment": 1,
+   "message": 187,
+   "part": 0,
+   "offset": 1119,
+   "old": "feeling最",
+   "new": "feeling most",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s016:1:347:0:628",
+   "segment": 1,
+   "message": 347,
+   "part": 0,
+   "offset": 628,
+   "old": "backs,または",
+   "new": "backs, or",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s016:3:43:0:323",
+   "segment": 3,
+   "message": 43,
+   "part": 0,
+   "offset": 323,
+   "old": "from高风险",
+   "new": "from high-risk",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s016:3:71:0:482",
+   "segment": 3,
+   "message": 71,
+   "part": 0,
+   "offset": 482,
+   "old": "clock工具",
+   "new": "clock tool",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s017:1:19:0:354",
+   "segment": 1,
+   "message": 19,
+   "part": 0,
+   "offset": 354,
+   "old": "the礼貌",
+   "new": "the politeness",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s017:1:211:1:395",
+   "segment": 1,
+   "message": 211,
+   "part": 1,
+   "offset": 395,
+   "old": "small日常",
+   "new": "small everyday",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s017:1:469:0:883",
+   "segment": 1,
+   "message": 469,
+   "part": 0,
+   "offset": 883,
+   "old": "and日常",
+   "new": "and Daily",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s017:1:605:0:456",
+   "segment": 1,
+   "message": 605,
+   "part": 0,
+   "offset": 456,
+   "old": "bright海边",
+   "new": "bright seaside",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s017:2:131:0:1346",
+   "segment": 2,
+   "message": 131,
+   "part": 0,
+   "offset": 1346,
+   "old": "issues,未按",
+   "new": "issues, not",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s017:3:21:0:1267",
+   "segment": 3,
+   "message": 21,
+   "part": 0,
+   "offset": 1267,
+   "old": "transit,翻译,",
+   "new": "transit, translation,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s017:3:77:0:2063",
+   "segment": 3,
+   "message": 77,
+   "part": 0,
+   "offset": 2063,
+   "old": "or一般性",
+   "new": "or general",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s018:1:39:0:348",
+   "segment": 1,
+   "message": 39,
+   "part": 0,
+   "offset": 348,
+   "old": "flat硅胶",
+   "new": "flat silicone",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s019:1:185:0:221",
+   "segment": 1,
+   "message": 185,
+   "part": 0,
+   "offset": 221,
+   "old": "and摄",
+   "new": "and serving",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s019:1:477:0:398",
+   "segment": 1,
+   "message": 477,
+   "part": 0,
+   "offset": 398,
+   "old": "and基本",
+   "new": "and basic",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s019:1:483:0:341",
+   "segment": 1,
+   "message": 483,
+   "part": 0,
+   "offset": 341,
+   "old": "their个人",
+   "new": "their personal",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s019:1:519:0:29",
+   "segment": 1,
+   "message": 519,
+   "part": 0,
+   "offset": 29,
+   "old": "than普通",
+   "new": "than ordinary",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s019:3:21:0:712",
+   "segment": 3,
+   "message": 21,
+   "part": 0,
+   "offset": 712,
+   "old": "villages,缆",
+   "new": "villages, cable",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s019:3:77:0:145",
+   "segment": 3,
+   "message": 77,
+   "part": 0,
+   "offset": 145,
+   "old": "with总值many",
+   "new": "with many",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s020:1:51:0:197",
+   "segment": 1,
+   "message": 51,
+   "part": 0,
+   "offset": 197,
+   "old": "or发酵-style",
+   "new": "or fermentation-style",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s020:1:263:0:247",
+   "segment": 1,
+   "message": 263,
+   "part": 0,
+   "offset": 247,
+   "old": "or信号",
+   "new": "or signal",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s020:1:413:0:477",
+   "segment": 1,
+   "message": 413,
+   "part": 0,
+   "offset": 477,
+   "old": "the细节.",
+   "new": "the details.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s020:1:479:0:817",
+   "segment": 1,
+   "message": 479,
+   "part": 0,
+   "offset": 817,
+   "old": "that常常",
+   "new": "that often",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s020:1:493:0:1046",
+   "segment": 1,
+   "message": 493,
+   "part": 0,
+   "offset": 1046,
+   "old": "and轻-weight",
+   "new": "and lightweight",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s020:1:509:0:1409",
+   "segment": 1,
+   "message": 509,
+   "part": 0,
+   "offset": 1409,
+   "old": "a公开",
+   "new": "an open",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s020:2:79:0:443",
+   "segment": 2,
+   "message": 79,
+   "part": 0,
+   "offset": 443,
+   "old": "or干燥",
+   "new": "or dried",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s021:1:75:0:283",
+   "segment": 1,
+   "message": 75,
+   "part": 0,
+   "offset": 283,
+   "old": "herbs,海苔-style",
+   "new": "herbs, seaweed-style",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s021:1:171:0:721",
+   "segment": 1,
+   "message": 171,
+   "part": 0,
+   "offset": 721,
+   "old": "a射频-blocking",
+   "new": "an RFID-blocking",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s021:1:177:1:827",
+   "segment": 1,
+   "message": 177,
+   "part": 1,
+   "offset": 827,
+   "old": "avoid反复",
+   "new": "avoid",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s021:1:361:0:349",
+   "segment": 1,
+   "message": 361,
+   "part": 0,
+   "offset": 349,
+   "old": "the当地",
+   "new": "the local",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s021:1:423:0:619",
+   "segment": 1,
+   "message": 423,
+   "part": 0,
+   "offset": 619,
+   "old": "than压缩ing",
+   "new": "than compressing",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s021:2:89:1:385",
+   "segment": 2,
+   "message": 89,
+   "part": 1,
+   "offset": 385,
+   "old": "local饮料-style",
+   "new": "local drink-style",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s021:3:109:0:1848",
+   "segment": 3,
+   "message": 109,
+   "part": 0,
+   "offset": 1848,
+   "old": "because补充",
+   "new": "because supplementary",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s023:1:375:0:441",
+   "segment": 1,
+   "message": 375,
+   "part": 0,
+   "offset": 441,
+   "old": "and中转",
+   "new": "and transfer",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s023:1:437:0:199",
+   "segment": 1,
+   "message": 437,
+   "part": 0,
+   "offset": 199,
+   "old": "and翻译",
+   "new": "and translation",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s023:2:43:0:373",
+   "segment": 2,
+   "message": 43,
+   "part": 0,
+   "offset": 373,
+   "old": "avoid摆放",
+   "new": "avoid leaving",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s024:1:37:1:940",
+   "segment": 1,
+   "message": 37,
+   "part": 1,
+   "offset": 940,
+   "old": "was只是",
+   "new": "was just",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s024:1:161:0:711",
+   "segment": 1,
+   "message": 161,
+   "part": 0,
+   "offset": 711,
+   "old": "my正式",
+   "new": "my formal",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s024:2:49:0:338",
+   "segment": 2,
+   "message": 49,
+   "part": 0,
+   "offset": 338,
+   "old": "list能力",
+   "new": "list",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s024:3:137:0:955",
+   "segment": 3,
+   "message": 137,
+   "part": 0,
+   "offset": 955,
+   "old": "ready,而不是",
+   "new": "ready, rather than",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s028:1:93:0:1875",
+   "segment": 1,
+   "message": 93,
+   "part": 0,
+   "offset": 1875,
+   "old": "light观察:",
+   "new": "light observations:",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s028:1:101:0:742",
+   "segment": 1,
+   "message": 101,
+   "part": 0,
+   "offset": 742,
+   "old": "this现阶段",
+   "new": "this phase",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s029:3:41:0:837",
+   "segment": 3,
+   "message": 41,
+   "part": 0,
+   "offset": 837,
+   "old": "without泛滥",
+   "new": "without excessive",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s030:2:49:0:623",
+   "segment": 2,
+   "message": 49,
+   "part": 0,
+   "offset": 623,
+   "old": "a替代",
+   "new": "an alternative",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s030:3:97:0:1380",
+   "segment": 3,
+   "message": 97,
+   "part": 0,
+   "offset": 1380,
+   "old": "chorus片段,",
+   "new": "chorus snippet,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s031:1:19:0:784",
+   "segment": 1,
+   "message": 19,
+   "part": 0,
+   "offset": 784,
+   "old": "depth:梳理",
+   "new": "depth: review",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s031:1:41:1:342",
+   "segment": 1,
+   "message": 41,
+   "part": 1,
+   "offset": 342,
+   "old": "of必须",
+   "new": "of must-have",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s032:1:138:0:1211",
+   "segment": 1,
+   "message": 138,
+   "part": 0,
+   "offset": 1211,
+   "old": "tr跨年trivia",
+   "new": "cross-year trivia",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s032:2:91:0:127",
+   "segment": 2,
+   "message": 91,
+   "part": 0,
+   "offset": 127,
+   "old": "feel自然",
+   "new": "feel natural",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s032:2:95:0:1138",
+   "segment": 2,
+   "message": 95,
+   "part": 0,
+   "offset": 1138,
+   "old": "and临时",
+   "new": "and temporary",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s033:1:55:0:228",
+   "segment": 1,
+   "message": 55,
+   "part": 0,
+   "offset": 228,
+   "old": "or改变了环境",
+   "new": "or change of scenery",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s033:1:59:0:173",
+   "segment": 1,
+   "message": 59,
+   "part": 0,
+   "offset": 173,
+   "old": "Clear:写",
+   "new": "Clear: Write",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s033:2:19:0:215",
+   "segment": 2,
+   "message": 19,
+   "part": 0,
+   "offset": 215,
+   "old": "and有限:",
+   "new": "and brief:",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s033:3:77:0:359",
+   "segment": 3,
+   "message": 77,
+   "part": 0,
+   "offset": 359,
+   "old": "for总结",
+   "new": "for summary",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s034:1:213:0:459",
+   "segment": 1,
+   "message": 213,
+   "part": 0,
+   "offset": 459,
+   "old": "this？”",
+   "new": "this?”",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s034:1:369:0:620",
+   "segment": 1,
+   "message": 369,
+   "part": 0,
+   "offset": 620,
+   "old": "constant半",
+   "new": "constant partial",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s035:1:85:0:1083",
+   "segment": 1,
+   "message": 85,
+   "part": 0,
+   "offset": 1083,
+   "old": "optional,低-value,",
+   "new": "optional, low-value,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s035:1:87:0:56",
+   "segment": 1,
+   "message": 87,
+   "part": 0,
+   "offset": 56,
+   "old": "“低-value”",
+   "new": "“low-value”",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s037:1:331:0:296",
+   "segment": 1,
+   "message": 331,
+   "part": 0,
+   "offset": 296,
+   "old": "near边",
+   "new": "near",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s037:3:23:0:1253",
+   "segment": 3,
+   "message": 23,
+   "part": 0,
+   "offset": 1253,
+   "old": "need调整?”",
+   "new": "need adjusting?”",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s038:1:33:0:820",
+   "segment": 1,
+   "message": 33,
+   "part": 0,
+   "offset": 820,
+   "old": "or社交",
+   "new": "or social",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s038:1:397:0:1437",
+   "segment": 1,
+   "message": 397,
+   "part": 0,
+   "offset": 1437,
+   "old": "Very悲伤,",
+   "new": "Very sad,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s038:3:29:0:451",
+   "segment": 3,
+   "message": 29,
+   "part": 0,
+   "offset": 451,
+   "old": "require重建ing",
+   "new": "require rebuilding",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s039:2:69:0:20",
+   "segment": 2,
+   "message": 69,
+   "part": 0,
+   "offset": 20,
+   "old": "requires解释,",
+   "new": "requires explanation,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s039:3:59:0:972",
+   "segment": 3,
+   "message": 59,
+   "part": 0,
+   "offset": 972,
+   "old": "keep膨胀",
+   "new": "keep growing",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s040:1:27:0:145",
+   "segment": 1,
+   "message": 27,
+   "part": 0,
+   "offset": 145,
+   "old": "or参考",
+   "new": "or reference",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s040:1:395:0:210",
+   "segment": 1,
+   "message": 395,
+   "part": 0,
+   "offset": 210,
+   "old": "or链接",
+   "new": "or link",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s040:1:551:1:1027",
+   "segment": 1,
+   "message": 551,
+   "part": 1,
+   "offset": 1027,
+   "old": "your计划",
+   "new": "your plan",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s040:1:677:0:586",
+   "segment": 1,
+   "message": 677,
+   "part": 0,
+   "offset": 586,
+   "old": "rest”标准.",
+   "new": "rest” standard.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s040:3:47:0:575",
+   "segment": 3,
+   "message": 47,
+   "part": 0,
+   "offset": 575,
+   "old": "owns？”",
+   "new": "owns?”",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s041:1:277:0:1035",
+   "segment": 1,
+   "message": 277,
+   "part": 0,
+   "offset": 1035,
+   "old": "A每周",
+   "new": "A weekly",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s041:1:289:1:529",
+   "segment": 1,
+   "message": 289,
+   "part": 1,
+   "offset": 529,
+   "old": "a半",
+   "new": "a mildly",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s041:1:448:0:52",
+   "segment": 1,
+   "message": 448,
+   "part": 0,
+   "offset": 52,
+   "old": "like不同",
+   "new": "like different",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s041:1:523:0:685",
+   "segment": 1,
+   "message": 523,
+   "part": 0,
+   "offset": 685,
+   "old": "visible.脱水",
+   "new": "visible. Dehydration",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s041:1:561:0:975",
+   "segment": 1,
+   "message": 561,
+   "part": 0,
+   "offset": 975,
+   "old": "avoid默认的",
+   "new": "avoid the default",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s041:2:21:0:842",
+   "segment": 2,
+   "message": 21,
+   "part": 0,
+   "offset": 842,
+   "old": "planning,执行,",
+   "new": "planning, execution,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s042:1:295:0:95",
+   "segment": 1,
+   "message": 295,
+   "part": 0,
+   "offset": 95,
+   "old": "A替代",
+   "new": "An alternative",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s042:1:335:0:298",
+   "segment": 1,
+   "message": 335,
+   "part": 0,
+   "offset": 298,
+   "old": "No压力",
+   "new": "No pressure",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s042:2:75:1:913",
+   "segment": 2,
+   "message": 75,
+   "part": 1,
+   "offset": 913,
+   "old": "effort,纸",
+   "new": "effort, paper",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s043:1:359:0:279",
+   "segment": 1,
+   "message": 359,
+   "part": 0,
+   "offset": 279,
+   "old": "the规模",
+   "new": "the size",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s043:1:531:0:764",
+   "segment": 1,
+   "message": 531,
+   "part": 0,
+   "offset": 764,
+   "old": "every空白",
+   "new": "every empty",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s043:1:563:0:1125",
+   "segment": 1,
+   "message": 563,
+   "part": 0,
+   "offset": 1125,
+   "old": "clear.亲切",
+   "new": "clear. Warmth",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s043:2:55:0:229",
+   "segment": 2,
+   "message": 55,
+   "part": 0,
+   "offset": 229,
+   "old": "need备用,",
+   "new": "need fallbacks,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s044:1:81:0:490",
+   "segment": 1,
+   "message": 81,
+   "part": 0,
+   "offset": 490,
+   "old": "keep重新",
+   "new": "keep",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s044:1:273:0:860",
+   "segment": 1,
+   "message": 273,
+   "part": 0,
+   "offset": 860,
+   "old": "feel不然.",
+   "new": "feel otherwise.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s044:1:351:0:702",
+   "segment": 1,
+   "message": 351,
+   "part": 0,
+   "offset": 702,
+   "old": "mistake很多",
+   "new": "mistake many",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s047:1:421:1:1154",
+   "segment": 1,
+   "message": 421,
+   "part": 1,
+   "offset": 1154,
+   "old": "The礼貌",
+   "new": "The polite",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s047:3:95:0:623",
+   "segment": 3,
+   "message": 95,
+   "part": 0,
+   "offset": 623,
+   "old": "become另一种",
+   "new": "become another",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s051:2:111:0:496",
+   "segment": 2,
+   "message": 111,
+   "part": 0,
+   "offset": 496,
+   "old": "and冬季",
+   "new": "and winter",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s051:3:41:0:645",
+   "segment": 3,
+   "message": 41,
+   "part": 0,
+   "offset": 645,
+   "old": "if钥匙",
+   "new": "if key",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s051:3:81:0:772",
+   "segment": 3,
+   "message": 81,
+   "part": 0,
+   "offset": 772,
+   "old": "heavy空洞",
+   "new": "heavy",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s051:3:121:0:84",
+   "segment": 3,
+   "message": 121,
+   "part": 0,
+   "offset": 84,
+   "old": "matching全套",
+   "new": "matching complete",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s053:1:65:0:631",
+   "segment": 1,
+   "message": 65,
+   "part": 0,
+   "offset": 631,
+   "old": "a普通",
+   "new": "an ordinary",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s053:1:129:0:962",
+   "segment": 1,
+   "message": 129,
+   "part": 0,
+   "offset": 962,
+   "old": "peelers,专用",
+   "new": "peelers, dedicated",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s053:1:131:1:1119",
+   "segment": 1,
+   "message": 131,
+   "part": 1,
+   "offset": 1119,
+   "old": "of拉ackable",
+   "new": "of stackable",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s053:2:29:1:729",
+   "segment": 2,
+   "message": 29,
+   "part": 1,
+   "offset": 729,
+   "old": "is温度",
+   "new": "is temperature",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s054:1:89:1:497",
+   "segment": 1,
+   "message": 89,
+   "part": 1,
+   "offset": 497,
+   "old": "a寝",
+   "new": "a",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s054:3:31:0:383",
+   "segment": 3,
+   "message": 31,
+   "part": 0,
+   "offset": 383,
+   "old": "more图案.",
+   "new": "more pattern.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s056:1:69:0:1049",
+   "segment": 1,
+   "message": 69,
+   "part": 0,
+   "offset": 1049,
+   "old": "a化学-like",
+   "new": "a chemical-like",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s056:1:251:0:1382",
+   "segment": 1,
+   "message": 251,
+   "part": 0,
+   "offset": 1382,
+   "old": "some叶片",
+   "new": "some leaf",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s056:1:313:0:321",
+   "segment": 1,
+   "message": 313,
+   "part": 0,
+   "offset": 321,
+   "old": "or弱点,",
+   "new": "or weak points,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s058:1:119:0:1052",
+   "segment": 1,
+   "message": 119,
+   "part": 0,
+   "offset": 1052,
+   "old": "problems,或",
+   "new": "problems, or",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s058:2:109:0:1356",
+   "segment": 2,
+   "message": 109,
+   "part": 0,
+   "offset": 1356,
+   "old": "cracks,铅笔-like",
+   "new": "cracks, pencil-like",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s058:3:79:0:830",
+   "segment": 3,
+   "message": 79,
+   "part": 0,
+   "offset": 830,
+   "old": "use接触",
+   "new": "use contact",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s059:1:315:1:364",
+   "segment": 1,
+   "message": 315,
+   "part": 1,
+   "offset": 364,
+   "old": "cooking,或",
+   "new": "cooking, or",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s060:2:33:0:978",
+   "segment": 2,
+   "message": 33,
+   "part": 0,
+   "offset": 978,
+   "old": "ложка?",
+   "new": "spoon?",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s060:2:59:1:1782",
+   "segment": 2,
+   "message": 59,
+   "part": 1,
+   "offset": 1782,
+   "old": "covers,线圈",
+   "new": "covers, coil",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s061:1:285:0:552",
+   "segment": 1,
+   "message": 285,
+   "part": 0,
+   "offset": 552,
+   "old": "cracks,残",
+   "new": "cracks,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s061:1:394:1:0",
+   "segment": 1,
+   "message": 394,
+   "part": 1,
+   "offset": 0,
+   "old": "star的平均分有用吗",
+   "new": "Is the average star rating useful?",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s061:1:395:1:0",
+   "segment": 1,
+   "message": 395,
+   "part": 1,
+   "offset": 0,
+   "old": "平均分有用，但不能单独当成结论。它适合用来快速筛掉明显风险很高的产品，却不适合用来判断两个评分接近的产品谁更好。因为评分会被很多因素拉高或拉低：有些人只要物流慢就给低分，有些人只要产品基本能用就给高分，还有些人根本没认真使用就评价了。",
+   "new": "The average rating is useful, but it should not be treated as a conclusion on its own. It is good for quickly filtering out products with obviously high risk, but not for judging which of two similarly rated products is better. That is because ratings can be pushed up or down by many factors: some people give a low score just because shipping was slow, some give a high score as long as the product basically works, and some leave a review without really using the product.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s061:1:395:1:119",
+   "segment": 1,
+   "message": 395,
+   "part": 1,
+   "offset": 119,
+   "old": "更有用的做法是看评分分布。比如一个产品大部分评价集中在高端，差评很少而且内容不重复，那通常比较稳。另一个产品平均分差不多，但差评很多，而且反复提到同一个问题，那就需要小心。还要看评论数量：少量评论得出的高分不如大量长期积累的评分稳定。",
+   "new": "A more useful approach is to look at the rating distribution. For example, if most of a product’s reviews are concentrated at the high end, with few negative reviews and no repeated complaints, it is usually fairly reliable. If another product has a similar average but many negative reviews that keep mentioning the same problem, you need to be careful. Also look at the number of reviews: a high score from a small number of reviews is less stable than a rating built up from many reviews over a long time.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s061:1:395:1:238",
+   "segment": 1,
+   "message": 395,
+   "part": 1,
+   "offset": 238,
+   "old": "你也可以把平均分当成“总体满意度”的粗略指标，而不是“质量分数”。两件产品评分接近时，真正该比较的是差评里的具体问题你能不能接受，以及好评里提到的优点是不是你真正需要的。",
+   "new": "You can also treat the average rating as a rough indicator of “overall satisfaction” rather than a “quality score.” When two products have similar ratings, what you should really compare is whether you can accept the specific problems in the negative reviews, and whether the strengths mentioned in the positive reviews are ones you actually need.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s062:1:65:0:590",
+   "segment": 1,
+   "message": 65,
+   "part": 0,
+   "offset": 590,
+   "old": "If液体",
+   "new": "If liquid",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s062:2:81:0:1448",
+   "segment": 2,
+   "message": 81,
+   "part": 0,
+   "offset": 1448,
+   "old": "scorch.透明度",
+   "new": "scorch. Light",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s062:3:47:0:729",
+   "segment": 3,
+   "message": 47,
+   "part": 0,
+   "offset": 729,
+   "old": "than精确.",
+   "new": "than precise.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s063:1:288:0:0",
+   "segment": 1,
+   "message": 288,
+   "part": 0,
+   "offset": 0,
+   "old": "any的判断",
+   "new": "any thoughts",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s063:1:295:0:732",
+   "segment": 1,
+   "message": 295,
+   "part": 0,
+   "offset": 732,
+   "old": "and专用",
+   "new": "and dedicated",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s063:1:339:0:177",
+   "segment": 1,
+   "message": 339,
+   "part": 0,
+   "offset": 177,
+   "old": "will自然",
+   "new": "will naturally",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s063:2:23:0:992",
+   "segment": 2,
+   "message": 23,
+   "part": 0,
+   "offset": 992,
+   "old": "towels,牙刷",
+   "new": "towels, toothbrush",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s063:3:71:0:510",
+   "segment": 3,
+   "message": 71,
+   "part": 0,
+   "offset": 510,
+   "old": "are涂层",
+   "new": "are coating",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s064:1:329:0:881",
+   "segment": 1,
+   "message": 329,
+   "part": 0,
+   "offset": 881,
+   "old": "Use很小",
+   "new": "Use very small",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s064:2:5:0:350",
+   "segment": 2,
+   "message": 5,
+   "part": 0,
+   "offset": 350,
+   "old": "dry空气",
+   "new": "dry air",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s065:1:349:0:1494",
+   "segment": 1,
+   "message": 349,
+   "part": 0,
+   "offset": 1494,
+   "old": "with深色",
+   "new": "with dark",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s065:1:637:0:483",
+   "segment": 1,
+   "message": 637,
+   "part": 0,
+   "offset": 483,
+   "old": "or牧师-like",
+   "new": "or other",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s065:3:123:0:402",
+   "segment": 3,
+   "message": 123,
+   "part": 0,
+   "offset": 402,
+   "old": "specialty切ters.",
+   "new": "specialty cutters.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s066:1:31:0:89",
+   "segment": 1,
+   "message": 31,
+   "part": 0,
+   "offset": 89,
+   "old": "A厚重",
+   "new": "A heavy",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s066:1:59:0:1171",
+   "segment": 1,
+   "message": 59,
+   "part": 0,
+   "offset": 1171,
+   "old": "existing厨房",
+   "new": "existing kitchen",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s066:1:77:0:1377",
+   "segment": 1,
+   "message": 77,
+   "part": 0,
+   "offset": 1377,
+   "old": "最后,",
+   "new": "Finally,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s066:1:135:0:154",
+   "segment": 1,
+   "message": 135,
+   "part": 0,
+   "offset": 154,
+   "old": "a永久",
+   "new": "a permanent",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s066:1:661:0:929",
+   "segment": 1,
+   "message": 661,
+   "part": 0,
+   "offset": 929,
+   "old": "enjoy清洗",
+   "new": "enjoy cleaning",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s066:2:65:1:1569",
+   "segment": 2,
+   "message": 65,
+   "part": 1,
+   "offset": 1569,
+   "old": "clean.复杂",
+   "new": "clean. Complex",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s067:1:281:0:289",
+   "segment": 1,
+   "message": 281,
+   "part": 0,
+   "offset": 289,
+   "old": "than看起来",
+   "new": "than looking",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s067:1:645:0:1979",
+   "segment": 1,
+   "message": 645,
+   "part": 0,
+   "offset": 1979,
+   "old": "for核心",
+   "new": "for core",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s067:1:647:0:659",
+   "segment": 1,
+   "message": 647,
+   "part": 0,
+   "offset": 659,
+   "old": "the表面",
+   "new": "the surface",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s068:1:629:0:132",
+   "segment": 1,
+   "message": 629,
+   "part": 0,
+   "offset": 132,
+   "old": "practical细节",
+   "new": "practical details",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s068:2:51:1:596",
+   "segment": 2,
+   "message": 51,
+   "part": 1,
+   "offset": 596,
+   "old": "makes取出",
+   "new": "makes unpacking",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s068:2:53:0:1056",
+   "segment": 2,
+   "message": 53,
+   "part": 0,
+   "offset": 1056,
+   "old": "fabric已经被",
+   "new": "fabric has",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s069:1:19:0:1360",
+   "segment": 1,
+   "message": 19,
+   "part": 0,
+   "offset": 1360,
+   "old": "and小",
+   "new": "and small",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s069:1:69:0:219",
+   "segment": 1,
+   "message": 69,
+   "part": 0,
+   "offset": 219,
+   "old": "or对外-facing",
+   "new": "or public-facing",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s069:1:193:0:20",
+   "segment": 1,
+   "message": 193,
+   "part": 0,
+   "offset": 20,
+   "old": "mostly观察,",
+   "new": "mostly observation,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s069:1:423:0:48",
+   "segment": 1,
+   "message": 423,
+   "part": 0,
+   "offset": 48,
+   "old": "not理想",
+   "new": "not ideal",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s073:1:81:0:797",
+   "segment": 1,
+   "message": 81,
+   "part": 0,
+   "offset": 797,
+   "old": "a简短",
+   "new": "a short",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s074:2:9:0:351",
+   "segment": 2,
+   "message": 9,
+   "part": 0,
+   "offset": 351,
+   "old": "late屏幕,",
+   "new": "late screens,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s074:3:7:0:625",
+   "segment": 3,
+   "message": 7,
+   "part": 0,
+   "offset": 625,
+   "old": "stop.也",
+   "new": "stop. Also",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s074:3:49:0:615",
+   "segment": 3,
+   "message": 49,
+   "part": 0,
+   "offset": 615,
+   "old": "Temporarily敏感",
+   "new": "Temporarily sensitive",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s075:2:73:0:983",
+   "segment": 2,
+   "message": 73,
+   "part": 0,
+   "offset": 983,
+   "old": "or不稳,",
+   "new": "or unsteadiness,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s075:3:35:0:1025",
+   "segment": 3,
+   "message": 35,
+   "part": 0,
+   "offset": 1025,
+   "old": "of任务",
+   "new": "of task",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s077:1:107:1:1310",
+   "segment": 1,
+   "message": 107,
+   "part": 1,
+   "offset": 1310,
+   "old": "or侧面",
+   "new": "or side",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s077:1:143:0:711",
+   "segment": 1,
+   "message": 143,
+   "part": 0,
+   "offset": 711,
+   "old": "for重复",
+   "new": "for recurring",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s077:2:29:0:661",
+   "segment": 2,
+   "message": 29,
+   "part": 0,
+   "offset": 661,
+   "old": "be升华",
+   "new": "be inspired",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s077:3:3:0:931",
+   "segment": 3,
+   "message": 3,
+   "part": 0,
+   "offset": 931,
+   "old": "-轻轻",
+   "new": "- Lightly",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s078:2:67:1:1461",
+   "segment": 2,
+   "message": 67,
+   "part": 1,
+   "offset": 1461,
+   "old": "sandwich,或者",
+   "new": "sandwich, or",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s078:3:75:0:1230",
+   "segment": 3,
+   "message": 75,
+   "part": 0,
+   "offset": 1230,
+   "old": "and您的",
+   "new": "and your",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s080:2:119:0:348",
+   "segment": 2,
+   "message": 119,
+   "part": 0,
+   "offset": 348,
+   "old": "a短",
+   "new": "a short",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s080:3:63:0:874",
+   "segment": 3,
+   "message": 63,
+   "part": 0,
+   "offset": 874,
+   "old": "one模糊",
+   "new": "one vague",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s080:3:65:0:589",
+   "segment": 3,
+   "message": 65,
+   "part": 0,
+   "offset": 589,
+   "old": "the行为,",
+   "new": "the behavior,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s082:1:229:0:627",
+   "segment": 1,
+   "message": 229,
+   "part": 0,
+   "offset": 627,
+   "old": "of轻轻",
+   "new": "of gently",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s083:1:21:0:454",
+   "segment": 1,
+   "message": 21,
+   "part": 0,
+   "offset": 454,
+   "old": "not触电-ishly",
+   "new": "not nervously",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s083:1:105:0:1658",
+   "segment": 1,
+   "message": 105,
+   "part": 0,
+   "offset": 1658,
+   "old": "judge负重",
+   "new": "judge load",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s083:1:209:0:937",
+   "segment": 1,
+   "message": 209,
+   "part": 0,
+   "offset": 937,
+   "old": "can模糊",
+   "new": "can blur",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s084:2:81:0:203",
+   "segment": 2,
+   "message": 81,
+   "part": 0,
+   "offset": 203,
+   "old": "the记录",
+   "new": "the record",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s085:1:209:0:254",
+   "segment": 1,
+   "message": 209,
+   "part": 0,
+   "offset": 254,
+   "old": "or放松",
+   "new": "or relaxation",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s085:3:113:0:1226",
+   "segment": 3,
+   "message": 113,
+   "part": 0,
+   "offset": 1226,
+   "old": "than频次.",
+   "new": "than frequency.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s086:1:163:0:52",
+   "segment": 1,
+   "message": 163,
+   "part": 0,
+   "offset": 52,
+   "old": "visible结果",
+   "new": "visible results",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s086:1:345:0:589",
+   "segment": 1,
+   "message": 345,
+   "part": 0,
+   "offset": 589,
+   "old": "are在阅读",
+   "new": "are reading",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s086:2:41:0:529",
+   "segment": 2,
+   "message": 41,
+   "part": 0,
+   "offset": 529,
+   "old": "back温和.",
+   "new": "back gentle.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s088:1:373:0:294",
+   "segment": 1,
+   "message": 373,
+   "part": 0,
+   "offset": 294,
+   "old": "impressive。”",
+   "new": "impressive.”",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s088:1:495:0:535",
+   "segment": 1,
+   "message": 495,
+   "part": 0,
+   "offset": 535,
+   "old": "but用它",
+   "new": "but using it",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s088:3:79:0:974",
+   "segment": 3,
+   "message": 79,
+   "part": 0,
+   "offset": 974,
+   "old": "like单纯",
+   "new": "like mere",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s090:1:221:0:155",
+   "segment": 1,
+   "message": 221,
+   "part": 0,
+   "offset": 155,
+   "old": "tender,红了,",
+   "new": "tender, red,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s090:1:265:0:848",
+   "segment": 1,
+   "message": 265,
+   "part": 0,
+   "offset": 848,
+   "old": "no奖",
+   "new": "no prize",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s090:1:277:0:290",
+   "segment": 1,
+   "message": 277,
+   "part": 0,
+   "offset": 290,
+   "old": "or纸质-style",
+   "new": "or paper-style",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s091:1:159:1:449",
+   "segment": 1,
+   "message": 159,
+   "part": 1,
+   "offset": 449,
+   "old": "a固定的",
+   "new": "a fixed",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s091:1:215:0:339",
+   "segment": 1,
+   "message": 215,
+   "part": 0,
+   "offset": 339,
+   "old": "the小",
+   "new": "the small",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s091:1:473:0:1045",
+   "segment": 1,
+   "message": 473,
+   "part": 0,
+   "offset": 1045,
+   "old": "what放松",
+   "new": "what relaxation",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s091:1:571:0:1003",
+   "segment": 1,
+   "message": 571,
+   "part": 0,
+   "offset": 1003,
+   "old": "Avoid反复",
+   "new": "Avoid repeatedly",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s091:2:95:1:307",
+   "segment": 2,
+   "message": 95,
+   "part": 1,
+   "offset": 307,
+   "old": "light技術",
+   "new": "light technique",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s091:3:15:0:1597",
+   "segment": 3,
+   "message": 15,
+   "part": 0,
+   "offset": 1597,
+   "old": "the等待",
+   "new": "the waiting",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s091:3:27:0:1106",
+   "segment": 3,
+   "message": 27,
+   "part": 0,
+   "offset": 1106,
+   "old": "and可控,",
+   "new": "and controlled,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s091:3:81:0:348",
+   "segment": 3,
+   "message": 81,
+   "part": 0,
+   "offset": 348,
+   "old": "no补偿,",
+   "new": "no compensating,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s092:1:129:0:896",
+   "segment": 1,
+   "message": 129,
+   "part": 0,
+   "offset": 896,
+   "old": "the原因,",
+   "new": "the cause,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s092:1:555:0:928",
+   "segment": 1,
+   "message": 555,
+   "part": 0,
+   "offset": 928,
+   "old": "fit,袜子,",
+   "new": "fit, socks,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s092:2:127:0:1563",
+   "segment": 2,
+   "message": 127,
+   "part": 0,
+   "offset": 1563,
+   "old": "few更多",
+   "new": "few more",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s093:1:51:0:345",
+   "segment": 1,
+   "message": 51,
+   "part": 0,
+   "offset": 345,
+   "old": "stiffness,尤其是",
+   "new": "stiffness, especially in",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s093:1:163:1:1605",
+   "segment": 1,
+   "message": 163,
+   "part": 1,
+   "offset": 1605,
+   "old": "to模仿",
+   "new": "to simulate",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s093:3:39:0:1462",
+   "segment": 3,
+   "message": 39,
+   "part": 0,
+   "offset": 1462,
+   "old": "becoming批判",
+   "new": "becoming critical",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s095:1:169:0:163",
+   "segment": 1,
+   "message": 169,
+   "part": 0,
+   "offset": 163,
+   "old": "being转录",
+   "new": "being transcribed",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s095:1:177:0:322",
+   "segment": 1,
+   "message": 177,
+   "part": 0,
+   "offset": 322,
+   "old": "it短",
+   "new": "it short",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s095:1:433:0:579",
+   "segment": 1,
+   "message": 433,
+   "part": 0,
+   "offset": 579,
+   "old": "and夜",
+   "new": "and night",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s095:3:21:0:1701",
+   "segment": 3,
+   "message": 21,
+   "part": 0,
+   "offset": 1701,
+   "old": "lifelong合同.",
+   "new": "lifelong contract.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s096:1:9:0:332",
+   "segment": 1,
+   "message": 9,
+   "part": 0,
+   "offset": 332,
+   "old": "of相匹配",
+   "new": "of matching",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s096:2:51:0:582",
+   "segment": 2,
+   "message": 51,
+   "part": 0,
+   "offset": 582,
+   "old": "containers,常",
+   "new": "containers, frequently",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s096:3:5:0:1255",
+   "segment": 3,
+   "message": 5,
+   "part": 0,
+   "offset": 1255,
+   "old": "or分離",
+   "new": "or separating",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s098:1:69:0:276",
+   "segment": 1,
+   "message": 69,
+   "part": 0,
+   "offset": 276,
+   "old": "and待",
+   "new": "and to be",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s098:1:107:0:498",
+   "segment": 1,
+   "message": 107,
+   "part": 0,
+   "offset": 498,
+   "old": "before重新driving",
+   "new": "before re-driving",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s099:1:19:1:524",
+   "segment": 1,
+   "message": 19,
+   "part": 1,
+   "offset": 524,
+   "old": "Keep易燃",
+   "new": "Keep flammable",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s099:2:37:0:371",
+   "segment": 2,
+   "message": 37,
+   "part": 0,
+   "offset": 371,
+   "old": "paper模板s",
+   "new": "paper templates",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s100:3:11:0:1345",
+   "segment": 3,
+   "message": 11,
+   "part": 0,
+   "offset": 1345,
+   "old": "diary,记录",
+   "new": "diary, record",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s101:1:43:1:1065",
+   "segment": 1,
+   "message": 43,
+   "part": 1,
+   "offset": 1065,
+   "old": "stress.硬性話題を避けるため、ここでは一般的なアドバイスに留めます。",
+   "new": "stress. To avoid sensitive topics, I will keep to general advice here.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s102:1:149:0:20",
+   "segment": 1,
+   "message": 149,
+   "part": 0,
+   "offset": 20,
+   "old": "of亮度",
+   "new": "of brightness",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s102:2:119:1:1239",
+   "segment": 2,
+   "message": 119,
+   "part": 1,
+   "offset": 1239,
+   "old": "into深",
+   "new": "into deep",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s104:1:103:0:1024",
+   "segment": 1,
+   "message": 103,
+   "part": 0,
+   "offset": 1024,
+   "old": "cords,很小",
+   "new": "cords, small",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s104:1:179:0:554",
+   "segment": 1,
+   "message": 179,
+   "part": 0,
+   "offset": 554,
+   "old": "exposed,考虑",
+   "new": "exposed, consider",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s104:1:205:0:57",
+   "segment": 1,
+   "message": 205,
+   "part": 0,
+   "offset": 57,
+   "old": "noise恐惧",
+   "new": "noise fear",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s104:3:27:0:374",
+   "segment": 3,
+   "message": 27,
+   "part": 0,
+   "offset": 374,
+   "old": "sealant,清洁剂,",
+   "new": "sealant, detergents,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s105:1:133:0:870",
+   "segment": 1,
+   "message": 133,
+   "part": 0,
+   "offset": 870,
+   "old": "consider材料.",
+   "new": "consider material.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s105:1:163:0:1050",
+   "segment": 1,
+   "message": 163,
+   "part": 0,
+   "offset": 1050,
+   "old": "gap.分段",
+   "new": "gap. Segmented",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s105:1:165:0:703",
+   "segment": 1,
+   "message": 165,
+   "part": 0,
+   "offset": 703,
+   "old": "a过渡",
+   "new": "a transitional",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s105:3:5:0:827",
+   "segment": 3,
+   "message": 5,
+   "part": 0,
+   "offset": 827,
+   "old": "另一",
+   "new": "Another",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s106:1:125:0:1687",
+   "segment": 1,
+   "message": 125,
+   "part": 0,
+   "offset": 1687,
+   "old": "longer掩盖ing",
+   "new": "longer hiding",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s106:1:215:0:1484",
+   "segment": 1,
+   "message": 215,
+   "part": 0,
+   "offset": 1484,
+   "old": "rug,或",
+   "new": "rug, or",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s106:1:301:0:454",
+   "segment": 1,
+   "message": 301,
+   "part": 0,
+   "offset": 454,
+   "old": "staples,刀片",
+   "new": "staples, blades",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s107:1:55:0:1187",
+   "segment": 1,
+   "message": 55,
+   "part": 0,
+   "offset": 1187,
+   "old": "bright反射",
+   "new": "bright reflective",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s107:1:57:0:1378",
+   "segment": 1,
+   "message": 57,
+   "part": 0,
+   "offset": 1378,
+   "old": "one强",
+   "new": "one strong",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s107:1:139:0:2423",
+   "segment": 1,
+   "message": 139,
+   "part": 0,
+   "offset": 2423,
+   "old": "tape,砂",
+   "new": "tape, sand",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s107:1:309:0:317",
+   "segment": 1,
+   "message": 309,
+   "part": 0,
+   "offset": 317,
+   "old": "nails,裸",
+   "new": "nails, bare",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s107:2:45:0:595",
+   "segment": 2,
+   "message": 45,
+   "part": 0,
+   "offset": 595,
+   "old": "handling旧的",
+   "new": "handling old",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s109:1:77:0:346",
+   "segment": 1,
+   "message": 77,
+   "part": 0,
+   "offset": 346,
+   "old": "racks,悬挂",
+   "new": "racks, hanging",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s109:1:285:0:71",
+   "segment": 1,
+   "message": 285,
+   "part": 0,
+   "offset": 71,
+   "old": "and功能的.",
+   "new": "and functions.",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s109:2:31:0:1872",
+   "segment": 2,
+   "message": 31,
+   "part": 0,
+   "offset": 1872,
+   "old": "tall背景",
+   "new": "tall background",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s111:1:45:1:568",
+   "segment": 1,
+   "message": 45,
+   "part": 1,
+   "offset": 568,
+   "old": "or磨损",
+   "new": "or wear",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s111:1:45:1:1270",
+   "segment": 1,
+   "message": 45,
+   "part": 1,
+   "offset": 1270,
+   "old": "has原有",
+   "new": "has original",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s111:1:91:0:344",
+   "segment": 1,
+   "message": 91,
+   "part": 0,
+   "offset": 344,
+   "old": "slim线性",
+   "new": "slim linear",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s111:1:233:1:670",
+   "segment": 1,
+   "message": 233,
+   "part": 1,
+   "offset": 670,
+   "old": "A不多",
+   "new": "A few",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s111:3:77:0:439",
+   "segment": 3,
+   "message": 77,
+   "part": 0,
+   "offset": 439,
+   "old": "a折叠",
+   "new": "a folding",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s112:1:63:0:215",
+   "segment": 1,
+   "message": 63,
+   "part": 0,
+   "offset": 215,
+   "old": "or纸板/card",
+   "new": "or cardboard",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s112:1:279:0:738",
+   "segment": 1,
+   "message": 279,
+   "part": 0,
+   "offset": 738,
+   "old": "perfect几何",
+   "new": "perfect geometric",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s112:1:333:0:236",
+   "segment": 1,
+   "message": 333,
+   "part": 0,
+   "offset": 236,
+   "old": "low维护性",
+   "new": "low-maintenance",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s112:1:345:0:17",
+   "segment": 1,
+   "message": 345,
+   "part": 0,
+   "offset": 17,
+   "old": "dog反应,",
+   "new": "dog reaction,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s112:1:359:0:553",
+   "segment": 1,
+   "message": 359,
+   "part": 0,
+   "offset": 553,
+   "old": "or军工-style",
+   "new": "or security-style",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s112:1:415:0:94",
+   "segment": 1,
+   "message": 415,
+   "part": 0,
+   "offset": 94,
+   "old": "when容器的",
+   "new": "when container",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s112:2:49:0:177",
+   "segment": 2,
+   "message": 49,
+   "part": 0,
+   "offset": 177,
+   "old": "or戻",
+   "new": "or",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s112:3:73:0:1145",
+   "segment": 3,
+   "message": 73,
+   "part": 0,
+   "offset": 1145,
+   "old": "small室内",
+   "new": "small indoor",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s114:1:79:0:155",
+   "segment": 1,
+   "message": 79,
+   "part": 0,
+   "offset": 155,
+   "old": "space.室内",
+   "new": "space. Indoor",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s114:2:61:1:1537",
+   "segment": 2,
+   "message": 61,
+   "part": 1,
+   "offset": 1537,
+   "old": "is潮湿",
+   "new": "is damp",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s114:2:83:0:43",
+   "segment": 2,
+   "message": 83,
+   "part": 0,
+   "offset": 43,
+   "old": "rust,轻微",
+   "new": "rust, slight",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s114:3:53:0:491",
+   "segment": 3,
+   "message": 53,
+   "part": 0,
+   "offset": 491,
+   "old": "very冷",
+   "new": "very cool",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s114:3:113:0:784",
+   "segment": 3,
+   "message": 113,
+   "part": 0,
+   "offset": 784,
+   "old": "or容器",
+   "new": "or container",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s115:1:75:0:1252",
+   "segment": 1,
+   "message": 75,
+   "part": 0,
+   "offset": 1252,
+   "old": "with低",
+   "new": "with low",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s115:1:433:1:1111",
+   "segment": 1,
+   "message": 433,
+   "part": 1,
+   "offset": 1111,
+   "old": "less堆叠",
+   "new": "less stacking",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s115:1:447:0:1208",
+   "segment": 1,
+   "message": 447,
+   "part": 0,
+   "offset": 1208,
+   "old": "mixed杂物,",
+   "new": "mixed clutter,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s116:1:265:0:2052",
+   "segment": 1,
+   "message": 265,
+   "part": 0,
+   "offset": 2052,
+   "old": "something安稳",
+   "new": "something calming",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s116:1:377:0:622",
+   "segment": 1,
+   "message": 377,
+   "part": 0,
+   "offset": 622,
+   "old": "or反光",
+   "new": "or reflective",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s116:1:515:1:239",
+   "segment": 1,
+   "message": 515,
+   "part": 1,
+   "offset": 239,
+   "old": "cords,户外",
+   "new": "cords, outdoor",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s116:1:573:0:360",
+   "segment": 1,
+   "message": 573,
+   "part": 0,
+   "offset": 360,
+   "old": "toys.陌生",
+   "new": "toys. Unfamiliar",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s116:2:67:1:175",
+   "segment": 2,
+   "message": 67,
+   "part": 1,
+   "offset": 175,
+   "old": "is偏移",
+   "new": "is shifted",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s117:1:119:0:814",
+   "segment": 1,
+   "message": 119,
+   "part": 0,
+   "offset": 814,
+   "old": "loosen硬件",
+   "new": "loosen hardware",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s117:1:227:0:2349",
+   "segment": 1,
+   "message": 227,
+   "part": 0,
+   "offset": 2349,
+   "old": "that通常",
+   "new": "that usually",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s117:1:279:1:88",
+   "segment": 1,
+   "message": 279,
+   "part": 1,
+   "offset": 88,
+   "old": "the空间,",
+   "new": "the space,",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s117:1:389:0:786",
+   "segment": 1,
+   "message": 389,
+   "part": 0,
+   "offset": 786,
+   "old": "a文件",
+   "new": "a file",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s118:1:187:0:326",
+   "segment": 1,
+   "message": 187,
+   "part": 0,
+   "offset": 326,
+   "old": "for电器",
+   "new": "for electronics",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s118:1:475:1:212",
+   "segment": 1,
+   "message": 475,
+   "part": 1,
+   "offset": 212,
+   "old": "or粗糙",
+   "new": "or rough",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s118:2:109:0:567",
+   "segment": 2,
+   "message": 109,
+   "part": 0,
+   "offset": 567,
+   "old": "patched,差距",
+   "new": "patched, gap",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s118:3:21:0:1518",
+   "segment": 3,
+   "message": 21,
+   "part": 0,
+   "offset": 1518,
+   "old": "of与合作?",
+   "new": "of cooperation?",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s119:1:121:0:774",
+   "segment": 1,
+   "message": 121,
+   "part": 0,
+   "offset": 774,
+   "old": "“celebrating物件,”",
+   "new": "“celebration items,”",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s119:1:123:0:296",
+   "segment": 1,
+   "message": 123,
+   "part": 0,
+   "offset": 296,
+   "old": "and決",
+   "new": "and",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s119:1:127:0:604",
+   "segment": 1,
+   "message": 127,
+   "part": 0,
+   "offset": 604,
+   "old": "few安静",
+   "new": "few quiet",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s119:1:193:0:834",
+   "segment": 1,
+   "message": 193,
+   "part": 0,
+   "offset": 834,
+   "old": "sink基座",
+   "new": "sink base",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s119:1:197:0:1007",
+   "segment": 1,
+   "message": 197,
+   "part": 0,
+   "offset": 1007,
+   "old": "finishes通常",
+   "new": "finishes usually",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s119:1:505:1:1038",
+   "segment": 1,
+   "message": 505,
+   "part": 1,
+   "offset": 1038,
+   "old": "involves小事",
+   "new": "involves small tasks",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s119:2:65:1:1437",
+   "segment": 2,
+   "message": 65,
+   "part": 1,
+   "offset": 1437,
+   "old": "be整理",
+   "new": "be organized",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s119:3:27:0:695",
+   "segment": 3,
+   "message": 27,
+   "part": 0,
+   "offset": 695,
+   "old": "contractors或workers",
+   "new": "contractors or workers",
+   "reason": "stray non-English word in filler"
+  },
+  {
+   "id": "s023:2:114:1:0",
+   "segment": 2,
+   "message": 114,
+   "part": 1,
+   "offset": 0,
+   "old": "oops ignore that number. ",
+   "new": "",
+   "reason": "filler in the same user message as a fact read as withdrawing it"
+  },
+  {
+   "id": "s023:2:115:1:0",
+   "segment": 2,
+   "message": 115,
+   "part": 1,
+   "offset": 0,
+   "old": "No problem. ",
+   "new": "",
+   "reason": "assistant reply to the removed sentence"
+  },
+  {
+   "id": "s100:3:12:0:0",
+   "segment": 3,
+   "message": 12,
+   "part": 0,
+   "offset": 0,
+   "old": "Wait, you used a non-English word just now. You said 记录. That's another language.答复用中文吗？",
+   "new": "Wait, can you say that last diary line again more clearly?",
+   "reason": "user complaint about a non-English word that is now translated"
+  },
+  {
+   "id": "s100:3:13:0:0",
+   "segment": 3,
+   "message": 13,
+   "part": 0,
+   "offset": 0,
+   "old": "Good catch. That was a slip, and I should not have used it. I will stay in English unless you specifically ask me to switch languages.\n\nThe sentence should have read:",
+   "new": "Sure. Here it is more clearly:",
+   "reason": "reply to the rewritten user turn"
+  },
+  {
+   "id": "s100:3:13:0:391",
+   "segment": 3,
+   "message": 13,
+   "part": 0,
+   "offset": 391,
+   "old": "Thanks for pointing it out. In a renovation diary, consistency matters in the same way it does in any long project record. If you keep the language, structure, and abbreviations consistent, the notes are easier to scan later. Mixing languages or styles is not wrong, but it can make the record feel less clear when you come back to it after the work is done.",
+   "new": "In a renovation diary, consistency matters in the same way it does in any long project record. If you keep the structure and abbreviations consistent, the notes are easier to scan later.",
+   "reason": "reply to the rewritten user turn"
+  }
+ ]
+}

@@ -13,7 +13,7 @@ section.
 | 4 | Experiment design (models, prompts, controls) | Experimental Setup | **Approved 2026-12-11** (tag `step-4-approved`) |
 | 5 | Scoring and judge validation | Setup; judge appendix | **Approved 2026-12-11** (tag `step-5-approved`) |
 | 6 | Pilot run (about $6) | Appendix: pilot and costs | **Approved 2026-12-11** (tag `step-6-approved`) |
-| 7 | Full experiments | (results saved) | Not started |
+| 7 | Full experiments | Appendix: costs; Setup | Runs done 2026-12-14 ($53.45); waiting for review (branch `step-7`) |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | Not started |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
 | 10 | Release | Reproducibility; README; arXiv | Not started |
@@ -47,8 +47,18 @@ section.
 | 2026-12-11 | Step 6 pilot: compaction, 12 dev sessions, 4 core models x 6 main prompts, 1 replicate, 3 rounds (922 paid calls, 557 from cache; 8 chains lost to a connection drop and re-run) | 2.2770 | 8.5876 |
 | 2026-12-11 | Step 6 pilot: fixed reader (Together) | 0.2651 | 8.8527 |
 | 2026-12-11 | Step 6 pilot: judge (Muse Ember, Google Vertex) | 0.7342 | 9.5869 |
+| 2026-12-12 | Before Step 7: Gemini 3.5 Flash-Lite check, s006 round 1, 3 prompts (4 paid calls) | 0.0113 | 9.5982 |
+| 2026-12-13 | Step 7: compaction, all parts (2,752 chains, 8,256 summaries; 12,008 paid calls) | 33.7673 | 43.3655 |
+| 2026-12-13 | Step 7: baselines, full history (2.8404) and no history (0.0435), 96 sessions each, Together | 2.8839 | 46.2494 |
+| 2026-12-13 | Step 7: fixed reader on all 2,752 chains plus H5 self-reading on 1,233 chains (11,306 calls) | 4.3010 | 50.5504 |
+| 2026-12-13 | Step 7: fixed reader, tool-faithful retention (176 files, 528 calls) | 0.6273 | 51.1777 |
+| 2026-12-13 | Step 7: fixed reader, Gemini CLI first drafts (80 files) | 0.0241 | 51.2018 |
+| 2026-12-13/14 | Step 7: judge on summaries and first drafts (Muse Ember, Google Vertex, 8,321 calls) | 6.6929 | 57.8947 |
+| 2026-12-13/14 | Step 7: judge on reader answers, self-reading and baselines (11,460 calls) | 5.1509 | 63.0456 |
 
-Spending log (`runs/spend.jsonl`) total on 2026-12-11: $9.5848 (the table's sums differ by rounding).
+Spending log (`runs/spend.jsonl`) total on 2026-12-12: $9.5962 (the table's sums differ by rounding).
+Spending log total on 2026-12-14 after Step 7: **$63.0436**; Step 7 alone **$53.4474** (estimate
+$49, cap $55).
 
 ## Setup notes (2026-12-09)
 
@@ -666,3 +676,117 @@ log-only commit right after the merge), from GitHub.
 
 **Next:** Step 7 (full experiments), after the OSF registration, the two filler readings and the
 Flash-Lite check.
+
+## Before Step 7 (2026-12-12, branch `step-7`)
+
+**Flash-Lite check (researcher's OK):** `run_compaction.py --out checks/flashlite_20261212
+--sessions s006 --models google/gemini-3.5-flash-lite --prompts generic,ledger,gemini_cli
+--rounds 1`: 3 summaries (329, 318 and 437 words), none empty or cut off, all served by Google AI
+Studio in the Flex tier, 0 reasoning tokens. $0.0113 in total (a connection drop stopped the
+first attempt after one call). `check_experiment.py --endpoints`: all providers and tiers found
+(`runs/endpoints_20261212.json`).
+
+**Filler reading (by Claude, at the researcher's request, instead of the researcher):** s026
+(scheduling, 20K) and s113 (home, 80K) read in full by four Claude readers (s113 in three parts),
+plus a search of all 120 sessions. Findings: stray Chinese words in filler (855 messages;
+292 tokens in 86 test sessions); filler that can read as withdrawing a fact in the same user
+message (s023 test, s026 and s057 development); two topic-level near-leaks without a value in the
+sessions read (s026 segment 3, cancelling meetings without an agenda; s113, a before/during/after
+photo system), not flagged by the Step 5 judge audit; re-asked questions in 15-40% of user turns
+and some garbled words. Overall the filler reads as plausible but clearly generated chat.
+
+**Fix of the test sessions (researcher's approval; PREREGISTRATION 13.2 item 23):** 295 edits in
+290 messages of 86 test sessions (`data/fixes/test_filler_fixes.json`, applied by
+`scripts/fix_test_filler.py`; English for the Chinese tokens proposed by a Claude agent and
+spot-checked): Chinese tokens replaced by English, the s023 sentence removed, one s100 exchange
+about a non-English word reworded. Verified against the committed versions: no development file
+changed, no fact or acknowledgement part changed, no message added or removed, no non-Latin
+characters left in test filler; 261 fewer tokens in total. `check_sessions.py`: 120 sessions,
+0 errors, 0 warnings; 135 tests pass. New session fingerprint (`pack_sessions.py`):
+`d0e3ecbd34663ae678d26121bcb4dc3986a3d8fb5057b0d9b63f51f4ef8e6e66`. Paper: Benchmark (resulting
+filler) and the Limitations plan updated.
+
+**Researcher's decision (2026-12-13): no OSF registration.** The frozen pre-registration is the
+commit tagged `step-1-approved` (`71ac0a6`, 2026-12-10) in the public GitHub repository; its
+history dates every later change. The paper says so and does not claim a registry deposit
+(Appendix A updated).
+
+## Step 7: main run (started 2026-12-13, branch step-7)
+
+**Researcher's decision (2026-12-13): Step 7 for $40-50** (PREREGISTRATION 13.2 item 24). The
+plan of item 22 (about $153) was cut to about $49, estimated from the pilot's measured costs:
+- Main run: all 96 test sessions, 4 core models x 6 main prompts, 3 rounds, **1 replicate**
+  (was 3; on the pre-registration's "never cut" list, so logged as a deviation). Power is
+  unchanged because the power analysis counts sessions, not replicates. About $34.40 with reader
+  and judge.
+- Extension (Gemini 3.5 Flash-Lite on every prompt, GPT-6.2 Sol with Codex CLI) on the 16
+  extension sessions, 1 replicate: about $6.05.
+- Stability (RQ5): core models x generic and ledger, 3 replicates on the 16 extension sessions
+  (2 extra replicates): about $2.75. Hypothesis tests use replicate 1 only.
+- Exploratory parts (instruction-only prompt on the core models, tool-faithful retention, Gemini
+  CLI first drafts) on the 16 extension sessions only: about $1.65.
+- Baselines (full history, no history) on all 96 sessions: about $3.45; H5 self-reading about
+  $0.50.
+- Spending cap for Step 7: $55. Whole study about $59.
+
+Why this plan: about 30% of the pilot's summary cost came from 28 Claude Haiku calls (round 1 of
+the 80K sessions is about 120K Claude tokens, above Haiku's 100K-token threshold where prices are
+5x). Fewer sessions would have cost power; replicates add none to H1-H7.
+
+Code (`configs/experiment.yaml` `replicates: 1`, `plan.exploratory_on`, `plan.stability`;
+`plan_parts` gives core / core_exploratory / extension / stability; `run_compaction.py --part
+stability`; `run_reader.py` limits retention and first drafts to the extension sessions; both
+estimators follow the plan). 136 tests pass. Paper: Setup (one replicate, stability, exploratory
+on 16 sessions), Appendix B (deviation `dev:replicates`), Appendix C costs, Limitations plan.
+`scripts/estimate_experiment.py` now gives $53.58 for the main run; its judge figure is about
+1.6x the pilot's actual judge cost per summary, so the pilot-based $49 is used.
+
+**Compaction (2026-12-13):** first started with 3 sessions at a time (2 groups done, $0.11), then
+restarted with 8 at a time (`run_compaction.py --split test --groups-at-once 8 --concurrency 40
+--max-usd 40`; log `runs/step7_compaction_run.log`); finished calls came from runs/cache.
+At 16 sessions at a time, PrimeIntellect (Qwen, Flex) returned 429 errors and the run stopped
+after 10 failures. Qwen was then run alone at 4 sessions at a time and the other models at 12,
+and the remaining parts at 6 (logs `runs/step7_compaction_core3_run.log`, `_qwen_run.log`,
+`_rest_run.log`). One Qwen chain (s050, length control) failed once and was redone in the next
+run.
+
+**Step 7 results (finished 2026-12-14).**
+- Models and hosts, all as pinned: `anthropic/claude-haiku-5.5` (Anthropic, default tier),
+  `openai/gpt-6-luna` (OpenAI, Flex), `deepseek/deepseek-v4.1-flash-1017` (DeepInfra, Flex),
+  `qwen/qwen4-35b-a3b` (PrimeIntellect, Flex), `google/gemini-3.5-flash-lite` (Google AI Studio,
+  Flex), `openai/gpt-6.2-sol` (OpenAI, default). Fixed reader `z-ai/glm-5.3-flash` (Together).
+  Judge `meta/muse-ember` (version `meta/muse-ember-20261109`, Google Vertex, reasoning low).
+  Prices: `models_snapshot_20261214.json`.
+- Chains saved: core 2,304 (96 sessions x 4 models x 6 prompts, replicate 1); instruction-only
+  64 (core) + 16 (Flash-Lite); Flash-Lite 96 (main prompts); Sol 16 (Codex CLI); stability
+  replicates 2-3: 256. Total 2,752 chains, 8,256 summaries.
+- **Empty summaries: 37, all Claude Haiku 5.5, `finish_reason` `content_filter`**: Gemini CLI
+  prompt 32 (30 of its 96 round-1 summaries), generic 3, ledger 2. Kept and scored as D under
+  pre-registration section 10, not regenerated. To report as a finding, with a sensitivity check
+  without them in Step 8.
+- Cut off at the length limit: 8 (DeepSeek 3, Qwen 5).
+- Length-matched control within +-10% of the ledger length: 723 of 1,200 replicate-1 summaries
+  (60%; pilot 58%). H6 uses the pre-registered word-ratio covariate and the within-range check.
+- Reader: fixed reader on all 2,752 chains; tool-faithful retention 176 files; first drafts 80;
+  baselines 96 full history + 96 no history. H5 self-reading: 1,233 of the 2,496 replicate-1
+  chains had at least one fact the judge labelled D, and the compactor read only those facts
+  (6 Qwen 429s retried).
+- Judge coverage checked: 2,752 of 2,752 summary chains, 4,241 of 4,241 reader files, 192 of 192
+  baselines, 80 of 80 first drafts; 0 label problems.
+
+**Run problems and fixes.**
+- Judge host (Google Vertex) returned many 502 errors. The first judge run stopped on one 502;
+  `run_judge.py` now logs a failed file to `runs/<out>/judge_failures.jsonl`, skips it, and the
+  same command retries it. At 12 parallel calls 502s outnumbered successes; at 4 about 9%.
+  Retry waits raised to 10, 30, 90 s. Final passes: `runs/step7_judge_reader_run_part2.log`
+  (2,023 labelled, 237 failed), `_retry.log` (234 of 236), `_retry2.log` (last 2).
+- Judge labels of reader answers cost $0.0005 per call against the pilot-based $0.00015, so the
+  reader judge hit its $3 cap and needed a second pass. This is the main reason Step 7 cost
+  $53.45 instead of $49.
+- `runs/spend.jsonl`: parallel processes wrote over each other's lines; 6 broken fragments were
+  removed and kept in `runs/spend.jsonl.damaged_fragments.txt`. `append_line` in `llm.py` now
+  takes a lock file. A few log lines may have been lost in that race, so the logged total can be
+  slightly low; every response is in `runs/cache`.
+- OpenRouter added time-of-day price overrides for DeepSeek on 2026-12-14; `load_prices` now
+  ignores overrides that are not long-prompt tiers.
+

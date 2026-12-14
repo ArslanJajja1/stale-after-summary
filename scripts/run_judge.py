@@ -13,11 +13,17 @@ now points to another dated version. Results already written are skipped (no cal
 raw responses are also kept in runs/cache/). Output, next to the inputs:
 runs/<out>/judge/summaries/<model>/<prompt>/<session>_rep<r>.json
 runs/<out>/judge/reader/<condition>/<reader>/<model>/<prompt>/<session>_rep<r>.json
+runs/<out>/judge/baselines/<kind>/<reader>/<session>.json          (full- and no-history)
+runs/<out>/judge/first_drafts/<model>/<prompt>/<session>_rep<r>.json  (Gemini CLI first drafts,
+    exploratory; only on the plan's exploratory sessions, PREREGISTRATION 13.2 items 15 and 24)
+
+--what chooses among summaries, reader, baselines, first_drafts (default: all four).
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import time
 from pathlib import Path
 
@@ -25,11 +31,11 @@ from _common import RUNS, confirm_spend, git_commit, read_json, write_json
 from make_label_set import skeleton
 from run_judge_validation import judge_entry, version_problem
 
-from stale.experiment import routing
+from stale.experiment import exploratory_sessions, load_experiment, routing
 from stale.judge import (call_cost, empty_summary_labels, load_judge_config, parse_labels,
                          reader_items, reader_messages, summary_items, summary_messages)
-from stale.llm import (OpenRouterClient, fetch_models, load_latest_prices, message_text,
-                       save_models_snapshot)
+from stale.llm import (BudgetExceeded, OpenRouterClient, fetch_models, load_latest_prices,
+                       message_text, save_models_snapshot)
 
 
 def summary_jobs(out: Path, jcfg: dict, prompts: set | None, overwrite: bool) -> list[dict]:
@@ -49,6 +55,54 @@ def summary_jobs(out: Path, jcfg: dict, prompts: set | None, overwrite: bool) ->
                            "messages": summary_messages(jcfg, sk, rd["round"], rd["summary"],
                                                         items)})
         jobs.append({"kind": "summary", "src": f, "dest": dest, "meta": d, "rounds": rounds})
+    return jobs
+
+
+def first_draft_jobs(out: Path, jcfg: dict, prompts: set | None, overwrite: bool) -> list[dict]:
+    """Gemini CLI first drafts (written before the tool's check call), labelled like summaries."""
+    cfg = load_experiment()
+    fd = cfg["exploratory_first_draft"]
+    jobs = []
+    for f in sorted((out / "compactions").glob("*/*/s[0-9][0-9][0-9]_rep*.json")):
+        d = read_json(f)
+        if cfg["prompts"][d["prompt"]]["layout"] != fd["layout"] or \
+                (prompts and d["prompt"] not in prompts):
+            continue
+        if not exploratory_sessions(cfg, [{"session_id": d["session_id"], "split": d["split"]}]):
+            continue
+        dest = out / "judge" / "first_drafts" / f.relative_to(out / "compactions")
+        if dest.exists() and not overwrite:
+            continue
+        sk = skeleton(d["session_id"])
+        rounds = []
+        for rd in d["rounds"]:
+            if rd["round"] not in fd["rounds"] or "first_draft" not in rd:
+                continue
+            items = summary_items(sk, rd["round"])
+            text = rd["first_draft"] or ""
+            rounds.append({"round": rd["round"], "items": items, "empty": not text.strip(),
+                           "messages": summary_messages(jcfg, sk, rd["round"], text, items)})
+        if rounds:
+            jobs.append({"kind": "summary", "condition": "first_draft", "src": f, "dest": dest,
+                         "meta": d, "rounds": rounds})
+    return jobs
+
+
+def baseline_jobs(out: Path, jcfg: dict, overwrite: bool) -> list[dict]:
+    """Reader answers of the full-history and no-history baselines."""
+    jobs = []
+    for f in sorted((out / "baselines").glob("*/*/s[0-9][0-9][0-9].json")):
+        d = read_json(f)
+        dest = out / "judge" / "baselines" / f.relative_to(out / "baselines")
+        if dest.exists() and not overwrite:
+            continue
+        sk = skeleton(d["session_id"])
+        rounds = []
+        for rd in d["rounds"]:
+            items = reader_items(sk, rd["answers"])
+            rounds.append({"round": rd["round"], "items": items, "empty": not items,
+                           "messages": reader_messages(jcfg, sk, rd["round"], items)})
+        jobs.append({"kind": "reader", "src": f, "dest": dest, "meta": d, "rounds": rounds})
     return jobs
 
 
@@ -95,6 +149,10 @@ async def run(args) -> None:
         jobs += summary_jobs(out, jcfg, prompts, args.overwrite)
     if "reader" in what:
         jobs += reader_jobs(out, jcfg, prompts, args.overwrite)
+    if "baselines" in what and not prompts:
+        jobs += baseline_jobs(out, jcfg, args.overwrite)
+    if "first_drafts" in what:
+        jobs += first_draft_jobs(out, jcfg, prompts, args.overwrite)
     n_calls, usd = estimate(jobs, entry, jcfg)
     n_sum = sum(j["kind"] == "summary" for j in jobs)
     print(f"Judge {entry['id']} on runs/{args.out}: {n_sum} summary files, {len(jobs) - n_sum} "
@@ -113,6 +171,9 @@ async def run(args) -> None:
     prices, _ = load_latest_prices(RUNS)
     client = OpenRouterClient(runs_dir=RUNS, max_usd=args.max_usd, prices=prices,
                               env_path=RUNS.parent / ".env")
+    # The judge's host answers 502 when many calls arrive at once: still 3 retries
+    # (pre-registration 10), but with longer waits.
+    client.retry_delays = (10.0, 30.0, 90.0)
     st = jcfg["settings"]
     extra = dict(routing(entry.get("provider"), None))
     if entry.get("reasoning"):
@@ -126,6 +187,8 @@ async def run(args) -> None:
             return {"round": r["round"], "labels": labels, "problems": [], "calls": []}
         res = {"round": r["round"], "calls": []}
         tag = f"{j['meta']['session_id']}:{j['meta'].get('model') or j['meta'].get('compactor')}"
+        if j.get("condition"):
+            tag += f":{j['condition']}"
         for attempt in range(2):  # one retry (new request) if a label is missing
             async with sem:
                 rec = await client.chat(entry["id"], r["messages"],
@@ -144,15 +207,27 @@ async def run(args) -> None:
                 break
         return res
 
+    failures: list[dict] = []
+
     async def label_file(j: dict) -> int:
-        rounds = await asyncio.gather(*(label_round(j, r) for r in j["rounds"]))
+        try:
+            rounds = await asyncio.gather(*(label_round(j, r) for r in j["rounds"]))
+        except BudgetExceeded:
+            raise
+        except Exception as exc:  # noqa: BLE001  (e.g. a host error after the retries)
+            failures.append({"file": str(j["src"].relative_to(RUNS.parent)).replace("\\", "/"),
+                             "kind": j["kind"], "condition": j.get("condition"),
+                             "error": f"{type(exc).__name__}: {exc}"[:300],
+                             "time": time.strftime("%Y-%m-%dT%H:%M:%S")})
+            print(f"  FAILED {failures[-1]['file']}: {failures[-1]['error']}")
+            return 0
         m = j["meta"]
         write_json(j["dest"], {
             "schema": "stale-judge/1", "kind": j["kind"], "source": str(j["src"].relative_to(
                 RUNS.parent)).replace("\\", "/"),
             "session_id": m["session_id"], "model": m.get("model") or m.get("compactor"),
-            "prompt": m["prompt"], "replicate": m["replicate"],
-            "condition": m.get("condition"), "reader": m.get("reader"),
+            "prompt": m.get("prompt"), "replicate": m.get("replicate"),
+            "condition": j.get("condition") or m.get("condition"), "reader": m.get("reader"),
             "judge": entry["id"], "judge_version": entry.get("version"),
             "judge_host": entry.get("provider"), "judge_reasoning": entry.get("reasoning"),
             "labelled_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "git_commit": git_commit(),
@@ -160,7 +235,13 @@ async def run(args) -> None:
         return sum(len(r["problems"]) for r in rounds)
 
     n_problems = sum(await asyncio.gather(*(label_file(j) for j in jobs)))
-    print(f"Labelled {len(jobs)} files; {n_problems} label problems. Spent "
+    if failures:
+        with open(out / "judge_failures.jsonl", "a", encoding="utf-8", newline="\n") as fh:
+            for f in failures:
+                fh.write(json.dumps(f) + "\n")
+        print(f"{len(failures)} file(s) failed and were not written (logged in "
+              f"runs/{args.out}/judge_failures.jsonl); run the same command again to retry them.")
+    print(f"Labelled {len(jobs) - len(failures)} files; {n_problems} label problems. Spent "
           f"${client.spend.spent:.4f} on {client.spend.calls} calls ({client.spend.cached} from "
           f"cache). Prices: {snap.name}.")
 
@@ -169,7 +250,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, help="results folder under runs/")
-    ap.add_argument("--what", default="summaries,reader", help="summaries, reader or both")
+    ap.add_argument("--what", default="summaries,reader,baselines,first_drafts",
+                    help="any of summaries, reader, baselines, first_drafts (comma-separated)")
     ap.add_argument("--prompts", help="only these prompts (comma-separated)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--max-usd", type=float)

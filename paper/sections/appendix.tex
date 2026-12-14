@@ -6,9 +6,10 @@
 
 We fixed the research questions, hypotheses, outcome labels and analysis plan before running
 any experiment. The full document is \texttt{PREREGISTRATION.md} in our repository; its
-frozen version is the commit tagged \texttt{step-1-approved}, and the same document is
-deposited on OSF Registries \todo{add OSF registration DOI}. Any later change is listed, with a
-date and a reason, in Appendix~\ref{app:deviations}.
+frozen version is the commit tagged \texttt{step-1-approved} (10 December 2026) in our public
+repository, whose history records every later change with its date. It was not deposited on a
+separate registry. Any later change is listed, with a date and a reason, in
+Appendix~\ref{app:deviations}.
 
 \paragraph{Revision types.}
 Each tracked fact (a \emph{fact slot}, such as a hotel budget) follows one pattern:
@@ -83,11 +84,12 @@ explicitly allowed to answer ``I don't know''.
 \section{Deviations from the Pre-registration}
 \label{app:deviations}
 
-All changes are logged with dates in Section~13 of the pre-registration. Two of them change a
+All changes are logged with dates in Section~13 of the pre-registration. Three of them change a
 pre-registered procedure: the reference labels of the judge validation are AI labels instead of
-the researcher's hand labels (item~\ref{dev:reference} below), and the length-matched control
+the researcher's hand labels (item~\ref{dev:reference} below); the length-matched control
 gets a new corrective procedure, fixed on development data before any test data
-(item~\ref{dev:length}). The following were logged on 2026-12-10, before
+(item~\ref{dev:length}); and the main run uses one replicate instead of three
+(item~\ref{dev:replicates}). The following were logged on 2026-12-10, before
 any paid run or data collection:
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
   \item \textbf{Number of chains.} Each session has the planned ten round-1 chains (1,200 in
@@ -127,6 +129,17 @@ The following were logged on 2026-12-11, before any test data:
   cut. H6 therefore adds the log ratio of control to ledger words as a covariate, and a
   sensitivity analysis repeats it on the pairs within the range. Because the misses are mostly
   too long, they give the control more room and make H6 harder for the ledger to pass.
+\end{enumerate}
+The following was logged on 2026-12-13, before any test run:
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt,resume]
+  \item \label{dev:replicates}\textbf{One replicate (deviation).} The pre-registration planned
+  three replicates of every chain and listed them among the conditions never to cut. To fit a
+  budget of \$40--50 for the main run, the main run uses one replicate. The power analysis counts
+  sessions, not replicates (Appendix~\ref{app:pilot}), so the power of H1, H2 and H7 is unchanged.
+  For the stability question (RQ5), the core models run the generic and ledger prompts three times
+  on the 16 extension sessions; the hypothesis tests use the first replicate only, so these
+  sessions do not weigh more than the others. The extension models run one replicate, and the
+  three exploratory conditions run on the 16 extension sessions instead of all 96.
 \end{enumerate}
 Design details that the pre-registration left to later steps (slot library, placement ranges,
 balancing, filler screening) are logged in its Section~13.1 and described in
@@ -256,5 +269,11 @@ prompts) would have brought the study to about \$196 against a budget of \$200. 
 data, we therefore replaced Gemini 3.8 Flash with Gemini 3.5 Flash-Lite and kept one top-tier
 model, GPT-6.2 Sol with the Codex CLI prompt (cut~1 of the pre-registered order: fewer top-tier
 models). We kept GPT-6.2 Sol because it is the cheapest of the three and its company's prompt kept
-the fewest revised facts in the pilot. The main run is estimated at about \$153 and the whole
-study at about \$163.
+the fewest revised facts in the pilot. This put the main run at about \$153. Before any test
+run, the budget for the main run was then set at \$40--50, so the main run uses one replicate per
+chain (item~\ref{dev:replicates} of Appendix~\ref{app:deviations}). Estimated from the pilot's
+measured costs, it would cost about \$49 (summaries and their labels for the 96 sessions \$34,
+extension \$6, baselines \$3, stability and exploratory conditions \$4, self-reading
+\$0.50). It cost \$53.45: summaries \$33.77, reader \$4.95, baselines \$2.88 and judge
+\$11.84. The judge's labels of reader answers cost about three times the pilot-based figure per
+call, which accounts for most of the difference. The whole study cost \$63.04.

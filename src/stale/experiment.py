@@ -108,15 +108,37 @@ def cells(cfg: dict, include_exploratory: bool = True, plan: str = "full") -> li
 
 
 def plan_parts(cfg: dict, include_exploratory: bool = True) -> dict[str, list[tuple[str, str]]]:
-    """The chosen plan: 'core' cells run on all sessions of a split, 'extension' cells only on
-    the plan's extension sessions."""
-    prompts = [p for p, v in cfg["prompts"].items()
-               if include_exploratory or not v.get("exploratory")]
+    """The chosen plan: 'core' cells run on all sessions of a split; 'core_exploratory',
+    'extension' and 'stability' cells only on the plan's extension sessions ('stability' with
+    the plan's stability replicates; PREREGISTRATION 13.2 item 24)."""
     pl = cfg["plan"]
-    core = [(m, p) for m in pl["core_models"] for p in prompts]
-    ext = [(m, p) for m in pl["extension_models"] for p in prompts]
+    main = [p for p, v in cfg["prompts"].items() if not v.get("exploratory")]
+    expl = [p for p, v in cfg["prompts"].items() if v.get("exploratory")] \
+        if include_exploratory else []
+    ext_only = pl.get("exploratory_on") == "extension_sessions"
+    core = [(m, p) for m in pl["core_models"] for p in main + ([] if ext_only else expl)]
+    core_expl = [(m, p) for m in pl["core_models"] for p in expl] if ext_only else []
+    ext = [(m, p) for m in pl["extension_models"] for p in main + expl]
     ext += [(m["id"], m["prompt"]) for m in cfg["models"]["flagship"]]
-    return {"core": core, "extension": ext}
+    st = pl.get("stability") or {}
+    stability = [(m, p) for m in pl["core_models"] for p in st.get("prompts", [])]
+    return {"core": core, "core_exploratory": core_expl, "extension": ext,
+            "stability": stability}
+
+
+def stability_replicates(cfg: dict) -> int:
+    """Replicates of the stability cells (RQ5); the main run uses cfg['replicates']."""
+    return int((cfg["plan"].get("stability") or {}).get("replicates", cfg["replicates"]))
+
+
+def exploratory_sessions(cfg: dict, sessions: list[dict]) -> list[dict]:
+    """Sessions for the exploratory parts (instruction-only prompt on the core models,
+    tool-faithful retention, Gemini CLI first drafts). Under the Step 7 plan (item 24) these run
+    on the extension sessions only; development sessions are never limited."""
+    if cfg["plan"].get("exploratory_on") != "extension_sessions":
+        return sessions
+    ids = set(cfg["plan"]["extension_sessions"])
+    return [s for s in sessions if s.get("split") != "test" or s["session_id"] in ids]
 
 
 def prompt_replicates(cfg: dict, prompt: str, n: int) -> int:
@@ -526,13 +548,24 @@ async def read_round(client, cfg: dict, settings: dict, probes: list[dict], salt
     return {"answers": answers, "calls": calls}
 
 
+def dropped_chains(labels_record: dict) -> dict[int, set[str]]:
+    """{round: chain ids the judge labelled D (dropped)} from a judge summary record."""
+    sid = labels_record["session_id"]
+    return {r["round"]: {f"{sid}_{key}" for key, lab in (r.get("labels") or {}).items()
+                         if (lab or {}).get("label") == "D"}
+            for r in labels_record["rounds"]}
+
+
 async def run_reader(client, cfg: dict, session: dict, comp: dict, settings: dict,
-                     condition: str = "summary", mode: str = "batched") -> dict:
+                     condition: str = "summary", mode: str = "batched",
+                     only: dict[int, set[str]] | None = None) -> dict:
     """Ask the probes after every round of one compaction chain.
 
     condition: 'summary' (main design), 'retention' (exploratory, adds what the tool keeps) or
     'first_draft' (exploratory, Gemini CLI only: the first draft before the check call, in the
     rounds named in cfg['exploratory_first_draft']).
+    only: ask only these chains' probes per round (H5 self-reading: the dropped slots);
+    rounds with none are skipped.
     """
     out = []
     rounds = comp["rounds"]
@@ -544,6 +577,10 @@ async def run_reader(client, cfg: dict, session: dict, comp: dict, settings: dic
     for r in rounds:
         k = r["round"]
         probes = probes_for(cfg, session, k)
+        if only is not None:
+            probes = [p for p in probes if p["chain_id"] in only.get(k, set())]
+            if not probes:
+                continue
         ctx = {"summary": r["first_draft"] if condition == "first_draft" else r["summary"]}
         if condition == "retention":
             ctx["retained"], ctx["retained_first"] = retained_messages(cfg, session, k,
@@ -556,7 +593,7 @@ async def run_reader(client, cfg: dict, session: dict, comp: dict, settings: dic
     return {"schema": "stale-reader/1", "session_id": session["session_id"],
             "split": session["split"], "compactor": comp["model"], "prompt": comp["prompt"],
             "replicate": comp["replicate"], "reader": settings, "condition": condition,
-            "mode": mode, "rounds": out}
+            "mode": mode, "selection": "dropped" if only is not None else "all", "rounds": out}
 
 
 async def run_baseline(client, cfg: dict, session: dict, settings: dict, kind: str,

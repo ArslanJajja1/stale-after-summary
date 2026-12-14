@@ -2,7 +2,9 @@
 # Section 13.1, before any paid compaction run. Prompts live in prompts/.
 
 rounds: 3
-replicates: 3
+# One replicate in the main run (PREREGISTRATION 13.2 item 24, 2026-12-13; was 3). Three
+# replicates are kept for the stability check (plan: stability).
+replicates: 1
 
 # Every compaction call except Gemini CLI's uses this neutral system prompt (Gemini CLI puts its
 # compression prompt in the system instruction, as the tool does).
@@ -64,7 +66,7 @@ prompts:
   instruction_only:
     kind: ours
     exploratory: true            # pre-registration 6.2: exploratory; first to drop if over budget
-    replicates: 1                # exploratory: one replicate (main prompts keep 3)
+    replicates: 1                # exploratory: one replicate
     file: prompts/ours/instruction_only.md
     layout: append_user
     carry: plain_summary
@@ -120,6 +122,13 @@ plan:
   extension_models: [google/gemini-3.5-flash-lite]
   extension_sessions: [s003, s012, s021, s031, s033, s043, s052, s059, s064, s078, s085, s090,
                        s091, s099, s107, s114]
+  # Step 7 plan for $40-50 (PREREGISTRATION 13.2 item 24, 2026-12-13): the exploratory parts
+  # (instruction-only prompt on the core models, tool-faithful retention, Gemini CLI first
+  # drafts) run on the extension sessions only; and the core models run 3 replicates of these
+  # prompts on the extension sessions for the stability check (RQ5). Hypothesis tests use
+  # replicate 1 only.
+  exploratory_on: extension_sessions
+  stability: {prompts: [generic, ledger], replicates: 3}
 
 reader:
   id: z-ai/glm-5.3-flash         # fixed reader: not a compactor family, not the filler family

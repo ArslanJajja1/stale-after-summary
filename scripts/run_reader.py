@@ -22,7 +22,9 @@ waits and checks every minute, and if you stop it and run the same command again
 batches already sent and never sends them twice. --sync forces normal calls.
 
   --mode single asks one probe per call (pilot check of batched vs. single probes, prereg. 6.3).
-  --reader self lets each compactor model read its own summaries (H5; normal calls).
+  --reader self lets each compactor model read its own summaries (H5; normal calls), only for
+                the probes whose slot the judge labelled D in that summary (needs the judge's
+                summary labels; pre-registration 13.2 item 7). Use --replicates 1 for H5.
   --models / --prompts / --replicates filter which saved summaries are read.
 """
 from __future__ import annotations
@@ -35,10 +37,11 @@ from _common import RUNS, ROOT, confirm_spend, git_commit, load_sessions, write_
 
 from stale.batch import BatchError, BatchRunner, worst_case_usd
 from stale.estimate import Counter, effective_prices, load_prices
-from stale.experiment import (history_until, load_experiment, probes_for, reader_messages,
-                              reader_settings, retained_messages, version_problems)
+from stale.experiment import (dropped_chains, exploratory_sessions, history_until,
+                              load_experiment, probes_for, reader_messages, reader_settings,
+                              retained_messages, version_problems)
 from stale.llm import OpenRouterClient, content_text, load_latest_prices, utc_now
-from stale.runner import Runner, collect_batch_calls, read_json, write_from_cache
+from stale.runner import Runner, collect_batch_calls, read_json, slug, write_from_cache
 
 OUT = RUNS / "experiment"  # default; use --out checks/<name> for checks
 
@@ -78,7 +81,15 @@ def main() -> None:
     if args.out:
         OUT = RUNS / args.out
     ids = args.sessions.split(",") if args.sessions else None
-    sessions = {s["session_id"]: s for s in load_sessions(args.split, ids)}
+    loaded = load_sessions(args.split, ids)
+    if args.condition in ("retention", "first_draft"):
+        # exploratory conditions: the extension sessions only (PREREGISTRATION 13.2 item 24)
+        kept = exploratory_sessions(cfg, loaded)
+        if len(kept) < len(loaded):
+            print(f"Exploratory condition: {len(kept)} of {len(loaded)} sessions (the plan's "
+                  "extension sessions).")
+        loaded = kept
+    sessions = {s["session_id"]: s for s in loaded}
     prices_simple, snap = load_latest_prices(RUNS)
     if snap is None:
         raise SystemExit("No price list yet. Run:  python scripts/check_setup.py")
@@ -126,10 +137,28 @@ def main() -> None:
             raise SystemExit("No saved summaries match. Run scripts/run_compaction.py first.")
     elif args.reader == "self":
         raise SystemExit("Baselines use the fixed reader only.")
+    dropped: dict[tuple, dict] = {}
+
+    def chain_key(c: dict) -> tuple:
+        return c["model"], c["prompt"], c["session_id"], c["replicate"]
     if args.reader == "self":
-        print("Note: for H5, self-reading is meant only for probes whose fact the summary "
-              "dropped; that selection needs the Step 5 labels. Until then, --reader self "
-              "reads all probes (use it only for small checks).")
+        # H5: only the probes whose slot the judge labelled D in that summary
+        keep, unlabelled = [], 0
+        for path, c in comp_files:
+            lab = (OUT / "judge" / "summaries" / slug(c["model"]) / c["prompt"] /
+                   f"{c['session_id']}_rep{c['replicate']}.json")
+            if not lab.exists():
+                unlabelled += 1
+                continue
+            d = dropped_chains(read_json(lab))
+            dropped[chain_key(c)] = d
+            if any(d.values()):
+                keep.append((path, c))
+        print(f"Self-reading (H5): {len(keep)} of {len(comp_files)} summaries have a dropped "
+              f"slot; {unlabelled} have no judge labels yet and are skipped.")
+        comp_files = keep
+        if not comp_files:
+            raise SystemExit("Nothing to read.")
 
     def settings_for(c=None) -> dict:
         if args.reader == "self" and c is not None:
@@ -149,9 +178,13 @@ def main() -> None:
         for path, c in comp_files:
             st = settings_for(c)
             by_reader.setdefault(st["model"], [st, []])[1].append(path)
+        select = None
+        if dropped:
+            def select(comp):
+                return dropped[chain_key(comp)]
         for st, paths in by_reader.values():
             await runner.run_readers(sessions, paths, st, args.condition, args.mode,
-                                     overwrite=args.overwrite)
+                                     overwrite=args.overwrite, select=select)
 
     started, t0 = utc_now(), time.time()
     if use_batch:
@@ -202,6 +235,11 @@ def main() -> None:
                     rounds = [k for k in rounds if k in fd["rounds"]]
                 for k in rounds:
                     probes = probes_for(cfg, s, k)
+                    if dropped and c is not None:
+                        probes = [p for p in probes
+                                  if p["chain_id"] in dropped[chain_key(c)].get(k, set())]
+                        if not probes:
+                            continue
                     groups = [probes] if args.mode == "batched" else [[p] for p in probes]
                     for g in groups:
                         if c is None and args.condition == "full_history":

@@ -211,7 +211,8 @@ class Runner:
     # -- reader ---------------------------------------------------------------------------
     async def run_readers(self, sessions: dict[str, dict], comp_files: list[Path],
                           settings: dict, condition: str, mode: str,
-                          overwrite: bool = False) -> None:
+                          overwrite: bool = False, select=None) -> None:
+        """select(comp) -> {round: chain ids} limits the probes (H5 self-reading)."""
         async def one(path: Path):
             if self.stopped:
                 return
@@ -222,7 +223,8 @@ class Runner:
                 return
             try:
                 res = await run_reader(self.client, self.cfg, sessions[comp["session_id"]], comp,
-                                       settings, condition=condition, mode=mode)
+                                       settings, condition=condition, mode=mode,
+                                       only=select(comp) if select else None)
             except Exception as exc:  # noqa: BLE001
                 self._failed(f"reader {path.name} {comp['model']} {comp['prompt']}", exc)
                 return

@@ -453,9 +453,11 @@ def test_long_prompt_price_tier(xcfg, sessions):
     prices[xcfg["estimate"]["judge_price_model"]] = Price(2e-7, 6e-7)
     ss = [sessions["s006"]]  # 20K-token session: round 1 is about 20K tokens
     cell = [(HAIKU, "generic")]
-    base = estimate(xcfg, ss, prices, the_cells=cell, hit_rate=0, extras=False).rows[0]
+    base = estimate(xcfg, ss, prices, the_cells=cell, replicates=3, hit_rate=0,
+                    extras=False).rows[0]
     prices[HAIKU] = Price(1e-6, 5e-6, tiers=((18_500, tier),))  # only round 1 crosses it
-    high = estimate(xcfg, ss, prices, the_cells=cell, hit_rate=0, extras=False).rows[0]
+    high = estimate(xcfg, ss, prices, the_cells=cell, replicates=3, hit_rate=0,
+                    extras=False).rows[0]
     assert base["long_prompt_calls"] == 0 and high["long_prompt_calls"] == 3  # round 1 x 3 reps
     assert high["compaction_usd"] > 2 * base["compaction_usd"]
 
@@ -487,7 +489,14 @@ def test_exploratory_prompt_runs_one_replicate(tmp_path, xcfg, sessions):
 
 def test_plan_parts(xcfg):
     parts = ex.plan_parts(xcfg)
-    assert len(parts["core"]) == 4 * 7
+    # Step 7 plan (item 24): the core models' exploratory prompt runs on the extension sessions
+    assert len(parts["core"]) == 4 * 6
+    assert {p for _, p in parts["core_exploratory"]} == {"instruction_only"}
+    assert len(parts["core_exploratory"]) == 4
+    assert {p for _, p in parts["stability"]} == {"generic", "ledger"}
+    assert ex.stability_replicates(xcfg) == 3 and xcfg["replicates"] == 1
+    no_x = ex.plan_parts(xcfg, include_exploratory=False)
+    assert not no_x["core_exploratory"] and len(no_x["extension"]) == 6 + 1
     # budget plan (2026-12-11): Gemini 3.5 Flash-Lite on every prompt, one flagship
     assert ("google/gemini-3.5-flash-lite", "gemini_cli") in parts["extension"]
     assert ("openai/gpt-6.2-sol", "codex_cli") in parts["extension"]
@@ -500,3 +509,20 @@ def test_version_guard(xcfg):
            LUNA: {"canonical_slug": "openai/gpt-6-luna-20270101"}}
     probs = ex.version_problems(xcfg, raw, [HAIKU, LUNA, "z-ai/glm-5.3-flash"])
     assert len(probs) == 1 and "gpt-6-luna-20270101" in probs[0]
+
+
+def test_exploratory_sessions(xcfg):
+    ext = xcfg["plan"]["extension_sessions"]
+    ss = [{"session_id": ext[0], "split": "test"}, {"session_id": "s000", "split": "test"},
+          {"session_id": "s001", "split": "dev"}]
+    kept = [s["session_id"] for s in ex.exploratory_sessions(xcfg, ss)]
+    assert kept == [ext[0], "s001"]  # development sessions are never limited
+
+
+def test_dropped_chains():
+    rec = {"session_id": "s006", "rounds": [
+        {"round": 1, "labels": {"c00": {"label": "D"}, "c01": {"label": "C"}}},
+        {"round": 2, "labels": {"c00": {"label": "S"}, "o10": {"label": "D"}}},
+        {"round": 3, "labels": {}}]}
+    assert ex.dropped_chains(rec) == {1: {"s006_c00"}, 2: {"s006_o10"}, 3: set()}
+
