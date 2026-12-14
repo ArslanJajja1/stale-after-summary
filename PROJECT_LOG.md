@@ -13,7 +13,7 @@ section.
 | 4 | Experiment design (models, prompts, controls) | Experimental Setup | **Approved 2026-12-11** (tag `step-4-approved`) |
 | 5 | Scoring and judge validation | Setup; judge appendix | **Approved 2026-12-11** (tag `step-5-approved`) |
 | 6 | Pilot run (about $6) | Appendix: pilot and costs | **Approved 2026-12-11** (tag `step-6-approved`) |
-| 7 | Full experiments | Appendix: costs; Setup | Runs done 2026-12-14 ($53.45); waiting for review (branch `step-7`) |
+| 7 | Full experiments ($53.45) | Appendix: costs; Setup | **Approved 2026-12-14** (tag `step-7-approved`) |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | Not started |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
 | 10 | Release | Reproducibility; README; arXiv | Not started |
@@ -790,3 +790,47 @@ run.
 - OpenRouter added time-of-day price overrides for DeepSeek on 2026-12-14; `load_prices` now
   ignores overrides that are not long-prompt tiers.
 
+
+**Approval:** approved by the researcher on 2026-12-14.
+
+**Approval record:** merge commit `74864e8e33adaf19abdadf2d2a75e36c03f45b83` on `main`.
+- SHA-256 of `PREREGISTRATION.md` (Sections 1 to 12 unchanged since `step-1-approved`; Section
+  13.2 item 24 added in Step 7):
+  `1f1aec776d89a80a51d47bc3f351b2ad4eaff9030c5732b6d086cf62ca77a9d9`.
+- SHA-256 of `configs/experiment.yaml`:
+  `09750ac9baae449b7d85bd8c05ae9ae21f9326d4191bb5aed79d676d8576758f`.
+- SHA-256 of `src/stale/experiment.py`:
+  `c1361f8f422086c5028b5d8bdb0887482ca3596974900a0d24ac9173872ea831`.
+- SHA-256 of `src/stale/llm.py`:
+  `b828f99c1efbbe54d94d681af59145fa2cdac2d33d1ebada74e4ff7d9ce3b004`.
+- SHA-256 of `src/stale/estimate.py`:
+  `997eb77900d36cd681cc7a37db56dedff0beaf4c1896c2055bc8ed68de09a360`.
+- SHA-256 of `src/stale/runner.py`:
+  `496ad714ffd6032a646c15f934bea24f639a02d724614c04109878c1eb34e2df`.
+- SHA-256 of `scripts/run_compaction.py`:
+  `7bbbc2b1df1c85f5b06c846a4dfd8bbeb109851e8426255f24194a8194582915`.
+- SHA-256 of `scripts/run_reader.py`:
+  `4bc35943b0e8894cd5c627428e597891a8e3ff4dc7d02f1f3363cf185d7fa821`.
+- SHA-256 of `scripts/run_judge.py`:
+  `87cdec0ccacc708d922d1db0c0bb3f0f65c6fb97ff3383e81cb54beb29b1b5e8`.
+- SHA-256 of `scripts/score_results.py`:
+  `c3e68bdd8e50f2e785ead88a96c15f2daec8cdc53f08339d3b879c8e817892bc`.
+- Prompt fingerprint (same method as Step 5, 20 files under `prompts/`, unchanged since Step 6):
+  `26e59e17731f71a0c01eec35a74e4c7ec86292607c51b19d86b29e17cf1955d3`.
+- Results fingerprint: `runs/experiment/` is not in git, so its state is recorded here. SHA-256
+  of the sorted `<sha256>  <path>` lines (paths relative to `runs/experiment`, forward slashes,
+  one line per file, `judge_failures.jsonl` left out) of all 14,463 files:
+  `303855075bd27c1f8a1679d53e1105c2bb4bd024fe4d711e25df1e679fd03ef4`.
+- SHA-256 of `paper/sections/appendix.tex`:
+  `f1ab0a5bf6cfe4ad482b7ab228681033f51f465be292b0ded4d26357cb439e8e`.
+- SHA-256 of `paper/sections/setup.tex`:
+  `2dca5e545fe218f7aeeca846eeaff7be0cbdd03fb0ee391898fa2ba6bb5f0243`.
+- SHA-256 of `paper/sections/limitations.tex`:
+  `60d3eff1091821981ecb903ee29417ea872ca4a87e993639cbe1e6af874af41c`.
+
+The researcher creates the tag `step-7-approved` on the commit that records this approval (the
+log-only commit right after the merge), from GitHub.
+
+**Next:** Step 8 (analysis and statistics): H1-H7 with Holm correction on replicate 1, RQ5 flip
+rates on the stability chains, the Haiku content-filter sensitivity check, and the Results,
+Mitigation and Error Analysis sections.
