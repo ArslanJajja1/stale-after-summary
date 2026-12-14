@@ -14,7 +14,7 @@ section.
 | 5 | Scoring and judge validation | Setup; judge appendix | **Approved 2026-12-11** (tag `step-5-approved`) |
 | 6 | Pilot run (about $6) | Appendix: pilot and costs | **Approved 2026-12-11** (tag `step-6-approved`) |
 | 7 | Full experiments ($53.45) | Appendix: costs; Setup | **Approved 2026-12-14** (tag `step-7-approved`) |
-| 8 | Analysis and statistics | Results; Mitigation; Error Analysis | Not started |
+| 8 | Analysis and statistics | Results; Mitigation; Error Analysis | In review (branch `step-8`) |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
 | 10 | Release | Reproducibility; README; arXiv | Not started |
 
