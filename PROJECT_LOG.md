@@ -884,6 +884,10 @@ New helpers `src/stale/stats.py` (cluster bootstrap, Holm) with `tests/test_stat
   `runs/experiment/judge/snapshot_only/`. Result: all 268 labels (256 facts, 12 original
   statements) identical to the whole-text labels, so no result changes
   (`results.json` -> `snapshot_only`; paper Appendix, "Scratchpad").
+- RQ2 main model (section 8; all revised facts of the confirmatory data, all rounds): n = 71,702,
+  glmer 1,314 s, converged. Odds ratios: reversion 0.36 vs update, late 1.39 and middle 1.04
+  vs early, 80K 0.67 vs 20K, round 3 0.44 vs round 1, ledger 1.80 vs generic (the only prompt
+  above generic). Table 14 (`paper/tables/main_model.tex`) and a paragraph in Results (RQ2).
 
 **Run notes (2026-12-14).**
 - Rscript reads its script while it runs. Editing `scripts/hypothesis_tests.R` during the first

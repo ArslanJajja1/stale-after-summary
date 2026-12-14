@@ -292,8 +292,9 @@ call, which accounts for most of the difference. The whole study cost \$63.04.
 \label{app:results}
 
 Table~\ref{tab:model-prompt} gives the \lab{c} rate of revised facts for every model and prompt,
-Table~\ref{tab:secondary} the pre-registered secondary analyses, and Table~\ref{tab:robustness}
-the confirmatory tests under three checks.
+Table~\ref{tab:secondary} the pre-registered secondary analyses, Table~\ref{tab:robustness}
+the confirmatory tests under three checks, and Table~\ref{tab:main-model} the pre-registered
+main model of RQ2.
 
 \paragraph{Content filter.} With the Gemini CLI prompt, Claude Haiku 5.5's first call was stopped
 by its content filter in 284 of 288 rounds (\texttt{finish\_reason} \texttt{content\_filter}). The
@@ -324,4 +325,5 @@ blocked, the verification reply is the only text.
 
 \input{tables/model_prompt}
 \input{tables/secondary}
+\input{tables/main_model}
 \input{tables/robustness}

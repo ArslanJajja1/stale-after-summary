@@ -241,27 +241,32 @@ def main_model(out_dir) -> str | None:
     names = {"typeR2": "Retraction (vs update)", "typeR3": "Exception", "typeR4": "Scope narrowing",
              "typeR5": "Reversion", "typeR6": "Multi-step update",
              "positionmiddle": "Middle (vs early)", "positionlate": "Late",
-             "positionwithin": "Round-2, within-history", "positioncross": "Round-2, cross-boundary",
+             "positionwithin": "Round-2 chain, within-history",
+             "positioncross": "Round-2 chain, cross-boundary",
              "length50K": "50K tokens (vs 20K)", "length80K": "80K tokens",
              "round_f2": "Round 2 (vs 1)", "round_f3": "Round 3",
              "promptanthropic_api": "Anthropic API (vs generic)", "promptcodex_cli": "Codex CLI",
              "promptgemini_cli": "Gemini CLI", "promptledger": "Ledger",
              "promptlength_control": "Length-matched"}
     body = []
-    for r in rows:
-        t = r["term"]
-        if t in names:
+    by_term = {r["term"]: r for r in rows}
+    for t in names:  # in the order above, so each reference level comes first
+        r = by_term.get(t)
+        if r:
             body.append(f"{names[t]} & {odds(float(r['odds_ratio']))} [{odds(float(r['or_low']))}, "
                         f"{odds(float(r['or_high']))}] & {pval(float(r['p']))} \\\\")
     conv = "converged" if rows and rows[0]["converged"] == "TRUE" else "did not converge"
-    return "\\n".join([
-        "\\begin{table}[t]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{3pt}",
+    n_fmt = f"{int(rows[0]['n']):,}".replace(",", "{,}")
+    return "\n".join([
+        "\\begin{table}[t]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{2pt}",
         "\\begin{tabular}{@{}l r r@{}}", "\\toprule", "Term & Odds ratio [95\\% CI] & $p$ \\\\",
         "\\midrule", *body, "\\bottomrule", "\\end{tabular}",
-        f"\\caption{{The pre-registered model of \\lab{{c}} on all revised facts (RQ2; "
-        f"$n={int(rows[0]['n']):,}$; {conv}). Mixed-effects logistic regression with random "
-        "intercepts for session and slot template; model and domain terms are included but not "
-        "shown. Exploratory: these terms are not part of the Holm family.}",
+        f"\\caption{{The pre-registered main model (RQ2): \\lab{{c}} on every revised fact "
+        f"of the confirmatory data, all rounds ($n={n_fmt}$" +
+        f"; {conv}). Mixed-effects logistic regression with random intercepts for session and "
+        "slot template; Wald 95\\% intervals. Position is early, middle or late for round-1 "
+        "chains and within-history or cross-boundary for round-2 chains. Model and domain terms "
+        "are in the model but not shown. These terms are not part of the Holm family.}",
         "\\label{tab:main-model}", "\\end{table}", ""])
 
 

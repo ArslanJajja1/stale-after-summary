@@ -70,6 +70,13 @@ a retraction of an item the summary no longer mentions is lost in 14\%. When the
 statement survived summary~1, the gap shrinks to 1.3 points and is no longer clear
 ($-3.7$ to $+1.1$).
 
+\paragraph{All factors together.} The pre-registered main model estimates every factor while
+holding the others fixed (Table~\ref{tab:main-model}). It agrees with the comparisons above.
+Reversions have the lowest odds of staying current (odds ratio 0.36 against updates). The
+middle third does not differ from the early third (1.04), while the late third does (1.39).
+Odds fall with history length (0.67 at 80K against 20K tokens) and with each round (0.44 at
+round 3). The ledger is the only prompt that does better than the generic one (1.80).
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/rounds.pdf}
