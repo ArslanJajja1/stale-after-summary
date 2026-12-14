@@ -360,6 +360,22 @@ def exploratory(S, S_all, R_all, cfg, out_dir) -> dict:
     return out
 
 
+def snapshot_check(judge_dir) -> dict:
+    """Snapshot-only labels against whole-text labels, for the summaries that contain a Gemini
+    CLI scratchpad (PREREGISTRATION 13.2 item 16(e), a sensitivity check)."""
+    pairs, summaries = Counter(), 0
+    for f in sorted((judge_dir / "snapshot_only").glob("*/*/*.json")):
+        full = {r["round"]: r["labels"] for r in read_json(
+            judge_dir / "summaries" / f.relative_to(judge_dir / "snapshot_only"))["rounds"]}
+        for r in read_json(f)["rounds"]:
+            summaries += 1
+            for k, v in r["labels"].items():
+                pairs[(full[r["round"]][k]["label"], v["label"])] += 1
+    return {"summaries": summaries, "labels": sum(pairs.values()),
+            "same": sum(c for (a, b), c in pairs.items() if a == b),
+            "changed": {f"{a}->{b}": c for (a, b), c in pairs.items() if a != b}}
+
+
 def data_notes(S_all, R_all, B, cfg) -> dict:
     final = [r for r in S_all if r["text"] == "final"]
     summ = {}
@@ -438,6 +454,11 @@ def report(res) -> str:
                 for v in [next(x for x in m.values() if x['primary'] == 'TRUE')]), ""]
     L += ["Without content-filtered summaries (raw differences, pp): " + "; ".join(
         f"{h} {pct(v['diff'])} [{ci(v)}]" for h, v in res["effects_nofilter"].items()), ""]
+    so = res.get("snapshot_only")
+    if so and so["summaries"]:
+        L += [f"Snapshot-only labels (summaries with a Gemini CLI scratchpad): {so['same']} of "
+              f"{so['labels']} labels in {so['summaries']} summaries unchanged; changes: "
+              f"{so['changed'] or 'none'}.", ""]
     h4 = res["effects"]["H4"]["trend"]
     L += [f"H4 C rate by round: {', '.join(pct(x) for x in h4['rates'])}; slope "
           f"{pct(h4['slope'])} pp per round [{ci(h4)}].", ""]
@@ -552,7 +573,8 @@ def main() -> None:
                                              r["session"], r["round"]) not in filtered]),
            "secondary": secondary(S, Rfix, S_rep1_all), "prevalence": prevalence(S),
            "reader": reader_behaviour(Rfix, Rself, B), "stability": stability(S_all, cfg),
-           "exploratory": exploratory(S, S_all, R_all, cfg, d)}
+           "exploratory": exploratory(S, S_all, R_all, cfg, d),
+           "snapshot_only": snapshot_check(RUNS / args.out / "judge")}
     write_json(d / "results.json", res)
     text = report(res)
     (d / "results.md").write_text(text, encoding="utf-8", newline="\n")

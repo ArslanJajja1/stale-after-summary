@@ -303,6 +303,12 @@ prompts (5 of them left the summary empty). As pre-registered, these summaries a
 labelled as they are. Removing every summary in which the filter stopped a call changes no
 conclusion (Table~\ref{tab:robustness}).
 
+\paragraph{Scratchpad.} The judge labels the whole summary, including a Gemini CLI scratchpad.
+As pre-registered, we relabelled the summaries that contain a scratchpad using only their
+\texttt{<state\_snapshot>}. Only 20 summaries contain one, all from Qwen4 in replicate 1 (11
+sessions). All 268 labels (256 facts and 12 original
+statements) are the same with and without the scratchpad.
+
 \paragraph{Length-matched control.} The control met its length target within $\pm$10\% in 723 of
 1{,}200 summaries: Claude Haiku 178 of 288, GPT-6 Luna 188, DeepSeek 92, Qwen4 223, and Gemini
 3.5 Flash-Lite 42 of 48. Misses are mostly too long, which gives the control more room than the

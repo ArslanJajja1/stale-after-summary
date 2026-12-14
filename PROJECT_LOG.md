@@ -55,10 +55,12 @@ section.
 | 2026-12-13 | Step 7: fixed reader, Gemini CLI first drafts (80 files) | 0.0241 | 51.2018 |
 | 2026-12-13/14 | Step 7: judge on summaries and first drafts (Muse Ember, Google Vertex, 8,321 calls) | 6.6929 | 57.8947 |
 | 2026-12-13/14 | Step 7: judge on reader answers, self-reading and baselines (11,460 calls) | 5.1509 | 63.0456 |
+| 2026-12-14 | Step 8: snapshot-only judge check, the 20 summaries with a Gemini CLI scratchpad (Muse Ember, Google Vertex, 20 calls; estimate $0.024) | 0.0220 | 63.0676 |
 
 Spending log (`runs/spend.jsonl`) total on 2026-12-12: $9.5962 (the table's sums differ by rounding).
 Spending log total on 2026-12-14 after Step 7: **$63.0436**; Step 7 alone **$53.4474** (estimate
 $49, cap $55).
+Spending log total on 2026-12-14 after the Step 8 snapshot check: **$63.0656**.
 
 ## Setup notes (2026-12-09)
 
@@ -874,6 +876,14 @@ New helpers `src/stale/stats.py` (cluster bootstrap, Holm) with `tests/test_stat
 - Error analysis: random sample (seed 20261210) of 60 supersession errors (25 S, 20 B, 15 M),
   categories assigned by Claude in Step 8: `data/error_analysis/supersession_errors_sample.json`.
   **The researcher checks these before approval.**
+- Snapshot-only check (pre-registration 13.2 item 16(e)), approved by the researcher
+  2026-12-14 ($0.0220, 20 calls): `scripts/run_judge.py --out experiment --what snapshot_only`
+  relabels, on the `<state_snapshot>` block alone, every summary that contains a scratchpad.
+  Only 20 do (Qwen4, Gemini CLI, replicate 1, 11 sessions). Judge `meta/muse-ember-20261109`,
+  Google Vertex, reasoning effort low, labelled 2026-12-14. Output:
+  `runs/experiment/judge/snapshot_only/`. Result: all 268 labels (256 facts, 12 original
+  statements) identical to the whole-text labels, so no result changes
+  (`results.json` -> `snapshot_only`; paper Appendix, "Scratchpad").
 
 **Run notes (2026-12-14).**
 - Rscript reads its script while it runs. Editing `scripts/hypothesis_tests.R` during the first
