@@ -976,7 +976,7 @@ No API calls, no cost.
   round 1. User turns 91 and 94 of 209; the summary keeps "four stars or higher for everything"
   (judge: S) and the fixed reader answers "Four stars or higher" (judge: Stale). The caption says
   it is among the hardest cases: 24 of the 31 round-1 summaries with the main prompts are S.
-- Appendix costs: whole study now \$63.07 (adds the \$0.02 snapshot check of Step 8).
+- Appendix costs: whole study now $63.07 (adds the $0.02 snapshot check of Step 8).
 - Compiled: 23 pages, no warnings, no overfull lines; no TODO or draft note left in the paper.
 - For Step 10: the abstract and conclusion say we release the benchmark, code, summaries and
   labels. Before release, check the terms of the filler model and of each compactor's provider
