@@ -15,7 +15,7 @@ section.
 | 6 | Pilot run (about $6) | Appendix: pilot and costs | **Approved 2026-12-11** (tag `step-6-approved`) |
 | 7 | Full experiments ($53.45) | Appendix: costs; Setup | **Approved 2026-12-14** (tag `step-7-approved`) |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | **Approved 2026-12-15** (tag `step-8-approved`) |
-| 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | In review (branch `step-9`) |
+| 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | **Approved 2026-12-15** (tag `step-9-approved`) |
 | 10 | Release | Reproducibility; README; arXiv | Not started |
 
 ## Budget
@@ -1001,3 +1001,51 @@ retained-text effect. Ethics gained intended use, a privacy note, the exact cost
 experiment calls only; checked in `runs/spend.jsonl`) and the assistant's reference labels.
 Appendix: development cost $9.60 (was $9.58), "Anthropic API" in the pilot table. Abstract
 200 words; compiled, 23 pages, no warnings; 144 tests pass.
+
+**Approval:** approved by the researcher on 2026-12-15.
+
+**Approval record:** merge commit `2d9536b8105190362b4b164aee141e2d6cb38694` on `main`.
+- SHA-256 of `PREREGISTRATION.md` (unchanged since Step 8):
+  `edac18913f6ac548e40bf1e599844731f23fd61cadc6b52ba9c590f8aa632e81`.
+- SHA-256 of `scripts/analyze_results.py`:
+  `d48e0ba9fdb5613af90eee41c3ecfb7f7d9bd334e012fe0d419d9789a1d7afa9`.
+- SHA-256 of `scripts/make_result_tables.py`:
+  `4ced18627127d281b3e6be531c82c8947cae1ae1db7875e9eefb8be462f716cb`.
+- SHA-256 of `scripts/make_result_figures.py`:
+  `dd62a27619a8a2c7ea80dd9d166b549108977dfc5d698eab25e0495cda13906f`.
+- SHA-256 of `runs/experiment/analysis/results.json` (not in git; the Step 8 file plus the two
+  no-filter keys):
+  `22d9affd18a9fa02b308321b684b5d0791c8230dac8a705eb50e3d93dc58aba1`.
+- Results fingerprint (same method as Step 7) of all 14,484 files in `runs/experiment/`:
+  `9823b6aeb4b062b70b42dba2dd2df405aec2c05bc33e3587117f629b0f04cd5e`. Same files as Step 8; only
+  `analysis/results.json` and `analysis/results.md` changed.
+- SHA-256 of `docs/step9_review.md`:
+  `495f98132970c2c890143e6afdb39a6e09b725dc427b5a8b072bbc3a3f76a1d3`.
+- SHA-256 of `paper/tables/prompts.tex`:
+  `985840ef9a08391f6dcfceabef6fa19f6723961442f218f93360faadcc7383ba`.
+- SHA-256 of `paper/sections/abstract.tex`:
+  `4a0810b835090f573641cc3a498f1f2fdfd304a92aa48e6565a329fcdf3e35b2`.
+- SHA-256 of `paper/sections/introduction.tex`:
+  `815aafac3fc59fa44f908cd1035cb6a68fffda7308f32ea4de12928fb4fdad22`.
+- SHA-256 of `paper/sections/results.tex`:
+  `aed3c576373a6bd5abdf66ec2ff7ebff24659e7afddf05486a5a7323995873c2`.
+- SHA-256 of `paper/sections/mitigation.tex`:
+  `e83c6048bda8bb5a6386d81157998782f4aeef2dcd8ede6005de06b1f4f0200a`.
+- SHA-256 of `paper/sections/analysis.tex`:
+  `b2727d50f51a6cb7ed0ca22c5129fb6ebc192c49cbb88ad45ad02ebee34af68d`.
+- SHA-256 of `paper/sections/conclusion.tex`:
+  `b0764249f12810341bf5932d878a13b6f74d8222f005086db351753c786356a3`.
+- SHA-256 of `paper/sections/limitations.tex`:
+  `da53ced347d8c0054dd177b4f3f4d69b54494f5338c49778d6dcb161cd508954`.
+- SHA-256 of `paper/sections/ethics.tex`:
+  `ac7819670154127406c04ebd4e494bb5dff274f1774d04ed31dcc5c5aa3bcdea`.
+- SHA-256 of `paper/sections/appendix.tex`:
+  `f2bf133ed7d5671d9f819f00a44fa1fc718cae6ae17e4a29f6fb8116b531dc26`.
+
+The researcher creates the tag `step-9-approved` on the commit that records this approval (the
+log-only commit right after the merge), from GitHub.
+
+**Next:** Step 10 (release): check the filler model's and compactor providers' terms for
+redistributing outputs; choose a licence for code and data; decide where the run data go
+(`runs/experiment` 227 MB, `runs/cache` 2.6 GB: too big for GitHub, so e.g. Zenodo or Hugging
+Face); README and reproducibility instructions; final PDF for arXiv. No paid runs.
