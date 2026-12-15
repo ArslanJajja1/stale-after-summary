@@ -15,7 +15,7 @@ section.
 | 6 | Pilot run (about $6) | Appendix: pilot and costs | **Approved 2026-12-11** (tag `step-6-approved`) |
 | 7 | Full experiments ($53.45) | Appendix: costs; Setup | **Approved 2026-12-14** (tag `step-7-approved`) |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | **Approved 2026-12-15** (tag `step-8-approved`) |
-| 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
+| 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | In review (branch `step-9`) |
 | 10 | Release | Reproducibility; README; arXiv | Not started |
 
 ## Budget
@@ -960,3 +960,24 @@ log-only commit right after the merge), from GitHub.
 
 **Next:** Step 9 (final writing): Abstract, Conclusion, Limitations (the planned items in
 `paper/sections/limitations.tex`) and Ethics. No paid runs.
+
+## Step 9: final writing (started 2026-12-15, branch `step-9`)
+
+No API calls, no cost.
+
+- **Abstract** (200 words, the ACL limit), **Conclusion**, **Limitations** (all planned items:
+  synthetic data and filler quality, English and everyday domains, prompts run outside their
+  tools, models and time, AI reference labels and one reader, one replicate and RQ5 noise,
+  exploratory conditions on 16 sessions, Claude Haiku content filter, error categories) and
+  **Ethics Statement** (synthetic data, prompt sources and licences, risks, compute, use of an
+  AI assistant) written.
+- **Figure 1** now shows a real case instead of the made-up one: session s059 (50K, shopping),
+  chain `s059_c04` (R3 exception, implicit), Gemini 3.5 Flash-Lite with the Gemini CLI prompt,
+  round 1. User turns 91 and 94 of 209; the summary keeps "four stars or higher for everything"
+  (judge: S) and the fixed reader answers "Four stars or higher" (judge: Stale). The caption says
+  it is among the hardest cases: 24 of the 31 round-1 summaries with the main prompts are S.
+- Appendix costs: whole study now \$63.07 (adds the \$0.02 snapshot check of Step 8).
+- Compiled: 23 pages, no warnings, no overfull lines; no TODO or draft note left in the paper.
+- For Step 10: the abstract and conclusion say we release the benchmark, code, summaries and
+  labels. Before release, check the terms of the filler model and of each compactor's provider
+  for redistributing outputs.

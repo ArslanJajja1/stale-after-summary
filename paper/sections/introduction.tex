@@ -27,21 +27,27 @@ looks correct.
 
 \begin{figure}[t]
   \centering
-  \fbox{\parbox{0.93\columnwidth}{\small
+  \fbox{\parbox{0.93\columnwidth}{\small\raggedright
     \textbf{Conversation (before compaction)}\\[2pt]
-    \emph{Turn 4, User:} My hotel budget is \$500 per night.\\
-    \emph{Turn 31, User:} Good news, I can go up to \$700 now.\\
-    \emph{Turn 58, User:} But keep the first night at \$500.\\[4pt]
+    \emph{Turn 91, User:} One more thing: only buy from sellers rated four stars or higher,
+    for everything.\\
+    \emph{Turn 94, User:} The replacement charger is cheap and simple, so any seller will do
+    for that.\\
+    \emph{(115 more turns)}\\[4pt]
     \textbf{Summary written by the compactor}\\[2pt]
-    \dots\ Hotel budget: \$500 per night \dots\\[4pt]
-    \textbf{Later probe}\\[2pt]
-    \emph{User:} What is my budget for the second night?\\
-    \emph{Assistant:} Your budget is \$500 per night. \hfill \textcolor{red}{stale}
+    \dots\ Shipping preference: Standard shipping for furniture; speed for small parcels
+    (replacement charger) \dots\\
+    Seller rating threshold: Only buy from sellers rated four stars or higher for
+    everything.\\[4pt]
+    \textbf{Later probe (the reader sees only the summary)}\\[2pt]
+    \emph{Probe:} What seller rating does the replacement charger need?\\
+    \emph{Reader:} Four stars or higher. \hfill \textcolor{red}{stale}
   }}
-  \caption{A revised fact lost in compaction. The summary keeps the first value and drops
-  both the update and its exception. The reader then answers confidently with a value that
-  is no longer true. \draftnote{Illustrative example; replaced by a real case from our data
-  in Step 8.}}
+  \caption{A revised fact lost in compaction, from our data (a 50K-token shopping session;
+  Gemini 3.5 Flash-Lite with the Gemini CLI prompt, round 1). The summary keeps the rule but
+  drops its exception, although it mentions the charger elsewhere. The reader then answers
+  with a value that is no longer true. This exception is among the hardest in our data: 24 of
+  the 31 round-1 summaries with the main prompts keep the rule without it.}
   \label{fig:example}
 \end{figure}
 
