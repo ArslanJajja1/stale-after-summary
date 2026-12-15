@@ -875,10 +875,15 @@ New helpers `src/stale/stats.py` (cluster bootstrap, Holm) with `tests/test_stat
   statements); treated as missing.
 - Error analysis: random sample (seed 20261210) of 60 supersession errors (25 S, 20 B, 15 M),
   categories assigned by Claude in Step 8: `data/error_analysis/supersession_errors_sample.json`.
-  **The researcher checks these before approval.** Review page (offline, answers kept in the
-  browser): `python scripts/make_error_review_sheet.py` ->
-  `runs/step8_error_review/error_review.html`; each error shows the fact's true history, the
+  Review page (offline, answers kept in the browser): `python scripts/make_error_review_sheet.py`
+  -> `runs/step8_error_review/error_review.html`; each error shows the fact's true history, the
   judge's label and quote, the summary around the quote and the whole summary.
+  **The researcher checked all 60 on 2026-12-15:** agreed with 59, changed 1 (#54, item `i` 53,
+  s032_c05: invented detail -> mixed with another fact), and wrote notes on 10. Final counts:
+  wrong order 16, missed change 9, side by side 12, conflict 6, listed without an answer 2,
+  mixed with another fact 5, invented detail 4, range 3, rule flipped 3. The JSON keeps both
+  `ai_category` and the final `category`, plus `researcher_check` and `researcher_note`; the paper's
+  Error Analysis now uses the final counts.
 - Snapshot-only check (pre-registration 13.2 item 16(e)), approved by the researcher
   2026-12-14 ($0.0220, 20 calls): `scripts/run_judge.py --out experiment --what snapshot_only`
   relabels, on the `<state_snapshot>` block alone, every summary that contains a scratchpad.

@@ -6,8 +6,9 @@ To see what supersession errors look like, we read a random sample of 60 of them
 confirmatory data: 25 stale, 20 both-unmarked and 15 blended facts. For each, we compared the
 fact's ground-truth history with the judge's label and its quote from the summary, and assigned
 one category. The categories were assigned with an AI assistant (Claude Opus 5.5) and checked by
-the authors; the sample and its categories are released with the data.
-\draftnote{The researcher checks the 60 categories before Step 8 is approved.}
+the authors against each fact's history and the summary text; the authors agreed with 59 and
+changed one. The sample, both sets of categories and the authors' notes are released with the
+data.
 
 \paragraph{Stale: wrong order more than missed changes.} In 16 of the 25 stale facts, all
 reversions or multi-step updates, the summary records that the value changed but gets the order
@@ -26,10 +27,10 @@ contradiction to be checked rather than an update: \emph{``The user stated June 
 value came later, yet does not treat it as the current one. Two list the values in order without
 saying which holds; these are the most lenient cases for a reader.
 
-\paragraph{Blended: merges, ranges and inversions.} Of the 15 blended facts, 5 add a detail the
-user never gave (often an extra condition such as ``weekdays''), 4 merge the fact with another
-fact's values or exceptions (\emph{``three quotes for every job, with one exception: the plumber
-and the chimney sweep''}, where the chimney sweep belongs to a different rule), 3 turn two values
+\paragraph{Blended: merges, ranges and inversions.} Of the 15 blended facts, 5 merge the fact
+with another fact's values or exceptions (\emph{``three quotes for every job, with one exception:
+the plumber and the chimney sweep''}, where the chimney sweep belongs to a different rule), 4 add
+a detail the user never gave (often an extra condition such as ``weekdays''), 3 turn two values
 into a range (\emph{``\textasciitilde\$130--150 per day''}), and 3 invert a rule or its scope.
 
 \paragraph{What this means for designers.} Two of these patterns concern how compactors treat
