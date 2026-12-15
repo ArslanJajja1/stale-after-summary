@@ -61,7 +61,7 @@ The script refuses to build if any file contains an API key or a local user path
 | File | Contents | SHA-256 |
 | --- | --- | --- |
 | `stale-after-summary-runs-v1.zip` | 16,189 files, 61.0 MB | `579f18bf3ef39e75b8868cbaecec5cef466cf877cc212ac59cd749466eb18af6` |
-| `stale-after-summary-arxiv.tar.gz` | 28 files, 0.13 MB | `dbcc60aec7b1f2f3c05f5607ee02df18b126c1017bbe4c634a9a5dafbeafe733` |
+| `stale-after-summary-arxiv.tar.gz` | 28 files, 0.13 MB | `a5d5557d012134a7038e2361a2d5d6dbd96467e422b74f36881ed0b723c4ce16` |
 
 The arXiv package already contains the Zenodo DOI.
 

@@ -1081,10 +1081,12 @@ No API calls, no cost. Details: `docs/step10_release.md`.
   out of the PDF; PDFs in earlier commits still contain it (only a Windows user and folder name;
   history not rewritten). Compiled: 23 pages, no errors, no overfull lines.
 - **arXiv:** `scripts/make_arxiv.py` builds `release/stale-after-summary-arxiv.tar.gz` (28 files,
-  with the DOI; SHA-256 `dbcc60aec7b1f2f3c05f5607ee02df18b126c1017bbe4c634a9a5dafbeafe733`) and
+  with the DOI; SHA-256 `a5d5557d012134a7038e2361a2d5d6dbd96467e422b74f36881ed0b723c4ce16`) and
   test-compiles it in an empty folder: OK, 23 pages.
 - **Zenodo:** the researcher published the archive on 2026-12-15, DOI `10.5281/zenodo.25233727`
   (CC BY 4.0); it is now in the paper footnote, `README.md` and `CITATION.cff`.
+- **Abstract:** last sentence now "We release the benchmark, code and data." ("then" dropped to stay
+  at 200 words).
 
 **Researcher to do:** check Meta's Muse Ember terms; post to arXiv (cs.CL). Then Claude adds the
 arXiv ID to `README.md` and `CITATION.cff`.
