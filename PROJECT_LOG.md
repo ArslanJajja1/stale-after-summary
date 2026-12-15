@@ -14,7 +14,7 @@ section.
 | 5 | Scoring and judge validation | Setup; judge appendix | **Approved 2026-12-11** (tag `step-5-approved`) |
 | 6 | Pilot run (about $6) | Appendix: pilot and costs | **Approved 2026-12-11** (tag `step-6-approved`) |
 | 7 | Full experiments ($53.45) | Appendix: costs; Setup | **Approved 2026-12-14** (tag `step-7-approved`) |
-| 8 | Analysis and statistics | Results; Mitigation; Error Analysis | In review (branch `step-8`) |
+| 8 | Analysis and statistics | Results; Mitigation; Error Analysis | **Approved 2026-12-15** (tag `step-8-approved`) |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
 | 10 | Release | Reproducibility; README; arXiv | Not started |
 
@@ -907,3 +907,56 @@ New helpers `src/stale/stats.py` (cluster bootstrap, Holm) with `tests/test_stat
   when present.
 - With four R processes running, the laptop was overloaded (the test suite took 53 minutes
   instead of 2). 141 tests pass.
+- 144 tests pass on the final `step-8` commit (2026-12-15).
+
+**Approval:** approved by the researcher on 2026-12-15.
+
+**Approval record:** merge commit `3666a9c82fb9a08e423dcec97b9fb827fda7bf2d` on `main`.
+- SHA-256 of `PREREGISTRATION.md` (Sections 1 to 12 unchanged since `step-1-approved`; Section
+  13.2 item 25 added in Step 8):
+  `edac18913f6ac548e40bf1e599844731f23fd61cadc6b52ba9c590f8aa632e81`.
+- SHA-256 of `scripts/build_analysis_data.py`:
+  `a99a698c3df6f9b11f8a78ed5c33b6aacfb662774a9aaef34260357786deb9c2`.
+- SHA-256 of `scripts/hypothesis_tests.R`:
+  `6ab9c792bf142f46906724feedec28c440daf691288e996959c2e77eaf76b7fc`.
+- SHA-256 of `scripts/analyze_results.py`:
+  `2ba815c15ffeddf47fc5d4bef6b70c82adee63d7146731c33d357482bd5788c3`.
+- SHA-256 of `scripts/make_result_tables.py`:
+  `85232d4f2084cb15fcf941cfff93c0adcedbc67798e688667a499d5087c673a7`.
+- SHA-256 of `scripts/make_result_figures.py`:
+  `8c05fdc0aba662d032527f87f7e2dcdb00532175d2c82972c0695f853b629036`.
+- SHA-256 of `scripts/run_judge.py`:
+  `e056d67518c4abd79de629f819eac3464f38dad0e003c81fe1a17b5dd13769a9`.
+- SHA-256 of `scripts/make_error_review_sheet.py`:
+  `54c6acf7d03356c0b73a616ed30364b92fc50d8030c37571b5274866e18676ea`.
+- SHA-256 of `src/stale/stats.py`:
+  `0f4bf51600bd9a298a262207e5abf6b07963086da8254a9305520e2affe72644`.
+- SHA-256 of `data/error_analysis/supersession_errors_sample.json`:
+  `9da9069159911ecfe3850c2d8c5ade3b4bf8ec976ef534370375e63eed7533cc`.
+- SHA-256 of `runs/experiment/analysis/results.json` (not in git):
+  `34548472056333078fe9b1c53bca901717eb98fd9ef24c575360969e96ff8836`.
+- Results fingerprint (same method as Step 7) of all 14,484 files in `runs/experiment/`:
+  `64c22084c3b00f0d968bcfe59e41cfddbaabb956f08fb7ad8422bc0eceee99b1`. The 14,463 files of
+  Step 7 still give the Step 7 fingerprint (`3038550...3ef4`), so no Step 7 result changed; the
+  21 new files are the analysis outputs (`analysis/`, 10) and the snapshot-only labels
+  (`judge/snapshot_only/`, 11).
+- SHA-256 of `paper/sections/results.tex`:
+  `41de8700d5c8db2a3b2830535306674c21e563be34618443829339e8f6aa27f3`.
+- SHA-256 of `paper/sections/mitigation.tex`:
+  `5a2f63a3c2b78f8a4078d01ab13c9781fa2ebc9ee246f6871d1a34e6ab02e13d`.
+- SHA-256 of `paper/sections/analysis.tex`:
+  `a221d3987c9c30ac8d3a8ad15735a2b6f04d4027987958bbb9938ed43098442d`.
+- SHA-256 of `paper/sections/appendix.tex`:
+  `b240ca36d580e11a4c69f58dbe88994006cb053b958107a9427cda4b6dc64e2d`.
+- SHA-256 of `paper/sections/setup.tex`:
+  `1ab21fe7d55c1336c0cc21280efeae7b727462a0dce6698c43c6d07860ce82e0`.
+- SHA-256 of `paper/sections/introduction.tex`:
+  `cd3bfd2c65db89a65db07e08dab80dd196ac4a7bdaed64637bdbcc94a460efa6`.
+- SHA-256 of `paper/sections/limitations.tex`:
+  `f7b59999ba4331b52744780c2f66ec7754dd1ac96c9565b0b95b7737f47f6e21`.
+
+The researcher creates the tag `step-8-approved` on the commit that records this approval (the
+log-only commit right after the merge), from GitHub.
+
+**Next:** Step 9 (final writing): Abstract, Conclusion, Limitations (the planned items in
+`paper/sections/limitations.tex`) and Ethics. No paid runs.
