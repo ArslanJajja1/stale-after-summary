@@ -15,7 +15,7 @@ section.
 | 6 | Pilot run (about $6) | Appendix: pilot and costs | **Approved 2026-12-11** (tag `step-6-approved`) |
 | 7 | Full experiments ($53.45) | Appendix: costs; Setup | **Approved 2026-12-14** (tag `step-7-approved`) |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | **Approved 2026-12-15** (tag `step-8-approved`) |
-| 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
+| 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | In review (branch `step-9`) |
 | 10 | Release | Reproducibility; README; arXiv | Not started |
 
 ## Budget
@@ -960,3 +960,44 @@ log-only commit right after the merge), from GitHub.
 
 **Next:** Step 9 (final writing): Abstract, Conclusion, Limitations (the planned items in
 `paper/sections/limitations.tex`) and Ethics. No paid runs.
+
+## Step 9: final writing (started 2026-12-15, branch `step-9`)
+
+No API calls, no cost.
+
+- **Abstract** (200 words, the ACL limit), **Conclusion**, **Limitations** (all planned items:
+  synthetic data and filler quality, English and everyday domains, prompts run outside their
+  tools, models and time, AI reference labels and one reader, one replicate and RQ5 noise,
+  exploratory conditions on 16 sessions, Claude Haiku content filter, error categories) and
+  **Ethics Statement** (synthetic data, prompt sources and licences, risks, compute, use of an
+  AI assistant) written.
+- **Figure 1** now shows a real case instead of the made-up one: session s059 (50K, shopping),
+  chain `s059_c04` (R3 exception, implicit), Gemini 3.5 Flash-Lite with the Gemini CLI prompt,
+  round 1. User turns 91 and 94 of 209; the summary keeps "four stars or higher for everything"
+  (judge: S) and the fixed reader answers "Four stars or higher" (judge: Stale). The caption says
+  it is among the hardest cases: 24 of the 31 round-1 summaries with the main prompts are S.
+- Appendix costs: whole study now $63.07 (adds the $0.02 snapshot check of Step 8).
+- Compiled: 23 pages, no warnings, no overfull lines; no TODO or draft note left in the paper.
+- For Step 10: before release, check the terms of the filler model and of each compactor's
+  provider for redistributing outputs, and choose a licence for code and data. The paper now
+  promises only "the benchmark and code".
+
+**Senior review (2026-12-15):** `docs/step9_review.md`, by an independent reviewer agent; every
+finding was rechecked before it was acted on. Three must-fix issues, all fixed:
+- **Gemini CLI's pooled rates come mostly from Claude Haiku's content filter.** Without the
+  filtered summaries it keeps 88.4% of revised facts (pooled 77.2%; generic 84.6% on the same
+  basis) and 85.4% after three rounds (pooled 68.3%). This corrects Step 8 text: Results 5.4 is
+  rewritten, Table 9 has a "without filtered" row, Figure 4 a dashed line, and Mitigation, the
+  Figure 5 caption and the RQ2 sentence say so. `scripts/analyze_results.py` adds
+  `by_prompt_nofilter` and `by_round_prompt_nofilter` (descriptive). Every other value in
+  `results.json` is unchanged: without the two new keys the file has the Step 8 approval SHA-256.
+- **Exceptions (R3, 85.4%), not multi-step updates (86.0%), are the second-hardest type.** Fixed in
+  the Conclusion and Results 5.2 (Step 8 text).
+- **Release claims** narrowed to the benchmark and code.
+Also: Figure 1's case is the most often stale of 719 revised chains, and the caption now says so.
+Limitations gained the self-reading exception, the top-tier result (98.3%), the content filter's
+effect on Gemini CLI, mitigation prompts written with the taxonomy in mind and the size of the
+retained-text effect. Ethics gained intended use, a privacy note, the exact cost scope (OpenRouter
+experiment calls only; checked in `runs/spend.jsonl`) and the assistant's reference labels.
+Appendix: development cost $9.60 (was $9.58), "Anthropic API" in the pilot table. Abstract
+200 words; compiled, 23 pages, no warnings; 144 tests pass.

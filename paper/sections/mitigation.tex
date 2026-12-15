@@ -20,13 +20,16 @@ and 7.2\%), and its stale rate is not lower at all (4.4\% vs 4.6\% and 4.1\%). A
 that names a change can still name it in the wrong direction (Section~\ref{sec:analysis}). The
 ledger's real strength shows over repeated compaction (Figure~\ref{fig:rounds}): it keeps 90.3\%,
 90.3\% and 88.7\% of revised facts current after rounds 1, 2 and 3, while every other prompt
-falls by 8 to 18 points.
+falls by 8 to 18 points (Gemini CLI by 4 points without the summaries cut short by Claude Haiku's
+content filter).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/error_labels.pdf}
 \caption{How revised facts go wrong, by prompt (all models and rounds): stale, both unmarked,
-blended and dropped. The ledger drops far fewer facts; its supersession errors are similar.}
+blended and dropped. The ledger drops far fewer facts; its supersession errors are similar.
+Most of Gemini CLI's dropped facts come from Claude Haiku's content filter
+(Section~\ref{sec:model-prompt}).}
 \label{fig:error-labels}
 \end{figure}
 

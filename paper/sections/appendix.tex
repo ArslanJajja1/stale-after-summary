@@ -238,7 +238,7 @@ the checks below; they are not results of the study.
 Prompt & C & D & Reader correct \\
 \midrule
 Codex CLI & 0.75 & 0.17 & 0.76 \\
-Claude API & 0.77 & 0.16 & 0.77 \\
+Anthropic API & 0.77 & 0.16 & 0.77 \\
 Gemini CLI & 0.78 & 0.17 & 0.78 \\
 Length-matched control & 0.81 & 0.12 & 0.82 \\
 Generic & 0.82 & 0.09 & 0.84 \\
@@ -272,7 +272,7 @@ variation doubled, so the sample was not enlarged.
 \paragraph{Costs.} All calls went through OpenRouter on one fixed provider per model; prices,
 providers and model versions are recorded with every call. Development work before the main run
 (filler generation for all 120 sessions, provider checks, the judge validation and the pilot)
-cost \$9.58. The pilot's summaries cost 17\% more than our estimate, mostly from the extra length
+cost \$9.60. The pilot's summaries cost 17\% more than our estimate, mostly from the extra length
 requests of the control; reader and judge costs matched their estimates. With this correction,
 the planned extension (Gemini 3.8 Flash on every prompt and three top-tier models on their own
 prompts) would have brought the study to about \$196 against a budget of \$200. Before any test
@@ -286,7 +286,8 @@ measured costs, it would cost about \$49 (summaries and their labels for the 96 
 extension \$6, baselines \$3, stability and exploratory conditions \$4, self-reading
 \$0.50). It cost \$53.45: summaries \$33.77, reader \$4.95, baselines \$2.88 and judge
 \$11.84. The judge's labels of reader answers cost about three times the pilot-based figure per
-call, which accounts for most of the difference. The whole study cost \$63.04.
+call, which accounts for most of the difference. A judge check during the analysis cost \$0.02
+(``Scratchpad'' in Appendix~\ref{app:results}). The whole study cost \$63.07.
 
 \section{Additional Results}
 \label{app:results}

@@ -39,9 +39,9 @@ models and main prompts; 95\% cluster-bootstrap intervals). Gray: controls.}
 \subsection{What drives the failures? (RQ2)}
 \label{sec:rq2}
 
-\paragraph{Revision type.} Reversions (R5) are the hardest case: one in seven comes out stale,
-usually with the intermediate value presented as current (79.7\% \lab{c}). Multi-step updates
-(R6) follow (86.0\%). Retractions, exceptions and scope narrowing together keep their current
+\paragraph{Revision type.} Reversions (R5) are the hardest case (79.7\% \lab{c}): one in seven
+comes out stale, usually with the intermediate value presented as current. Exceptions (R3,
+85.4\%), multi-step updates (R6, 86.0\%) and scope narrowing (R4, 86.1\%) follow. Retractions, exceptions and scope narrowing together keep their current
 state less often than simple updates (86.5\% vs 92.1\%; H2), and each of the three does so on
 its own (Table~\ref{tab:secondary}). Since revision type fixes the kind of slot in our design, we
 also compare each type with repeated controls of the same kind; the gap between R2--R4 and R1
@@ -75,13 +75,16 @@ holding the others fixed (Table~\ref{tab:main-model}). It agrees with the compar
 Reversions have the lowest odds of staying current (odds ratio 0.36 against updates). The
 middle third does not differ from the early third (1.04), while the late third does (1.39).
 Odds fall with history length (0.67 at 80K against 20K tokens) and with each round (0.44 at
-round 3). The ledger is the only prompt that does better than the generic one (1.80).
+round 3). The ledger is the only prompt that does better than the generic one (1.80); the
+Gemini CLI estimate (0.59) includes the summaries cut short by a content filter
+(Section~\ref{sec:model-prompt}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/rounds.pdf}
 \caption{Revised round-1 facts in their current form after one, two and three compactions, by
-prompt (all models).}
+prompt (all models). Dashed: Gemini CLI without the summaries in which Claude Haiku 5.5's
+content filter stopped a call.}
 \label{fig:rounds}
 \end{figure}
 
@@ -108,20 +111,22 @@ answer; a stale fact produces a confident wrong one.
 \subsection{Models, prompts and stability}
 \label{sec:model-prompt}
 
-Production prompts lose more revised facts than our generic baseline prompt (84.5\% \lab{c}):
-the Anthropic API prompt keeps 82.1\%, Codex CLI 77.6\% and Gemini CLI 77.2\%
-(Table~\ref{tab:prompts-labels}), mostly through omission (\lab{d} 11.6\% to 17.6\%, against
-8.3\%). Their supersession error rates are similar to the generic prompt's (5.2\% to 7.0\% vs
+Two of the three production prompts lose more revised facts than our generic baseline prompt
+(84.5\% \lab{c}): the Anthropic API prompt keeps 82.1\% and Codex CLI 77.6\%
+(Table~\ref{tab:prompts-labels}), mostly through omission (\lab{d} 11.6\% and 15.3\%, against
+8.3\%). Their supersession error rates are similar to the generic prompt's (6.3\% and 7.1\% vs
 7.2\%). The prompts differ much more across rounds than after one compaction
-(Figure~\ref{fig:rounds}): after three compactions, Codex CLI and Gemini CLI keep about 68\% of
-revised facts. Models differ as well (Appendix Table~\ref{tab:model-prompt}). Two results need
-care. GPT-6.2 Sol with its own company's Codex CLI prompt keeps 98.3\% of revised facts, the best
-result in the study, but it runs on 16 sessions only. Claude Haiku 5.5 with the Gemini CLI prompt
-keeps only 40.9\%: its content filter stopped the first call in 284 of its 288 rounds, so the
-summary became the tool's verification reply, which mostly states that no snapshot exists (32 of
-these summaries are empty). Without any summary touched by the content filter, every confirmatory
-result keeps its direction and significance, and changes little in size
-(Appendix~\ref{app:results}).
+(Figure~\ref{fig:rounds}): after three compactions, the Anthropic API prompt keeps 72.2\% of
+revised facts and Codex CLI 67.6\%. The pooled Gemini CLI figures (77.2\%, and 68.3\% after three
+rounds) need care. With this prompt, Claude Haiku 5.5's content filter stopped the first call in
+284 of its 288 rounds, so the summary became the tool's verification reply, which mostly states
+that no snapshot exists (32 of these summaries are empty); Haiku keeps only 40.9\% of revised
+facts with it. Without the summaries touched by the content filter, Gemini CLI keeps 88.4\% of
+revised facts, more than the generic prompt (84.6\% on the same basis), and 85.4\% after three
+rounds. Every confirmatory result keeps its direction and significance without these summaries,
+and changes little in size (Appendix~\ref{app:results}). Models differ as well (Appendix
+Table~\ref{tab:model-prompt}). GPT-6.2 Sol with its own company's Codex CLI prompt keeps 98.3\% of
+revised facts, the best result in the study, but it runs on 16 sessions only.
 
 \input{tables/prompts}
 

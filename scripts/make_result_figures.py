@@ -104,14 +104,20 @@ def rounds(res: dict) -> None:
         lw = 2 if p in ("ledger", "length_control", "generic") else 1.4
         ax.plot([1, 2, 3], ys, color=colours[p], lw=lw, marker="o", ms=3.5, mec="white",
                 mew=0.8, zorder=3 if p == "ledger" else 2)
-        ends.append([ys[-1], p])
+        ends.append([ys[-1], PROMPT_NAMES[p]])
+    # Gemini CLI without the summaries Claude Haiku's content filter cut short (dashed)
+    nf = res["prevalence"]["by_round_prompt_nofilter"]
+    ys = [100 * nf[f"gemini_cli|{k}"]["rate"] for k in (1, 2, 3)]
+    ax.plot([1, 2, 3], ys, color=colours["gemini_cli"], lw=1.4, ls=(0, (3, 1.5)), marker="o",
+            ms=3.5, mec="white", mew=0.8, zorder=2)
+    ends.append([ys[-1], "Gemini CLI, excl. filtered"])
     # end labels, nudged apart so they never overlap
     ends.sort()
     gap = 2.4
     for i in range(1, len(ends)):
         ends[i][0] = max(ends[i][0], ends[i - 1][0] + gap)
-    for y, p in ends:
-        ax.text(3.08, y, PROMPT_NAMES[p], va="center", fontsize=6, color=TEXT)
+    for y, name in ends:
+        ax.text(3.08, y, name, va="center", fontsize=6, color=TEXT)
     ax.set_xticks([1, 2, 3])
     ax.set_xticklabels(["1", "2", "3"])
     ax.set_xlabel("Compaction round")
