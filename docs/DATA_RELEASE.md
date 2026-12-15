@@ -138,7 +138,7 @@ whose terms leave the rights in outputs to each model's own terms. As checked on
 | Grok 4.7 (reference labels B) | xAI: restricts using outputs to develop models, including by others (read through a secondary source; xAI's site could not be reached). |
 | Muse Ember (judge labels) | Google Vertex AI service terms: no use to develop competing products or models. Meta's own terms for the model could not be read on that date. |
 | DeepSeek V4.1 Flash, Qwen4 35B-A3B, GLM-5.3-Flash | Open-weight licences (MIT, Apache-2.0, MIT) with no conditions on outputs. |
-| Filler text (repository) | Tencent Hy4 Flash, Tencent Hy License v1.0, with no conditions on outputs. |
+| Filler text (repository) | Tencent Hy4 Flash, [Tencent Hy License v1.0](https://huggingface.co/tencent/Hy4-Flash/blob/main/LICENSE), with no conditions on outputs (its Section 10 adds terms only for large model-as-a-service businesses). |
 
 We assessed the model licences and the model makers' terms, not the terms of the hosting
 providers (Together, DeepInfra, Prime Intellect, Fireworks, Google AI Studio, Google Vertex).

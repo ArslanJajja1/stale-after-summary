@@ -1095,7 +1095,7 @@ Three must-fix issues:
   labels; v1 replaced only the file header). Fixed in `package_release.py`, whose scan now also
   stops on authors' names and generation IDs. New archive
   `release/stale-after-summary-runs-v2.zip` (16,343 files, 61.6 MB, SHA-256
-  `66a953442596e17412452596fc6bbe9c321d96f30877fe7463cf9fad748076e5`), to be published as a new
+  `dcf1808319cedee08ab41a8c640c165d007fe6bebc9b05af2f27787f8ab3e097`), to be published as a new
   version of the Zenodo record. The paper, README and `CITATION.cff` now cite Zenodo's
   all-versions DOI `10.5281/zenodo.25233726`.
 - **The Zenodo record lists only one author.** The researcher adds Anam Mustaqeem with v2.
@@ -1111,7 +1111,7 @@ Statement; release `v1.0` cited; `\pdfoutput=1`, PDF title and author, draft mac
 comments removed from the arXiv source; `make_arxiv.py` now byte-identical on every build (three
 passes, rerun check). The reviewer's R refit (default mode, 66 minutes) reproduced
 `hypothesis_tests.csv` and `main_model.csv` byte-identically. The paper compiles to 24 pages, no errors, no overfull lines; arXiv package
-SHA-256 `91766a62aaf67abf16b280ebeb25611eaed62b4112a2a0d3eb838fd810186056`; 144 tests pass.
+SHA-256 `8d795f8eafec854b1f5a3e8eaaa38bb3bc408ee2243e8ec3f549c95eba635645`; 144 tests pass.
 
 **Researcher to do:** publish Zenodo v2 (both authors); check Meta's Muse Ember terms; after
 approval and merge, create the GitHub release `v1.0`; post to arXiv (cs.CL). Then Claude adds the

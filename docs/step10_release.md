@@ -78,8 +78,8 @@ generation ID, or (outside the data card) an author's name.
 | File | Contents | SHA-256 |
 | --- | --- | --- |
 | `stale-after-summary-runs-v1.zip` (Zenodo v1, superseded) | 16,189 files, 61.0 MB | `579f18bf3ef39e75b8868cbaecec5cef466cf877cc212ac59cd749466eb18af6` |
-| `stale-after-summary-runs-v2.zip` (for Zenodo v2) | 16,343 files, 61.6 MB | `66a953442596e17412452596fc6bbe9c321d96f30877fe7463cf9fad748076e5` |
-| `stale-after-summary-arxiv.tar.gz` | 28 files, 0.13 MB | `91766a62aaf67abf16b280ebeb25611eaed62b4112a2a0d3eb838fd810186056` |
+| `stale-after-summary-runs-v2.zip` (for Zenodo v2) | 16,343 files, 61.6 MB | `dcf1808319cedee08ab41a8c640c165d007fe6bebc9b05af2f27787f8ab3e097` |
+| `stale-after-summary-arxiv.tar.gz` | 28 files, 0.13 MB | `8d795f8eafec854b1f5a3e8eaaa38bb3bc408ee2243e8ec3f549c95eba635645` |
 
 ## Still to do
 

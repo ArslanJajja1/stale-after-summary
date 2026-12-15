@@ -13,6 +13,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype}
+\usepackage{inconsolata}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -24,8 +25,10 @@
   pdfauthor={Muhammad Arslan Haroon and Anam Mustaqeem}}
 
 % Where the code and the run outputs live (the Zenodo DOI covers all versions of the archive)
-\newcommand{\repourl}{\url{https://github.com/ArslanJajja1/stale-after-summary}}
+% (the links may break only at the slash, not inside a word)
 \newcommand{\zenodoDOI}{10.5281/zenodo.25233726}
+\newcommand{\repourl}{\href{https://github.com/ArslanJajja1/stale-after-summary}{\mbox{\nolinkurl{github.com/ArslanJajja1/}}\allowbreak\mbox{\nolinkurl{stale-after-summary}}}}
+\newcommand{\dataurl}{\href{https://doi.org/10.5281/zenodo.25233726}{\mbox{\nolinkurl{https://doi.org/}}\allowbreak\mbox{\nolinkurl{10.5281/zenodo.25233726}}}}
 
 % Outcome labels used throughout the paper
 \newcommand{\lab}[1]{\textsc{#1}}
