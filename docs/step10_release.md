@@ -61,12 +61,12 @@ The script refuses to build if any file contains an API key or a local user path
 | File | Contents | SHA-256 |
 | --- | --- | --- |
 | `stale-after-summary-runs-v1.zip` | 16,189 files, 61.0 MB | `579f18bf3ef39e75b8868cbaecec5cef466cf877cc212ac59cd749466eb18af6` |
-| `stale-after-summary-arxiv.tar.gz` | 28 files, 0.13 MB | `e9308e51338843dd3ee1c4f4ae93c79881a7b94b1f9ddd8b40e315befe85cd46` |
+| `stale-after-summary-arxiv.tar.gz` | 28 files, 0.13 MB | `dbcc60aec7b1f2f3c05f5607ee02df18b126c1017bbe4c634a9a5dafbeafe733` |
 
-The arXiv package must be rebuilt once the Zenodo DOI replaces the placeholder.
+The arXiv package already contains the Zenodo DOI.
 
 ## Placeholders still to fill
 
-- `paper/main.tex`: `\zenodoDOI` is `10.5281/zenodo.XXXXXXX`.
-- `README.md`: `ZENODO_DOI` (twice).
+- ~~Zenodo DOI~~ filled in on 2026-12-15: `10.5281/zenodo.25233727` (paper footnote, README,
+  `CITATION.cff`).
 - `README.md` and `CITATION.cff`: the arXiv ID, once the paper is posted.

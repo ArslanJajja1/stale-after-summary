@@ -1080,9 +1080,11 @@ No API calls, no cost. Details: `docs/step10_release.md`.
   the appendix points to the released data. `\pdfsuppressptexinfo=-1` keeps the local file path
   out of the PDF; PDFs in earlier commits still contain it (only a Windows user and folder name;
   history not rewritten). Compiled: 23 pages, no errors, no overfull lines.
-- **arXiv:** `scripts/make_arxiv.py` builds `release/stale-after-summary-arxiv.tar.gz` (28 files)
-  (SHA-256 `e9308e51338843dd3ee1c4f4ae93c79881a7b94b1f9ddd8b40e315befe85cd46`) and test-compiles it
-  in an empty folder: OK, 23 pages. To rebuild after the DOI is filled in.
+- **arXiv:** `scripts/make_arxiv.py` builds `release/stale-after-summary-arxiv.tar.gz` (28 files,
+  with the DOI; SHA-256 `dbcc60aec7b1f2f3c05f5607ee02df18b126c1017bbe4c634a9a5dafbeafe733`) and
+  test-compiles it in an empty folder: OK, 23 pages.
+- **Zenodo:** the researcher published the archive on 2026-12-15, DOI `10.5281/zenodo.25233727`
+  (CC BY 4.0); it is now in the paper footnote, `README.md` and `CITATION.cff`.
 
-**Researcher to do:** reserve the Zenodo DOI and upload the zip (CC BY 4.0); check Meta's Muse
-Ember terms; post to arXiv (cs.CL). Then Claude fills in the DOI and arXiv ID.
+**Researcher to do:** check Meta's Muse Ember terms; post to arXiv (cs.CL). Then Claude adds the
+arXiv ID to `README.md` and `CITATION.cff`.

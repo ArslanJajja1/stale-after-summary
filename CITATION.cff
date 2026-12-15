@@ -10,6 +10,10 @@ authors:
     given-names: Anam
     affiliation: "FOIT, University of Central Punjab, Lahore, Pakistan"
 repository-code: "https://github.com/ArslanJajja1/stale-after-summary"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25233727"
+    description: "Model outputs and labels (Zenodo)"
 license: MIT
 date-released: "2026-12-15"
 keywords:
