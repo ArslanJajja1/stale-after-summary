@@ -12,31 +12,44 @@ domains. Production compaction often runs in coding agents, whose histories hold
 files; we do not test that setting.
 
 \paragraph{Prompts outside their tools.} We run production prompts with their tools' call
-procedures but outside the tools, at fixed compaction points and on models from other companies.
-Codex CLI and Gemini CLI also keep recent turns word for word, which we test only in an
-exploratory condition on 16 sessions. Our numbers therefore describe the prompts, not the
+procedures but outside the tools, at fixed compaction points and mostly on models from other
+companies. Codex CLI and Gemini CLI also keep recent turns word for word. In an exploratory
+condition on 16 sessions, this retained text raised the reader's accuracy on revised facts from
+77.7\% to 93.8\% with the Codex CLI prompt, but only from 75.4\% to 77.2\% with the Gemini CLI
+prompt (Appendix~\ref{app:results}). Our numbers therefore describe the prompts, not the
 products, and should not be read as a ranking of commercial tools.
 
 \paragraph{Models and time.} We test six models: five fast, low-cost models and one top-tier
-model, which runs only on 16 sessions with its own company's prompt. Models and production prompts change
-over time; we record the dated model versions and the prompt sources, but later versions may
-behave differently.
+model. Only the four core models cover all 96 test sessions; the other two run on 16, and the
+top-tier model only with its own company's prompt. That model kept 98.3\% of revised facts, so our
+failure rates may mainly describe fast, low-cost compactors run with little or no reasoning.
+Models and production prompts change over time; we record the dated model versions and the prompt
+sources, but later versions may behave differently.
 
 \paragraph{Measurement.} An LLM judge labels every summary and answer. It was validated against
 two sets of AI reference labels (Claude Opus 5.5 and Grok 4.7), not against human labels; its
 disagreements with them concern mostly reader answers about cancelled bookings and exceptions.
-One fixed reader answers all probes, so the reader-side results may differ for other models.
+One fixed reader answers every probe except the self-reading probes of H5, so the rate at which
+stale values are passed on may differ for other readers.
 
-\paragraph{Noise and sample sizes.} Each chain was compacted once in the main run. Repeating a
-compaction changes a fact's label in 23\% of cases (RQ5), so single chains are noisy and only
-pooled rates support conclusions. Results for a single model with a single prompt rest on fewer chains,
-and those of the top-tier model on 16 sessions. The three exploratory conditions, including the
-instruction-only prompt, run on 16 sessions only.
+\paragraph{Noise and sample sizes.} Each chain was compacted once in the main run. Across three
+repeats of the same compaction, a fact's label differs at least once in 23\% of cases (RQ5), so
+single chains are noisy and only pooled rates support conclusions. Results for a single model
+with a single prompt rest on fewer chains, and those of the extension models on 16 sessions. The
+three exploratory conditions, including the instruction-only prompt, run on 16 sessions only.
 
 \paragraph{Content filter.} Claude Haiku 5.5's content filter stopped the first call in 284 of its
 288 Gemini CLI rounds, and in 9 other summaries; 37 of its summaries are empty. As pre-registered,
 these summaries are scored as they are, so empty ones count as dropped. Without them, every
-confirmatory result keeps its direction and significance (Appendix~\ref{app:results}).
+confirmatory result keeps its direction and significance (Appendix~\ref{app:results}), but the
+Gemini CLI prompt's pooled rates change a lot, because these summaries cause most of its losses
+(Section~\ref{sec:model-prompt}).
+
+\paragraph{Mitigation prompts.} The ledger and the instruction-only prompt name the kinds of
+revision in our benchmark (changed, cancelled, made an exception to, limited). Both were written
+with this taxonomy in mind, so their gains may be smaller for revisions of other kinds. The ledger
+also asks for every fact the user stated, which may explain why its gain lies mostly in fewer
+omissions.
 
 \paragraph{Error analysis.} The error categories in Section~\ref{sec:analysis} come from a random
 sample of 60 errors, assigned with an AI assistant and checked by the authors. They describe

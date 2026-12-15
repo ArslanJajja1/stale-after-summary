@@ -131,13 +131,20 @@ def prompts(res) -> str:
         sbm = v["S"] + v["B"] + v["M"]
         rows.append(f"{PROMPT_NAMES[p]} & " + " & ".join(p1(v[x]) for x in S_LABELS) +
                     f" & {p1(sbm)} \\\\")
+        if p == "gemini_cli":  # nearly all of Claude Haiku's filtered summaries use this prompt
+            v = res["prevalence"]["by_prompt_nofilter"][p]
+            sbm = v["S"] + v["B"] + v["M"]
+            rows.append("\\quad without filtered$^{a}$ & " + " & ".join(p1(v[x]) for x in S_LABELS)
+                        + f" & {p1(sbm)} \\\\")
     return "\n".join([
         "\\begin{table}[t]", "\\centering", "\\small", "\\setlength{\\tabcolsep}{3.5pt}",
         "\\begin{tabular}{@{}l r r r r r r@{}}", "\\toprule",
         "Prompt & \\lab{c} & \\lab{s} & \\lab{b} & \\lab{m} & \\lab{d} & "
         "\\lab{s}+\\lab{b}+\\lab{m} \\\\", "\\midrule", *rows, "\\bottomrule", "\\end{tabular}",
         "\\caption{Labels of revised facts by prompt (\\%), all models and rounds. The last "
-        "column is the supersession error rate.}", "\\label{tab:prompts-labels}",
+        "column is the supersession error rate. $^{a}$Without the summaries in which Claude Haiku "
+        "5.5's content filter stopped a call (Section~\\ref{sec:model-prompt}).}",
+        "\\label{tab:prompts-labels}",
         "\\end{table}", ""])
 
 

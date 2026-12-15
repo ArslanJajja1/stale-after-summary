@@ -2,13 +2,14 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Compaction loses information, and it loses information that changed in a particular way. With
-repetition and position held equal, a revised fact is about nine points less likely than an
-unchanged one to reach the summary in its current form. Reversions and multi-step updates fare
-worst, and so do revisions whose original statement was already summarized. The losses grow with
-every round of compaction and are rarely repaired. They also matter downstream. A summary that
-drops a fact mostly leads to an honest ``I don't know'', but a summary that keeps the old value
-leads to a confident wrong answer in more than four cases out of five.
+The compactors we tested have limited supersession fidelity. With repetition and position held
+equal, a revised fact is about nine points less likely than an unchanged one to reach the summary
+in its current form. Reversions fare worst and exceptions next; reversions and multi-step updates
+are the revisions most often kept stale. Revisions whose original statement was already
+summarized also fare worse, mostly because the earlier summary had already lost that statement.
+The losses grow with every round of compaction and are rarely repaired. They also matter
+downstream. A summary that drops a fact mostly leads to an honest ``I don't know'', but a summary
+that keeps the old value leads to a confident wrong answer in more than four cases out of five.
 
 The loss is not inevitable. A ledger that states each fact's current form and records each
 change with the value it replaced keeps about 90\% of revised facts current over three rounds, at
@@ -17,6 +18,6 @@ exploratory comparison, a single sentence telling the compactor that changes mat
 well. Three lessons follow for those who build and evaluate compaction. Benchmarks should include
 information that changes, not only information that is stated once. Compaction prompts should
 say that a later statement replaces an earlier one and ask for the current version of anything
-the user changed. For facts that change several times, or across a compaction boundary, prompting
-alone may not be enough, and keeping revisions outside the summary is a natural next step. Our
-benchmark, code and all summaries and labels are released to support this work.
+the user changed. For facts that change more than once, prompting alone may not be enough, since
+even the ledger reverses some reversions; keeping revisions outside the summary is a natural next
+step. We release our benchmark and code to support this work.

@@ -219,6 +219,7 @@ def prevalence(S) -> dict:
     r1 = [r for r in S if r["round"] == 1 and r["group"] == "round1"]
     out = {"round1_by_group": {}, "round1_by_type": {}, "by_prompt": {}, "by_model": {},
            "by_model_prompt": {}, "by_round_prompt": {}, "c_rate_by_prompt": {},
+           "by_prompt_nofilter": {}, "by_round_prompt_nofilter": {},
            "c_rate_by_model": {}}
     for g, f in (("revised", lambda r: r["revised"]), ("R0r", lambda r: r["type"] == "R0r"),
                  ("R0", lambda r: r["type"] == "R0")):
@@ -234,6 +235,13 @@ def prevalence(S) -> dict:
         out["c_rate_by_prompt"][p] = rate_ci(rows, is_c)
         for k in (1, 2, 3):
             out["by_round_prompt"][f"{p}|{k}"] = rate_ci(
+                [r for r in rows if r["round"] == k and r["group"] == "round1"], is_c)
+    # descriptive check: the same without the summaries a content filter cut short (13.2 item 25(e))
+    for p in MAIN_PROMPTS:
+        rows = [r for r in rev if r["prompt"] == p and not r["filtered"]]
+        out["by_prompt_nofilter"][p] = dist(rows, S_LABELS)
+        for k in (1, 2, 3):
+            out["by_round_prompt_nofilter"][f"{p}|{k}"] = rate_ci(
                 [r for r in rows if r["round"] == k and r["group"] == "round1"], is_c)
     for m in sorted({r["model"] for r in rev}):
         rows = [r for r in rev if r["model"] == m]
@@ -494,6 +502,14 @@ def report(res) -> str:
           "", "Revised facts, all rounds, by prompt:", "",
           md_table(["Prompt", "n"] + list(S_LABELS),
                    [[k, v["n"]] + [pct(v[x]) for x in S_LABELS] for k, v in p["by_prompt"].items()]),
+          "", "Revised facts, all rounds, by prompt, without content-filtered summaries:", "",
+          md_table(["Prompt", "n"] + list(S_LABELS),
+                   [[k, v["n"]] + [pct(v[x]) for x in S_LABELS]
+                    for k, v in p["by_prompt_nofilter"].items()]),
+          "", "Revised round-1 facts kept current by round (all | without filtered): " + "; ".join(
+              f"{q} " + "/".join(pct(p["by_round_prompt"][f"{q}|{k}"]["rate"]) for k in (1, 2, 3))
+              + " | " + "/".join(pct(p["by_round_prompt_nofilter"][f"{q}|{k}"]["rate"])
+                                 for k in (1, 2, 3)) for q in MAIN_PROMPTS),
           "", "By model:", "",
           md_table(["Model", "n"] + list(S_LABELS),
                    [[k, v["n"]] + [pct(v[x]) for x in S_LABELS] for k, v in p["by_model"].items()]),

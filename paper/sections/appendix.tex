@@ -238,7 +238,7 @@ the checks below; they are not results of the study.
 Prompt & C & D & Reader correct \\
 \midrule
 Codex CLI & 0.75 & 0.17 & 0.76 \\
-Claude API & 0.77 & 0.16 & 0.77 \\
+Anthropic API & 0.77 & 0.16 & 0.77 \\
 Gemini CLI & 0.78 & 0.17 & 0.78 \\
 Length-matched control & 0.81 & 0.12 & 0.82 \\
 Generic & 0.82 & 0.09 & 0.84 \\
@@ -272,7 +272,7 @@ variation doubled, so the sample was not enlarged.
 \paragraph{Costs.} All calls went through OpenRouter on one fixed provider per model; prices,
 providers and model versions are recorded with every call. Development work before the main run
 (filler generation for all 120 sessions, provider checks, the judge validation and the pilot)
-cost \$9.58. The pilot's summaries cost 17\% more than our estimate, mostly from the extra length
+cost \$9.60. The pilot's summaries cost 17\% more than our estimate, mostly from the extra length
 requests of the control; reader and judge costs matched their estimates. With this correction,
 the planned extension (Gemini 3.8 Flash on every prompt and three top-tier models on their own
 prompts) would have brought the study to about \$196 against a budget of \$200. Before any test
