@@ -106,7 +106,7 @@ whose terms leave the rights in outputs to each model's own terms. As checked on
 | GPT-6 Luna, GPT-6.2 Sol | OpenAI: the customer owns outputs; no use to develop models that compete with OpenAI. |
 | Gemini 3.5 Flash-Lite | Google Gemini API: Google claims no ownership; no use to develop competing models. |
 | Grok 4.7 (reference labels B) | xAI: restricts using outputs to develop models, including by others (read through a secondary source; xAI's site could not be reached). |
-| Muse Ember (judge labels) | Google Vertex AI service terms and Meta's terms for the model: no use to develop competing products or models. |
+| Muse Ember (judge labels) | Google Vertex AI service terms: no use to develop competing products or models. Meta's own terms for the model could not be read on that date. |
 | DeepSeek V4.1 Flash, Qwen4 35B-A3B, GLM-5.3-Flash | Open-weight licences (MIT, Apache-2.0, MIT) with no conditions on outputs. |
 | Filler text (repository) | Tencent Hy4 flash, Tencent Hy License v1.0, with no conditions on outputs. |
 

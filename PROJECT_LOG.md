@@ -1059,7 +1059,7 @@ No API calls, no cost. Details: `docs/step10_release.md`.
   train on them (`README.md`, `data/README.md`, the data card). `CITATION.cff` added.
 - **Data release:** `scripts/package_release.py` builds the Zenodo archive
   `release/stale-after-summary-runs-v1.zip` (16,189 files, 61.0 MB, SHA-256
-  `d1c6d81270c758e73e419cab05ef805e49a1f692a43aabaeb4835e3fa4c24ccb`): `runs/experiment`,
+  `579f18bf3ef39e75b8868cbaecec5cef466cf877cc212ac59cd749466eb18af6`): `runs/experiment`,
   `runs/judge_validation`, `runs/step6_pilot`, `runs/spend.jsonl` and the data card
   `docs/DATA_RELEASE.md`. Not `runs/cache`. In the copy only: reference A's labeller name
   replaced, OpenRouter `generation_id` removed. The script refuses to build if keys or local

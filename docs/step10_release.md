@@ -60,7 +60,7 @@ The script refuses to build if any file contains an API key or a local user path
 
 | File | Contents | SHA-256 |
 | --- | --- | --- |
-| `stale-after-summary-runs-v1.zip` | 16,189 files, 61.0 MB | `d1c6d81270c758e73e419cab05ef805e49a1f692a43aabaeb4835e3fa4c24ccb` |
+| `stale-after-summary-runs-v1.zip` | 16,189 files, 61.0 MB | `579f18bf3ef39e75b8868cbaecec5cef466cf877cc212ac59cd749466eb18af6` |
 | `stale-after-summary-arxiv.tar.gz` | 28 files, 0.13 MB | `e9308e51338843dd3ee1c4f4ae93c79881a7b94b1f9ddd8b40e315befe85cd46` |
 
 The arXiv package must be rebuilt once the Zenodo DOI replaces the placeholder.
