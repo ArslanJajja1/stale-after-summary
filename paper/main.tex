@@ -1,3 +1,4 @@
+\pdfoutput=1
 % Stale After Summary -- main paper file (ACL format)
 % Build: latexmk -pdf main.tex
 \documentclass[11pt]{article}
@@ -12,7 +13,6 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype}
-% \usepackage{inconsolata} % not installed here; ACL template default
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -20,14 +20,12 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{xurl}
+\hypersetup{pdftitle={Stale After Summary: Do LLM Context Compactors Keep Track of What Is Still True?},
+  pdfauthor={Muhammad Arslan Haroon and Anam Mustaqeem}}
 
-% Draft helpers: notes are shown in red and removed before submission.
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-\newcommand{\draftnote}[1]{\textcolor{blue}{[Note: #1]}}
-
-% Where the code and the run outputs live
+% Where the code and the run outputs live (the Zenodo DOI covers all versions of the archive)
 \newcommand{\repourl}{\url{https://github.com/ArslanJajja1/stale-after-summary}}
-\newcommand{\zenodoDOI}{10.5281/zenodo.25233727}
+\newcommand{\zenodoDOI}{10.5281/zenodo.25233726}
 
 % Outcome labels used throughout the paper
 \newcommand{\lab}[1]{\textsc{#1}}

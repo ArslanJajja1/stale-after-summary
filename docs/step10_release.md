@@ -1,18 +1,21 @@
 # Step 10: release notes (2026-12-15)
 
-No API calls, no cost.
+No API calls, no cost. Senior review and responses: `docs/step10_review.md`.
 
 ## Decisions
 
 | Question | Choice | Who |
 | --- | --- | --- |
-| Code licence | MIT (`LICENSE`) | researcher |
+| Code licence | MIT (`LICENSE`, code only) | researcher |
 | Where the run data go | Zenodo (DOI, versioned, 50 GB limit) | researcher |
-| What goes there | Processed outputs: `runs/experiment`, `runs/judge_validation`, `runs/step6_pilot`, `runs/spend.jsonl`. Not `runs/cache` (2.6 GB of raw responses). | researcher |
+| What goes there | Processed outputs: `runs/experiment`, `runs/judge_validation`, `runs/step6_pilot`, `runs/step6_length`, `runs/checks`, `runs/spend.jsonl`. Not `runs/cache` (2.6 GB of raw responses). | researcher (v1); `step6_length` and `checks` added in v2 after the review |
 | Data licence | CC BY 4.0, "to the extent the authors hold rights", plus a notice on provider terms | Claude |
+| Reference B (Grok) labels | Released | researcher |
+| DOI cited in the paper | Zenodo's all-versions DOI `10.5281/zenodo.25233726` (v1 alone: `10.5281/zenodo.25233727`) | Claude, after the review |
 
-The benchmark itself (`data/`) is already in the repository; its README now carries the licence
-note too.
+The benchmark itself (`data/`) is in the repository; its README carries the licence note too.
+The production prompts in `prompts/production/` keep their own licences; the licence texts and
+upstream notices are in `prompts/production/LICENSES/`.
 
 ## Provider terms (checked 2026-12-15; a provider-level reading, not legal advice)
 
@@ -29,44 +32,55 @@ note too.
   card lists xAI's terms with the others.
 - **Meta Muse Ember via Google Vertex (the judge):** the terms could not be read (HTTP 500, model
   card behind a login). **To check by hand.**
+- Hosting providers' own terms (Together, DeepInfra, Prime Intellect, Fireworks, Google AI Studio,
+  Google Vertex) were not assessed; the data card says so.
 
 ## What the release copy changes (the repository files are untouched)
 
-`scripts/package_release.py` builds `release/stale-after-summary-runs-v1.zip` and, in the copy only:
-- sets reference A's `labeler` field to "researcher, entering labels made with Claude Opus 5.5
-  (reference A)", which removes a personal name;
+`scripts/package_release.py` builds `release/stale-after-summary-runs-v2.zip`, with every folder
+named as under `runs/`, and, in the copy only:
+- sets reference A's `labeler` field and the `who` field of all 208 labels to "researcher,
+  entering labels made with Claude Opus 5.5 (reference A)", which removes a personal name (v1
+  missed the `who` fields);
 - drops `generation_id` from every line of `spend.jsonl` (OpenRouter account identifiers);
 - writes `MANIFEST.sha256` and uses fixed timestamps, so the same files always give the same zip.
 
-The script refuses to build if any file contains an API key or a local user path.
+The script refuses to build if any file contains an API key, a local user path, an OpenRouter
+generation ID, or (outside the data card) an author's name.
 
 ## Checks
 
-- **Secrets and paths:** no API keys and no local paths in the released folders. The only
-  "Authorization" hit is a word in one of Qwen's garbled summaries.
-- **Fresh-clone reproduction** (new clone, new virtual environment, Python 3.14, data unzipped
-  into `runs/experiment`): the 3 analysis CSVs and `results.json` (`22d9affd…`) are byte-identical
-  to the released ones; all 8 tables are identical apart from line endings; the 3 figure PDFs
-  differ only in their creation dates; the PNGs are identical; 144 tests pass.
+- **Secrets, paths and names:** none in the released folders (the script's scan, plus the
+  reviewer's wider scan of v1). The only "Authorization" hit is a word in one of Qwen's garbled
+  summaries.
+- **Fresh-clone reproduction of v1** (new clone, new virtual environment, Python 3.14): the 3
+  analysis CSVs and `results.json` (`22d9affd…`) are byte-identical to the released ones; all 8
+  tables are identical apart from line endings; the 3 figure PDFs differ only in their creation
+  dates; the PNGs are identical; 144 tests pass. The reviewer repeated this independently.
+- **Fresh-clone reproduction of v2** (archive moved into `runs/` as the README says):
+  `results.json` again `22d9affd…`; `analyze_judge_validation.py` (Table 10),
+  `score_results.py --out step6_pilot` (Table 11) and `power_analysis.py --out step6_pilot`
+  (Appendix D) give files byte-identical to the released ones.
 - **Paper PDF:** pdfTeX used to embed the full local path of `main.tex`; `\pdfsuppressptexinfo=-1`
-  removes it (0 hits now). PDFs from earlier commits, which are public in the git history, still
-  contain `C:/Users/<windows user>/Documents/Research/...`. This shows only a Windows user name and
-  folder name; the history was not rewritten.
+  removes it (0 hits now). The git history is public and still holds the local Windows path
+  (`C:/Users/<windows user>/...`) in old `paper/main.pdf` versions and in two old versions each of
+  `PROJECT_LOG.md` and `docs/RUNNING_ON_WINDOWS.md`. No current file has it. It shows only a
+  Windows user name and folder name; the history was not rewritten.
 - **arXiv package:** `scripts/make_arxiv.py` packs only the files the paper uses (with `main.bbl`,
-  checked to be newer than `refs.bib`) and test-compiles them in an empty folder: OK, 23 pages,
-  no errors, no undefined references.
+  checked to be newer than `refs.bib`) and test-compiles them three times in an empty folder: OK,
+  24 pages, no errors, no undefined references, no rerun warning. The archive is byte-identical on
+  every build.
 
 ## Packages (in `release/`, not in git)
 
 | File | Contents | SHA-256 |
 | --- | --- | --- |
-| `stale-after-summary-runs-v1.zip` | 16,189 files, 61.0 MB | `579f18bf3ef39e75b8868cbaecec5cef466cf877cc212ac59cd749466eb18af6` |
-| `stale-after-summary-arxiv.tar.gz` | 28 files, 0.13 MB | `a5d5557d012134a7038e2361a2d5d6dbd96467e422b74f36881ed0b723c4ce16` |
+| `stale-after-summary-runs-v1.zip` (Zenodo v1, superseded) | 16,189 files, 61.0 MB | `579f18bf3ef39e75b8868cbaecec5cef466cf877cc212ac59cd749466eb18af6` |
+| `stale-after-summary-runs-v2.zip` (for Zenodo v2) | 16,343 files, 61.6 MB | `66a953442596e17412452596fc6bbe9c321d96f30877fe7463cf9fad748076e5` |
+| `stale-after-summary-arxiv.tar.gz` | 28 files, 0.13 MB | `91766a62aaf67abf16b280ebeb25611eaed62b4112a2a0d3eb838fd810186056` |
 
-The arXiv package already contains the Zenodo DOI.
+## Still to do
 
-## Placeholders still to fill
-
-- ~~Zenodo DOI~~ filled in on 2026-12-15: `10.5281/zenodo.25233727` (paper footnote, README,
-  `CITATION.cff`).
-- `README.md` and `CITATION.cff`: the arXiv ID, once the paper is posted.
+- Researcher: publish v2 as a new version of the Zenodo record, with both authors; check Meta's
+  terms; create the GitHub release `v1.0` after the merge; post to arXiv.
+- Claude: add the arXiv ID to `README.md` and `CITATION.cff` once the paper is posted.

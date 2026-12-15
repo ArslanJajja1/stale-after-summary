@@ -1075,8 +1075,7 @@ No API calls, no cost. Details: `docs/step10_release.md`.
   144 tests pass.
 - **README** rewritten: results, layout, free reproduction, paid rerun commands, licences, AI
   assistant disclosure, citation.
-- **Paper:** availability footnote in the Introduction (`\repourl`, `\zenodoDOI`, the DOI still a
-  placeholder); Ethics says outputs may remain under provider terms;
+- **Paper:** availability footnote in the Introduction (`\repourl`, `\zenodoDOI`); Ethics says outputs may remain under provider terms;
   the appendix points to the released data. `\pdfsuppressptexinfo=-1` keeps the local file path
   out of the PDF; PDFs in earlier commits still contain it (only a Windows user and folder name;
   history not rewritten). Compiled: 23 pages, no errors, no overfull lines.
@@ -1088,5 +1087,30 @@ No API calls, no cost. Details: `docs/step10_release.md`.
 - **Abstract:** last sentence now "We release the benchmark, code and data." ("then" dropped to stay
   at 200 words).
 
-**Researcher to do:** check Meta's Muse Ember terms; post to arXiv (cs.CL). Then Claude adds the
+**Senior review (2026-12-15):** `docs/step10_review.md`, by an independent reviewer agent acting
+as artifact reviewer; every finding was rechecked before it was acted on, and all were confirmed.
+Three must-fix issues:
+- **Zenodo v1 still names the researcher in every reference-A label** (`"who"` field, 208
+  labels; v1 replaced only the file header). Fixed in `package_release.py`, whose scan now also
+  stops on authors' names and generation IDs. New archive
+  `release/stale-after-summary-runs-v2.zip` (16,343 files, 61.6 MB, SHA-256
+  `66a953442596e17412452596fc6bbe9c321d96f30877fe7463cf9fad748076e5`), to be published as a new
+  version of the Zenodo record. The paper, README and `CITATION.cff` now cite Zenodo's
+  all-versions DOI `10.5281/zenodo.25233726`.
+- **The Zenodo record lists only one author.** The researcher adds Anam Mustaqeem with v2.
+- **`main` does not carry the release yet.** Merge at approval, before posting to arXiv.
+Also fixed: v2 adds `step6_length/` (Appendix B item 9) and `checks/` and keeps every folder's
+`runs/` name; README and data card give working commands (venv activated) for all tables,
+including Tables 10 and 11 and the power analysis, verified byte-identical in a fresh clone;
+`requirements-lock.txt` and tool versions; "one fixed provider per model" corrected (the filler
+was routed across four hosts on 10 December) in Appendix D and the data card; licence texts and
+upstream notices for the production prompts (`prompts/production/LICENSES/`); Conclusion and
+Introduction wording on what is released, and an "Availability" paragraph in the Ethics
+Statement; release `v1.0` cited; `\pdfoutput=1`, PDF title and author, draft macros and workflow
+comments removed from the arXiv source; `make_arxiv.py` now byte-identical on every build (three
+passes, rerun check). The paper compiles to 24 pages, no errors, no overfull lines; arXiv package
+SHA-256 `91766a62aaf67abf16b280ebeb25611eaed62b4112a2a0d3eb838fd810186056`; 144 tests pass.
+
+**Researcher to do:** publish Zenodo v2 (both authors); check Meta's Muse Ember terms; after
+approval and merge, create the GitHub release `v1.0`; post to arXiv (cs.CL). Then Claude adds the
 arXiv ID to `README.md` and `CITATION.cff`.

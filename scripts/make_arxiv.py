@@ -1,16 +1,19 @@
 """Build the arXiv source package (Step 10) and check that it compiles on its own.
 
-Free. Copies what the paper needs into release/arxiv/ and packs it as
-release/stale-after-summary-arxiv.tar.gz: main.tex, sections/, tables/, the four figure PDFs,
-the ACL style files and main.bbl (arXiv does not run BibTeX, so the bibliography is sent
-ready-made). Then it compiles the copy twice with pdflatex in a temporary folder and reports
-the page count, so a missing file shows up here and not on arXiv.
+Free. Packs what the paper needs as release/stale-after-summary-arxiv.tar.gz: main.tex,
+sections/, tables/, the four figure PDFs, the ACL style files and main.bbl (arXiv does not run
+BibTeX, so the bibliography is sent ready-made). Then it unpacks the archive in a temporary
+folder, compiles it three times with pdflatex and reports the page count, so a missing file
+shows up here and not on arXiv. Fixed time stamps (tar and gzip headers) make the archive the
+same on every build of the same files.
 
     cd paper && latexmk -pdf main.tex        # first, so that main.bbl is current
     python scripts/make_arxiv.py
 """
 from __future__ import annotations
 
+import gzip
+import io
 import re
 import shutil
 import subprocess
@@ -57,26 +60,32 @@ def main() -> None:
         info.mtime = STAMP
         return info
 
-    with tarfile.open(tgz, "w:gz") as tar:
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as tar:
         for p in files:
             tar.add(p, arcname=p.relative_to(PAPER).as_posix(), filter=clean)
+    with open(tgz, "wb") as fh:  # no file name and a fixed time in the gzip header
+        with gzip.GzipFile(filename="", mode="wb", fileobj=fh, mtime=STAMP) as gz:
+            gz.write(buf.getvalue())
     with tempfile.TemporaryDirectory() as tmp:
         with tarfile.open(tgz) as tar:
             tar.extractall(tmp, filter="data")
-        for _ in range(2):
+        for _ in range(3):
             r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "main.tex"], cwd=tmp,
                                capture_output=True, text=True, encoding="utf-8",
                                errors="replace")
         log = (Path(tmp) / "main.log").read_text(encoding="utf-8", errors="replace")
         errors = [line for line in log.splitlines() if line.startswith("!")]
-        undefined = "undefined" in log and "There were undefined" in log
+        undefined = "There were undefined" in log
+        rerun = "Rerun to get" in log or "may have changed. Rerun" in log
         built = Path(tmp, "main.pdf").exists()
         n = pages(log)
     print(f"{tgz.relative_to(ROOT).as_posix()}: {len(files)} files, "
           f"{tgz.stat().st_size / 1e6:.2f} MB")
     print(f"test build: {'ok' if built and not errors else 'FAILED'}, {n} pages, "
-          f"errors {len(errors)}, undefined references {'yes' if undefined else 'no'}")
-    if errors or not built or undefined:
+          f"errors {len(errors)}, undefined references {'yes' if undefined else 'no'}, "
+          f"rerun needed {'yes' if rerun else 'no'}")
+    if errors or not built or undefined or rerun:
         raise SystemExit("\n".join(errors[:10]) or "build failed")
 
 

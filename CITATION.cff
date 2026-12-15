@@ -12,9 +12,11 @@ authors:
 repository-code: "https://github.com/ArslanJajja1/stale-after-summary"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25233727"
-    description: "Model outputs and labels (Zenodo)"
-license: MIT
+    value: "10.5281/zenodo.25233726"
+    description: "Model outputs and labels (Zenodo, all versions)"
+license:
+  - MIT
+  - CC-BY-4.0
 date-released: "2026-12-15"
 keywords:
   - context compaction
@@ -31,4 +33,5 @@ preferred-citation:
     - family-names: Mustaqeem
       given-names: Anam
   year: 2026
+  url: "https://github.com/ArslanJajja1/stale-after-summary"
   notes: "Preprint. The arXiv identifier is added once the paper is posted."

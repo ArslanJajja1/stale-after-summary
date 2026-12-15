@@ -1,5 +1,5 @@
 % ---------------------------------------------------------------
-% Appendix  (Appendix A drafted in Step 1, revised after internal review)
+% Appendix
 % ---------------------------------------------------------------
 \section{Pre-registered Hypotheses and Definitions}
 \label{app:prereg}
@@ -269,8 +269,10 @@ sessions, replicates counted as no extra information, and a logistic test with s
 clustered by session. Power at $p < 0.05/7$ was 1.00 for H1, H2 and H7, and at least 0.92 with the
 variation doubled, so the sample was not enlarged.
 
-\paragraph{Costs.} All calls went through OpenRouter on one fixed provider per model; prices,
-providers and model versions are recorded with every call. Development work before the main run
+\paragraph{Costs.} All calls went through OpenRouter. From the judge validation on, every model was
+served by one fixed provider; OpenRouter routed the filler generation and some provider checks
+across hosts. The provider, the model ID served and the price are recorded with every call, and
+the dated model versions were checked before each run. Development work before the main run
 (filler generation for all 120 sessions, provider checks, the judge validation and the pilot)
 cost \$9.60. The pilot's summaries cost 17\% more than our estimate, mostly from the extra length
 requests of the control; reader and judge costs matched their estimates. With this correction,
