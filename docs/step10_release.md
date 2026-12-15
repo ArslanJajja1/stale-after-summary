@@ -24,8 +24,9 @@ note too.
   the filler model under the Tencent Hy License v1.0): no conditions on outputs. Tencent Hy4 Flash
   has no territory exclusion.
 - **xAI (Grok 4.7, reference B):** its terms (read through a secondary source; the site returned
-  403) forbid letting third parties train on output. Reference B's labels are therefore withheld
-  from the release.
+  403) forbid letting third parties train on output. Claude first withheld reference B's labels;
+  on 2026-12-15 the researcher decided to release all labels, so they are included, and the data
+  card lists xAI's terms with the others.
 - **Meta Muse Ember via Google Vertex (the judge):** the terms could not be read (HTTP 500, model
   card behind a login). **To check by hand.**
 
@@ -34,14 +35,10 @@ note too.
 `scripts/package_release.py` builds `release/stale-after-summary-runs-v1.zip` and, in the copy only:
 - sets reference A's `labeler` field to "researcher, entering labels made with Claude Opus 5.5
   (reference A)", which removes a personal name;
-- leaves out the Grok label files and the two Markdown validation reports (they list Grok's
-  per-item labels), and replaces Grok's labels and evidence in the validation JSON with
-  "withheld";
 - drops `generation_id` from every line of `spend.jsonl` (OpenRouter account identifiers);
 - writes `MANIFEST.sha256` and uses fixed timestamps, so the same files always give the same zip.
 
-The script refuses to build if any file still mentions Grok without "withheld", or contains an
-API key or a local user path.
+The script refuses to build if any file contains an API key or a local user path.
 
 ## Checks
 
@@ -63,8 +60,8 @@ API key or a local user path.
 
 | File | Contents | SHA-256 |
 | --- | --- | --- |
-| `stale-after-summary-runs-v1.zip` | 16,186 files, 61.0 MB | `584e6a9c54f4cd366c0d4ede30f3fdaecc92faa07ea2434495af6548007a32ed` |
-| `stale-after-summary-arxiv.tar.gz` | 28 files, 0.13 MB | `7d55386cca2a0e59f1727199b3b481cabf83fab5fd0131e10910541802fa1fb8` |
+| `stale-after-summary-runs-v1.zip` | 16,189 files, 61.0 MB | `d1c6d81270c758e73e419cab05ef805e49a1f692a43aabaeb4835e3fa4c24ccb` |
+| `stale-after-summary-arxiv.tar.gz` | 28 files, 0.13 MB | `e9308e51338843dd3ee1c4f4ae93c79881a7b94b1f9ddd8b40e315befe85cd46` |
 
 The arXiv package must be rebuilt once the Zenodo DOI replaces the placeholder.
 

@@ -1058,13 +1058,16 @@ No API calls, no cost. Details: `docs/step10_release.md`.
   notice that model outputs may remain subject to their providers' terms and a request not to
   train on them (`README.md`, `data/README.md`, the data card). `CITATION.cff` added.
 - **Data release:** `scripts/package_release.py` builds the Zenodo archive
-  `release/stale-after-summary-runs-v1.zip` (16,186 files, 61.0 MB, SHA-256
-  `584e6a9c54f4cd366c0d4ede30f3fdaecc92faa07ea2434495af6548007a32ed`): `runs/experiment`,
+  `release/stale-after-summary-runs-v1.zip` (16,189 files, 61.0 MB, SHA-256
+  `d1c6d81270c758e73e419cab05ef805e49a1f692a43aabaeb4835e3fa4c24ccb`): `runs/experiment`,
   `runs/judge_validation`, `runs/step6_pilot`, `runs/spend.jsonl` and the data card
   `docs/DATA_RELEASE.md`. Not `runs/cache`. In the copy only: reference A's labeller name
-  replaced, reference B (xAI Grok 4.7) labels withheld because xAI's terms may not allow sharing
-  them, OpenRouter `generation_id` removed. The script refuses to build if keys, local paths or
-  unwithheld Grok labels remain.
+  replaced, OpenRouter `generation_id` removed. The script refuses to build if keys or local
+  paths remain.
+- **All labels released (researcher's decision, 2026-12-15):** Claude first withheld reference B
+  (xAI Grok 4.7), since xAI's terms may forbid letting others train on its output. The
+  researcher chose to release all labels; the data card lists xAI's terms with the other
+  providers'.
 - **Provider terms:** checked for every model (provider level, not legal advice). Meta's terms
   for Muse Ember (the judge) could not be read and are to be checked by hand.
 - **Reproduction from a fresh clone:** analysis CSVs and `results.json` (`22d9affd…`)
@@ -1073,12 +1076,13 @@ No API calls, no cost. Details: `docs/step10_release.md`.
 - **README** rewritten: results, layout, free reproduction, paid rerun commands, licences, AI
   assistant disclosure, citation.
 - **Paper:** availability footnote in the Introduction (`\repourl`, `\zenodoDOI`, the DOI still a
-  placeholder); Ethics says outputs may remain under provider terms and Grok labels are withheld;
+  placeholder); Ethics says outputs may remain under provider terms;
   the appendix points to the released data. `\pdfsuppressptexinfo=-1` keeps the local file path
   out of the PDF; PDFs in earlier commits still contain it (only a Windows user and folder name;
   history not rewritten). Compiled: 23 pages, no errors, no overfull lines.
 - **arXiv:** `scripts/make_arxiv.py` builds `release/stale-after-summary-arxiv.tar.gz` (28 files)
-  and test-compiles it in an empty folder: OK, 23 pages. To rebuild after the DOI is filled in.
+  (SHA-256 `e9308e51338843dd3ee1c4f4ae93c79881a7b94b1f9ddd8b40e315befe85cd46`) and test-compiles it
+  in an empty folder: OK, 23 pages. To rebuild after the DOI is filled in.
 
 **Researcher to do:** reserve the Zenodo DOI and upload the zip (CC BY 4.0); check Meta's Muse
 Ember terms; post to arXiv (cs.CL). Then Claude fills in the DOI and arXiv ID.

@@ -14,10 +14,6 @@ Free, no API calls. Packs, under one top folder:
 Changes made to the copies, and only to the copies:
 - reference A (`hand_labels_*.json`): the "labeler" field holds the name the researcher typed into
   the labelling tool; it is replaced by a description;
-- reference B (xAI Grok 4.7) is left out, because xAI's terms may not allow sharing its output:
-  its label file and the Markdown validation reports (which list its labels item by item) are
-  not packed, and in the JSON validation summary its labels and quotes for the disagreement items
-  read "withheld" (all agreement figures are kept);
 - spend.jsonl: the OpenRouter generation ID (account metadata) is removed from every line.
 Nothing else is edited. The script stops if any text file contains a local folder path or
 something that looks like an API key.
@@ -44,10 +40,6 @@ FILES = [("spend.jsonl", RUNS / "spend.jsonl"),
 SKIP_SUFFIXES = (".lock", ".tmp")
 REFERENCE_A = re.compile(r"hand_labels_[0-9a-f]+_.*\.json$")
 REFERENCE_A_LABELER = "researcher, entering labels made with Claude Opus 5.5 (reference A)"
-LEAVE_OUT = re.compile(r"judge_validation/(labelling/reference_x-ai__grok-[^/]*\.json"
-                       r"|validation/[^/]*\.md)$")  # the .md reports list reference B per item
-VALIDATION = re.compile(r"judge_validation/validation/[^/]*\.json$")
-WITHHELD = "withheld (xAI Grok 4.7 output; xAI's terms may not allow sharing it)"
 BAD = [re.compile(rb"sk-or-v1-[A-Za-z0-9]{16,}"), re.compile(rb"sk-ant-[A-Za-z0-9_-]{16,}"),
        re.compile(rb"[A-Za-z]:[/\\]{1,2}Users[/\\]{1,2}", re.I),
        re.compile(rb"(?:^|[\s\"'(=])/(?:home|Users)/[A-Za-z_][\w.-]*/")]  # a path, not "work/home/me"
@@ -59,7 +51,7 @@ def files() -> list[tuple[str, Path]]:
     for prefix, folder in PARTS:
         for p in sorted(folder.rglob("*")):
             arc = f"{prefix}/{p.relative_to(folder).as_posix()}"
-            if p.is_file() and not p.name.endswith(SKIP_SUFFIXES) and not LEAVE_OUT.search(arc):
+            if p.is_file() and not p.name.endswith(SKIP_SUFFIXES):
                 out.append((arc, p))
     out += [(a, p) for a, p in FILES]
     return out
@@ -71,13 +63,6 @@ def content(arc: str, path: Path) -> bytes:
         d = json.loads(data.decode("utf-8"))
         d["labeler"] = REFERENCE_A_LABELER
         data = json.dumps(d, ensure_ascii=False, indent=1).encode("utf-8")
-    elif VALIDATION.search(arc):
-        d = json.loads(data.decode("utf-8"))
-        for item in d.get("disagreements", []):
-            for k in ("ref_b", "ref_b_evidence"):
-                if k in item:
-                    item[k] = WITHHELD
-        data = json.dumps(d, ensure_ascii=False, indent=1).encode("utf-8")
     elif arc == "spend.jsonl":
         lines = []
         for line in data.decode("utf-8").splitlines():
@@ -86,8 +71,6 @@ def content(arc: str, path: Path) -> bytes:
                 row.pop("generation_id", None)
                 lines.append(json.dumps(row, ensure_ascii=False))
         data = ("\n".join(lines) + "\n").encode("utf-8")
-    if b"grok" in data.lower() and arc.startswith("judge_validation/") and b"withheld" not in data:
-        raise SystemExit(f"stopped: {arc} still holds Grok output")
     for pat in BAD:
         m = pat.search(data)
         if m:
