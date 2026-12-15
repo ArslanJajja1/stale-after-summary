@@ -56,15 +56,17 @@ generation ID, or (outside the data card) an author's name.
 - **Fresh-clone reproduction of v1** (new clone, new virtual environment, Python 3.14): the 3
   analysis CSVs and `results.json` (`22d9affd…`) are byte-identical to the released ones; all 8
   tables are identical apart from line endings; the 3 figure PDFs differ only in their creation
-  dates; the PNGs are identical; 144 tests pass. The reviewer repeated this independently.
+  dates; the PNGs are identical; 144 tests pass. The reviewer repeated this independently and
+  also refitted the R models (default mode, R 4.6.2, lme4 2.1.0, 66 minutes):
+  `hypothesis_tests.csv` and `main_model.csv` came out byte-identical.
 - **Fresh-clone reproduction of v2** (archive moved into `runs/` as the README says):
   `results.json` again `22d9affd…`; `analyze_judge_validation.py` (Table 10),
   `score_results.py --out step6_pilot` (Table 11) and `power_analysis.py --out step6_pilot`
   (Appendix D) give files byte-identical to the released ones.
 - **Paper PDF:** pdfTeX used to embed the full local path of `main.tex`; `\pdfsuppressptexinfo=-1`
   removes it (0 hits now). The git history is public and still holds the local Windows path
-  (`C:/Users/<windows user>/...`) in old `paper/main.pdf` versions and in two old versions each of
-  `PROJECT_LOG.md` and `docs/RUNNING_ON_WINDOWS.md`. No current file has it. It shows only a
+  (`C:/Users/<windows user>/...`) in 13 old versions of `paper/main.pdf`, 18 of `PROJECT_LOG.md`
+  and 3 of `docs/RUNNING_ON_WINDOWS.md`. No current file has it. It shows only a
   Windows user name and folder name; the history was not rewritten.
 - **arXiv package:** `scripts/make_arxiv.py` packs only the files the paper uses (with `main.bbl`,
   checked to be newer than `refs.bib`) and test-compiles them three times in an empty folder: OK,

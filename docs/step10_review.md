@@ -366,4 +366,4 @@ and in the v2 archive unless marked otherwise.
 | Minor 12 | Fixed with M1. |
 | Minor 13 | **Researcher:** use "FOIT, University of Central Punjab, Lahore, Pakistan" on Zenodo. |
 | Minor 14, 15 | Fixed: filler version "not pinned (alias only)"; "Hy4 Flash". No licence URL added: the reviewer's link is for Hy4-base, not the Hy4 Flash model we used. |
-| Minor 16 history | Confirmed (2 old versions each of `PROJECT_LOG.md` and `docs/RUNNING_ON_WINDOWS.md`, plus old PDFs). Notes corrected; history not rewritten. |
+| Minor 16 history | Confirmed: 18 old versions of `PROJECT_LOG.md`, 3 of `docs/RUNNING_ON_WINDOWS.md` and 13 of `paper/main.pdf` hold the path; no current file does. Notes corrected; history not rewritten. |

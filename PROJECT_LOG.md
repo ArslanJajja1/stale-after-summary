@@ -1077,8 +1077,9 @@ No API calls, no cost. Details: `docs/step10_release.md`.
   assistant disclosure, citation.
 - **Paper:** availability footnote in the Introduction (`\repourl`, `\zenodoDOI`); Ethics says outputs may remain under provider terms;
   the appendix points to the released data. `\pdfsuppressptexinfo=-1` keeps the local file path
-  out of the PDF; PDFs in earlier commits still contain it (only a Windows user and folder name;
-  history not rewritten). Compiled: 23 pages, no errors, no overfull lines.
+  out of the PDF. Old versions in the public git history still contain it (13 of `main.pdf`, 18 of
+  this log, 3 of `docs/RUNNING_ON_WINDOWS.md`; only a Windows user and folder name; history not
+  rewritten). Compiled: 23 pages, no errors, no overfull lines.
 - **arXiv:** `scripts/make_arxiv.py` builds `release/stale-after-summary-arxiv.tar.gz` (28 files,
   with the DOI; SHA-256 `a5d5557d012134a7038e2361a2d5d6dbd96467e422b74f36881ed0b723c4ce16`) and
   test-compiles it in an empty folder: OK, 23 pages.
@@ -1108,7 +1109,8 @@ upstream notices for the production prompts (`prompts/production/LICENSES/`); Co
 Introduction wording on what is released, and an "Availability" paragraph in the Ethics
 Statement; release `v1.0` cited; `\pdfoutput=1`, PDF title and author, draft macros and workflow
 comments removed from the arXiv source; `make_arxiv.py` now byte-identical on every build (three
-passes, rerun check). The paper compiles to 24 pages, no errors, no overfull lines; arXiv package
+passes, rerun check). The reviewer's R refit (default mode, 66 minutes) reproduced
+`hypothesis_tests.csv` and `main_model.csv` byte-identically. The paper compiles to 24 pages, no errors, no overfull lines; arXiv package
 SHA-256 `91766a62aaf67abf16b280ebeb25611eaed62b4112a2a0d3eb838fd810186056`; 144 tests pass.
 
 **Researcher to do:** publish Zenodo v2 (both authors); check Meta's Muse Ember terms; after
