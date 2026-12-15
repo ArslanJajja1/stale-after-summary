@@ -16,7 +16,7 @@ section.
 | 7 | Full experiments ($53.45) | Appendix: costs; Setup | **Approved 2026-12-14** (tag `step-7-approved`) |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | **Approved 2026-12-15** (tag `step-8-approved`) |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | **Approved 2026-12-15** (tag `step-9-approved`) |
-| 10 | Release | Reproducibility; README; arXiv | Not started |
+| 10 | Release | Reproducibility; README; arXiv | In review (branch `step-10`) |
 
 ## Budget
 
@@ -1049,3 +1049,36 @@ log-only commit right after the merge), from GitHub.
 redistributing outputs; choose a licence for code and data; decide where the run data go
 (`runs/experiment` 227 MB, `runs/cache` 2.6 GB: too big for GitHub, so e.g. Zenodo or Hugging
 Face); README and reproducibility instructions; final PDF for arXiv. No paid runs.
+
+## Step 10: release (started 2026-12-15, branch `step-10`)
+
+No API calls, no cost. Details: `docs/step10_release.md`.
+
+- **Licences:** code MIT (`LICENSE`); data CC BY 4.0 to the extent the authors hold rights, with a
+  notice that model outputs may remain subject to their providers' terms and a request not to
+  train on them (`README.md`, `data/README.md`, the data card). `CITATION.cff` added.
+- **Data release:** `scripts/package_release.py` builds the Zenodo archive
+  `release/stale-after-summary-runs-v1.zip` (16,186 files, 61.0 MB, SHA-256
+  `584e6a9c54f4cd366c0d4ede30f3fdaecc92faa07ea2434495af6548007a32ed`): `runs/experiment`,
+  `runs/judge_validation`, `runs/step6_pilot`, `runs/spend.jsonl` and the data card
+  `docs/DATA_RELEASE.md`. Not `runs/cache`. In the copy only: reference A's labeller name
+  replaced, reference B (xAI Grok 4.7) labels withheld because xAI's terms may not allow sharing
+  them, OpenRouter `generation_id` removed. The script refuses to build if keys, local paths or
+  unwithheld Grok labels remain.
+- **Provider terms:** checked for every model (provider level, not legal advice). Meta's terms
+  for Muse Ember (the judge) could not be read and are to be checked by hand.
+- **Reproduction from a fresh clone:** analysis CSVs and `results.json` (`22d9affd…`)
+  byte-identical, tables identical apart from line endings, figures identical apart from dates;
+  144 tests pass.
+- **README** rewritten: results, layout, free reproduction, paid rerun commands, licences, AI
+  assistant disclosure, citation.
+- **Paper:** availability footnote in the Introduction (`\repourl`, `\zenodoDOI`, the DOI still a
+  placeholder); Ethics says outputs may remain under provider terms and Grok labels are withheld;
+  the appendix points to the released data. `\pdfsuppressptexinfo=-1` keeps the local file path
+  out of the PDF; PDFs in earlier commits still contain it (only a Windows user and folder name;
+  history not rewritten). Compiled: 23 pages, no errors, no overfull lines.
+- **arXiv:** `scripts/make_arxiv.py` builds `release/stale-after-summary-arxiv.tar.gz` (28 files)
+  and test-compiles it in an empty folder: OK, 23 pages. To rebuild after the DOI is filled in.
+
+**Researcher to do:** reserve the Zenodo DOI and upload the zip (CC BY 4.0); check Meta's Muse
+Ember terms; post to arXiv (cs.CL). Then Claude fills in the DOI and arXiv ID.
