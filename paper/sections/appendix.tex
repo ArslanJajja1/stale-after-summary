@@ -141,6 +141,16 @@ The following was logged on 2026-12-13, before any test run:
   sessions do not weigh more than the others. The extension models run one replicate, and the
   three exploratory conditions run on the 16 extension sessions instead of all 96.
 \end{enumerate}
+The following was logged on 2026-12-14, after the test data were collected and before the
+confirmatory models were fitted:
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt,resume]
+  \item \label{dev:analysis}\textbf{Analysis details.} The details that the pre-registration
+  leaves open are fixed as described in Section~\ref{sec:stats}: the data of the tests, the
+  fixed effects of each model, ``concrete'' answers for H5 (any answer except abstention), the
+  coding of the H6 length covariate, and the generic prompt as the ``default'' prompt of the
+  secondary analyses. One sensitivity check was added: every test is repeated without the
+  summaries in which a content filter stopped a call.
+\end{enumerate}
 Design details that the pre-registration left to later steps (slot library, placement ranges,
 balancing, filler screening) are logged in its Section~13.1 and described in
 Section~\ref{sec:benchmark}.
@@ -277,3 +287,43 @@ extension \$6, baselines \$3, stability and exploratory conditions \$4, self-rea
 \$0.50). It cost \$53.45: summaries \$33.77, reader \$4.95, baselines \$2.88 and judge
 \$11.84. The judge's labels of reader answers cost about three times the pilot-based figure per
 call, which accounts for most of the difference. The whole study cost \$63.04.
+
+\section{Additional Results}
+\label{app:results}
+
+Table~\ref{tab:model-prompt} gives the \lab{c} rate of revised facts for every model and prompt,
+Table~\ref{tab:secondary} the pre-registered secondary analyses, Table~\ref{tab:robustness}
+the confirmatory tests under three checks, and Table~\ref{tab:main-model} the pre-registered
+main model of RQ2.
+
+\paragraph{Content filter.} With the Gemini CLI prompt, Claude Haiku 5.5's first call was stopped
+by its content filter in 284 of 288 rounds (\texttt{finish\_reason} \texttt{content\_filter}). The
+tool then uses the answer to its verification call, which in these cases mostly says that no
+earlier snapshot exists; 32 summaries are empty. The filter also stopped 9 calls with other
+prompts (5 of them left the summary empty). As pre-registered, these summaries are kept and
+labelled as they are. Removing every summary in which the filter stopped a call changes no
+conclusion (Table~\ref{tab:robustness}).
+
+\paragraph{Scratchpad.} The judge labels the whole summary, including a Gemini CLI scratchpad.
+As pre-registered, we relabelled the summaries that contain a scratchpad using only their
+\texttt{<state\_snapshot>}. Only 20 summaries contain one, all from Qwen4 in replicate 1 (11
+sessions). All 268 labels (256 facts and 12 original
+statements) are the same with and without the scratchpad.
+
+\paragraph{Length-matched control.} The control met its length target within $\pm$10\% in 723 of
+1{,}200 summaries: Claude Haiku 178 of 288, GPT-6 Luna 188, DeepSeek 92, Qwen4 223, and Gemini
+3.5 Flash-Lite 42 of 48. Misses are mostly too long, which gives the control more room than the
+ledger.
+
+\paragraph{Exploratory conditions.} Tool-faithful retention raises the fixed reader's accuracy on
+revised facts from 77.7\% to 93.8\% with the Codex CLI prompt (the most recent user messages are
+kept verbatim), but only from 75.4\% to 77.2\% with the Gemini CLI prompt. The Gemini CLI
+verification call has mixed effects on round-1 snapshots (16 sessions): it lowers the \lab{c}
+rate of revised facts for DeepSeek (87.3\% to 83.6\%), changes little for Qwen4 and Gemini 3.5
+Flash-Lite, and raises it for GPT-6 Luna (73.6\% to 85.5\%). For Claude Haiku, whose first call was mostly
+blocked, the verification reply is the only text.
+
+\input{tables/model_prompt}
+\input{tables/secondary}
+\input{tables/main_model}
+\input{tables/robustness}

@@ -88,14 +88,13 @@ retractions, exceptions, scope changes and reversions. Each revised fact is pair
 control fact that is mentioned equally often and at the same positions but never changes,
 so that the effect of revision is separated from the effect of repetition. We compact these
 conversations with production compaction prompts and a generic baseline prompt across
-several open-weight and proprietary models \draftnote{prompt sources confirmed in Step 4},
+several open-weight and proprietary models,
 over up to three successive rounds. We label each tracked fact in each summary, and we
 probe a fixed reader model with neutral questions. Our hypotheses and analysis plan were
 fixed before any experiment was run, and all confirmatory tests use held-out sessions
 (Appendix~\ref{app:prereg}).
 
 Our contributions are:
-\todo{finalize after results; numbers to be added in Step 8}
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=3pt]
   \item A five-way outcome taxonomy for revised information under compaction
   (\lab{current}, \lab{stale}, \lab{both-unmarked}, \lab{blended}, \lab{dropped}), together
@@ -104,9 +103,15 @@ Our contributions are:
   histories. It is built for causal analysis rather than ranking: six revision types with
   repetition-matched controls, varied factorially in position, conversation length, rounds
   of compaction, and whether the old value had already been summarized.
-  \item A pre-registered empirical study of production compaction prompts across open and
-  proprietary models, with repeated runs and confidence intervals.
+  \item A pre-registered study of three production compaction prompts and a generic baseline
+  across six open and proprietary models. After one compaction, revised facts are kept in
+  their current form 8.8 points less often than unchanged facts mentioned equally often; each
+  further compaction loses about five more points, and production prompts lose up to a third of
+  revised facts after three rounds. Readers rarely invent a dropped fact but pass on a stale
+  one in 83\% of cases.
   \item A controlled test of whether marking superseded values explicitly in the summary,
   an idea related to invalidation in structured memories \citep{chhikara2025mem0}, helps
-  beyond a length-matched control.
+  beyond a length-matched control. It does, by 8.5 points, mainly by dropping fewer facts, and
+  it holds its level over three compactions; an exploratory one-sentence instruction does
+  about as well.
 \end{enumerate}

@@ -14,7 +14,7 @@ section.
 | 5 | Scoring and judge validation | Setup; judge appendix | **Approved 2026-12-11** (tag `step-5-approved`) |
 | 6 | Pilot run (about $6) | Appendix: pilot and costs | **Approved 2026-12-11** (tag `step-6-approved`) |
 | 7 | Full experiments ($53.45) | Appendix: costs; Setup | **Approved 2026-12-14** (tag `step-7-approved`) |
-| 8 | Analysis and statistics | Results; Mitigation; Error Analysis | Not started |
+| 8 | Analysis and statistics | Results; Mitigation; Error Analysis | In review (branch `step-8`) |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | Not started |
 | 10 | Release | Reproducibility; README; arXiv | Not started |
 
@@ -55,10 +55,12 @@ section.
 | 2026-12-13 | Step 7: fixed reader, Gemini CLI first drafts (80 files) | 0.0241 | 51.2018 |
 | 2026-12-13/14 | Step 7: judge on summaries and first drafts (Muse Ember, Google Vertex, 8,321 calls) | 6.6929 | 57.8947 |
 | 2026-12-13/14 | Step 7: judge on reader answers, self-reading and baselines (11,460 calls) | 5.1509 | 63.0456 |
+| 2026-12-14 | Step 8: snapshot-only judge check, the 20 summaries with a Gemini CLI scratchpad (Muse Ember, Google Vertex, 20 calls; estimate $0.024) | 0.0220 | 63.0676 |
 
 Spending log (`runs/spend.jsonl`) total on 2026-12-12: $9.5962 (the table's sums differ by rounding).
 Spending log total on 2026-12-14 after Step 7: **$63.0436**; Step 7 alone **$53.4474** (estimate
 $49, cap $55).
+Spending log total on 2026-12-14 after the Step 8 snapshot check: **$63.0656**.
 
 ## Setup notes (2026-12-09)
 
@@ -834,3 +836,74 @@ log-only commit right after the merge), from GitHub.
 **Next:** Step 8 (analysis and statistics): H1-H7 with Holm correction on replicate 1, RQ5 flip
 rates on the stability chains, the Haiku content-filter sensitivity check, and the Results,
 Mitigation and Error Analysis sections.
+
+## Step 8: analysis and statistics (started 2026-12-14, branch `step-8`)
+
+**Researcher's decision (2026-12-14):** install R and lme4 so the tests run as pre-registered
+(mixed-effects logistic regression). Installed R 4.6.2 for the current user only (winget,
+`%LOCALAPPDATA%\Programs\R`) and lme4 2.1.0 in the user library. No cost.
+
+**Pipeline (all free, no API calls):**
+1. `scripts/build_analysis_data.py --out experiment` -> `runs/experiment/analysis/`
+   `summary_labels.csv` (105,361 fact labels incl. 800 first-draft labels),
+   `reader_labels.csv` (122,989 answers), `baseline_labels.csv` (7,296). Each row carries the
+   design factors, the summary's empty / content-filter / truncation flags, the length-control
+   numbers and the full-history reader's label (exclusion rule, section 10).
+2. `scripts/hypothesis_tests.R <dir> [core|nofilter]` -> `hypothesis_tests*.csv`, `main_model.csv`.
+3. `scripts/analyze_results.py --out experiment` -> `results.json`, `results.md` (bootstrap
+   intervals, Holm, secondary, RQ1/RQ3/RQ5, exploratory).
+4. `scripts/make_result_tables.py` -> `paper/tables/*.tex`; `scripts/make_result_figures.py` ->
+   `paper/figures/{fact_types,error_labels,rounds}`.
+New helpers `src/stale/stats.py` (cluster bootstrap, Holm) with `tests/test_stats.py`.
+
+**Analysis choices made in Step 8 (within the pre-registration):**
+- Confirmatory data: replicate 1, the 6 main prompts, all 6 models, final summaries; chain x
+  round excluded when the full-history reader is not Correct (1,788 of 91,793 fact labels; 71
+  of 3,648 full-history answers).
+- Primary test per hypothesis: glmer, random intercepts session + slot template, fixed effects
+  = the contrast + the section 8 factors that vary in the hypothesis' data. H4: round as a
+  linear term on round-1 revised chains. H5: intercept-only model of "concrete" (any label but
+  Abstain) on self-reading answers to D probes, not R2. H6: revised facts, all rounds; covariate
+  log(control words / ledger words) on control rows (0 on ledger rows), so the ledger effect is
+  at equal length. If glmer reports a convergence problem, the clustered-SE fallback is primary.
+- "Default prompt" in the secondary list = the generic prompt (docs/step1_review.md, C5).
+- Instruction-only prompt kept out of the confirmatory data (exploratory, 16 sessions).
+- Post hoc sensitivity check (not pre-registered): without every summary in which a content
+  filter stopped a call (Claude Haiku 5.5; with the Gemini CLI prompt in 284 of 288 rounds, the
+  first call was filtered and the tool's verification reply became the summary).
+- Judge returned a label from the wrong set for 24 items (15 summary facts, 9 original
+  statements); treated as missing.
+- Error analysis: random sample (seed 20261210) of 60 supersession errors (25 S, 20 B, 15 M),
+  categories assigned by Claude in Step 8: `data/error_analysis/supersession_errors_sample.json`.
+  Review page (offline, answers kept in the browser): `python scripts/make_error_review_sheet.py`
+  -> `runs/step8_error_review/error_review.html`; each error shows the fact's true history, the
+  judge's label and quote, the summary around the quote and the whole summary.
+  **The researcher checked all 60 on 2026-12-15:** agreed with 59, changed 1 (#54, item `i` 53,
+  s032_c05: invented detail -> mixed with another fact), and wrote notes on 10. Final counts:
+  wrong order 16, missed change 9, side by side 12, conflict 6, listed without an answer 2,
+  mixed with another fact 5, invented detail 4, range 3, rule flipped 3. The JSON keeps both
+  `ai_category` and the final `category`, plus `researcher_check` and `researcher_note`; the paper's
+  Error Analysis now uses the final counts.
+- Snapshot-only check (pre-registration 13.2 item 16(e)), approved by the researcher
+  2026-12-14 ($0.0220, 20 calls): `scripts/run_judge.py --out experiment --what snapshot_only`
+  relabels, on the `<state_snapshot>` block alone, every summary that contains a scratchpad.
+  Only 20 do (Qwen4, Gemini CLI, replicate 1, 11 sessions). Judge `meta/muse-ember-20261109`,
+  Google Vertex, reasoning effort low, labelled 2026-12-14. Output:
+  `runs/experiment/judge/snapshot_only/`. Result: all 268 labels (256 facts, 12 original
+  statements) identical to the whole-text labels, so no result changes
+  (`results.json` -> `snapshot_only`; paper Appendix, "Scratchpad").
+- RQ2 main model (section 8; all revised facts of the confirmatory data, all rounds): n = 71,702,
+  glmer 1,314 s, converged. Odds ratios: reversion 0.36 vs update, late 1.39 and middle 1.04
+  vs early, 80K 0.67 vs 20K, round 3 0.44 vs round 1, ledger 1.80 vs generic (the only prompt
+  above generic). Table 14 (`paper/tables/main_model.tex`) and a paragraph in Results (RQ2).
+
+**Run notes (2026-12-14).**
+- Rscript reads its script while it runs. Editing `scripts/hypothesis_tests.R` during the first
+  runs corrupted them (one crashed, the others could not be trusted); all were stopped and rerun
+  from a frozen copy (`runs/step8_frozen/hypothesis_tests.R`, same SHA-256 as the script). Never
+  edit an R script while it is running.
+- Bug found in that rerun's preparation: the H6 data hold only the ledger and length-matched
+  prompts, so setting "generic" as the reference prompt failed; the reference is now set only
+  when present.
+- With four R processes running, the laptop was overloaded (the test suite took 53 minutes
+  instead of 2). 141 tests pass.

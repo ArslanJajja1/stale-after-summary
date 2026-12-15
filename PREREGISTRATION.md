@@ -600,3 +600,23 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     $34.40, extension $6.05, baselines $3.45, H5 self-reading $0.50, exploratory parts $1.65,
     stability $2.75); spending cap $55. Reported as a limitation: with one replicate, each
     chain's label carries the model's sampling noise; RQ5 measures how large it is.
+25. **2026-12-14, analysis details (5, 8, 10), Step 8, after the test data were collected and
+    before the confirmatory models were fitted.** The pre-registration leaves these details open;
+    they are fixed as follows and reported in the paper. (a) **Data of the tests:** replicate 1,
+    the six main prompts, all six models, final summaries; a chain is excluded at a round when
+    the full-history reader's answer is not Correct (section 10). (b) **Model per hypothesis:**
+    the section 8 mixed-effects logistic regression with random intercepts for session and slot
+    template, the hypothesis' contrast as the tested term, and as fixed effects the section 8
+    factors that vary in the hypothesis' data. H4: round as a linear term, on the round-1 revised
+    chains (probed after every round). H5: the self-reading answers to probes whose slot the
+    summary dropped (not R2); "concrete" means any answer except Abstain; an intercept-only
+    model tests the share against one half. H6: revised facts at all rounds; the covariate of
+    item 20 is the log ratio of control words to ledger words on control rows and 0 on ledger
+    rows, so the ledger effect is estimated at equal length. H7: the round-2 chains at round 2.
+    (c) "Ledger vs. default prompt" (section 5, secondary) uses the generic prompt as the default.
+    (d) The exploratory instruction-only prompt is not in the confirmatory data. (e) **Added
+    sensitivity check (not pre-registered):** all confirmatory tests repeated without the
+    summaries in which a compactor's content filter stopped a call (Claude Haiku 5.5: 284 of 288
+    Gemini CLI rounds, and 9 other summaries). (f) Judge labels from the wrong label set (24
+    items) are treated as missing. (g) The error analysis in the paper reads a random sample of
+    60 supersession errors (seed 20261210; 25 S, 20 B, 15 M); it is descriptive, not a test.
