@@ -1265,3 +1265,8 @@ plan, the analysis and the decision rules before anyone labels.
 names here before labeling starts. Then send each person their HTML file and the guide. After
 both have exported their labels, run
 `python scripts/analyze_human_validation.py --primary <file> --second <file>`.
+
+**Annotator decided (2026-12-16, before any labeling).** The first author (Arslan) labels all
+parts alone with `label_tool_full.html`; there is no second annotator (PREREGISTRATION item 30).
+The human-human agreement step is dropped and will be named as a limitation. Paper: Section 5.4
+and Appendix B (item 30, Table 9) updated.

@@ -714,3 +714,11 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     - `scripts/templates/label_tool_human.html`
       231d913db8d5ccda0e1b8bb36389f655c36055e18b02b3ec00343067cd715fc8
     - `docs/human_labeling_guide.md` 7e8ef3271c699929ac0604aece76998e3e511b38cd25f7eca8561c05c725134a
+30. **2026-12-16, change to item 29 before any labeling: one annotator.** The first author labels
+    all parts with `label_tool_full.html` as the only annotator; there is no second annotator, so
+    step (1) of item 29's analysis (human-human agreement on part 1) is not run, and the paper
+    names this as a limitation. Everything else in item 29 is unchanged: the sample, the tool,
+    the stopping rule (parts 1 and 2 at least), the analysis and the decision rules. Reason: no
+    second annotator is available. The first author wrote the rubric, made the Step 5 reference
+    labels with AI help and read the 60 error-analysis items unblinded (these are not in the
+    sample); he has not seen the judge's label of any item in the sample.

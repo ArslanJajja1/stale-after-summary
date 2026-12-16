@@ -55,9 +55,10 @@ numbers.
    AI help. The blind sample is now ready and pre-registered (item 29): 480 test items, 60 each
    that the judge labeled stale, both-unmarked or blended, plus dropped, current and reader
    answers, in three parts (`runs/human_validation/`, guide in `docs/human_labeling_guide.md`).
-   Decision needed: who is the primary annotator (all three parts, about 10 to 12 hours) and who
-   labels part 1 as the overlap (about 4 hours)? The review suggests the second author or a fresh
-   annotator as primary. Parts 1 and 2 are the pre-registered minimum.
+   Decided (item 30): the first author labels all three parts alone (about 10 to 12 hours; parts
+   1 and 2 are the minimum). There is no second annotator, so the paper cannot report agreement
+   between two people; this will be named as a limitation. A second person labeling part 1
+   (about 4 hours) would close that gap if one becomes available before the results are used.
 3. **Paid checks: done, US$4.79 of the US$5 limit** (pre-registration item 28, logged before
    the runs):
    - (a) A second judge pass changes 0.8% of labels, against 15.8% between two compaction
