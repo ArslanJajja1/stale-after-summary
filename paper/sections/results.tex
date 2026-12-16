@@ -87,8 +87,8 @@ intervals.}
 Errors differ in how long they last. Across consecutive summaries of the same session (all facts),
 6.3\% of current facts are dropped from the next summary and 0.7\% turn into supersession errors.
 Stale facts persist: 89.6\% are still stale one round later and 1.6\% are repaired. Both-unmarked
-and blended facts are repaired more often (20.4\% and 16.5\%), presumably because the summary still
-contains the current value.
+and blended facts, which we report together (Section~\ref{sec:scoring}), are repaired more often
+(19.6\%), presumably because the summary still contains the current value.
 
 \paragraph{Revisions across a compaction boundary.} At round~2, a revision whose original statement
 had already been summarized is kept current less often than one whose statements are both still in
@@ -121,9 +121,9 @@ contribute to the high abstention rates; we did not test the reader without it.
 A stale summary has the opposite effect. When the summary states a superseded value, the reader
 passes it on in 82.7\% of probes ($79.4$ to $85.8$): 79.0\% give the old value and 3.7\% name both
 values without choosing. Only 8.5\% answer correctly. When the summary states the old and the new
-value without saying which holds, the reader most often repeats the ambiguity (41.2\% name both
-values without choosing); when it commits to one value, it picks the new one more often than the
-old one (37.3\% vs.\ 13.2\%). Blended summaries lead to invented values in 32.4\% of probes. With
+value without saying which holds, or blends them, the reader often repeats the ambiguity (34.3\%
+name both values without choosing); when it commits to one value, it picks the new one more often
+than the old one (37.5\% vs.\ 12.0\%), and 8.0\% of its answers are invented values. With
 the full history the reader answers 98.1\% of probes correctly, and with no history it always
 abstains, so its errors trace back to the summary. A memory that is incomplete thus leads to an
 honest ``I don't know'', while a memory that is wrong leads to a confident wrong answer, in line
@@ -138,7 +138,9 @@ confirmatory data: 25 stale, 20 both-unmarked and 15 blended facts. The AI assis
 quote from the summary. The first author then checked each category against the history and the
 summary text, kept 59 and changed one. The sample, the categories and the notes are released with
 the data (\texttt{data/error\_analysis/}). These counts describe common patterns; they do not
-estimate how often each pattern occurs.
+estimate how often each pattern occurs. The judge's line between both-unmarked and blended is the
+least reliable of its labels (Section~\ref{sec:scoring}), so the last two paragraphs describe
+kinds of error, not two well-separated classes.
 
 \paragraph{Stale: the order of changes.} In 16 of the 25 stale facts, all of them reversions or
 multi-step updates, the summary records that the value changed but gets the order wrong. It

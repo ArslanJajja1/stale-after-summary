@@ -1270,3 +1270,31 @@ both have exported their labels, run
 parts alone with `label_tool_full.html`; there is no second annotator (PREREGISTRATION item 30).
 The human-human agreement step is dropped and will be named as a limitation. Paper: Section 5.4
 and Appendix B (item 30, Table 9) updated.
+
+**Labels made by an AI annotator, Claude Fable (2026-12-16).** The first author had the 480 items
+labeled by Claude Fable through the Claude in Chrome extension, in `label_tool_full.html`
+(exported 16:51–16:58 UTC; the export names the labeler "Claude (AI annotator)"). So this is a
+third AI reference, not a human check. PREREGISTRATION item 31 was committed (`28ee808`) before
+any analysis of these labels. The file is
+`runs/human_validation/labels/fable_labels_68484357828da3ed_2026-12-161702.json` (SHA-256
+8933eb2b…a266; all 480 items labeled, 17% marked unsure). No cost (subscription). Not recorded:
+the dated model version, the settings and the raw responses.
+- Analysis (`scripts/analyze_human_validation.py --annotator "AI annotator (Claude Fable)" --out
+  analysis_fable` → `runs/human_validation/analysis_fable/`). The new options change only the
+  wording and the folder; the numbers are identical to the committed script's (checked with
+  `cmp`).
+  - Weighted precision of the judge's labels: C 98.1, S 85.1, B 57.2, M 70.7, D 99.7;
+    S+B+M as a group 86.0 [78.2, 92.2].
+  - S+B+M share of revised facts: Fable 7.4 [5.0, 10.7] vs. judge 6.7 [5.0, 8.8].
+  - Kappa with the judge: 0.78 (facts), 0.76 (answers). Confabulated answers: 50.6%.
+- Decision rule (b) applies (B 57.2 < 70): **B and M are merged in the main text.**
+  `scripts/make_result_tables.py` now writes B+M in Tables 5, 6 and 7 (types, prompts,
+  reader); the transitions table in the appendix keeps the split. Text: the merged repair rate
+  (19.6%) and the merged reader shares; the B/M split of the reader moved to Appendix C as
+  exploratory; the error analysis notes that the B/M line is unreliable.
+- Paper: Section 5.4 (validation), Limitations, the AI-use statement, Appendix B (item 31,
+  Table 9) and Appendix C (new paragraph and Table `tab:fable`). Both PDFs: 32 pages, no overfull
+  lines or undefined references, anonymous build clean. Tests: 148 pass.
+- SHA-256: `analyze_human_validation.py` afa7c956…2daa, `make_result_tables.py` 95aa4305…b9,
+  `analysis_fable/human_validation.json` 5f8e9a26…f62.
+- Review issue C1 stays open: no person has labeled S, B and M blind.

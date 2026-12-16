@@ -55,10 +55,12 @@ numbers.
    AI help. The blind sample is now ready and pre-registered (item 29): 480 test items, 60 each
    that the judge labeled stale, both-unmarked or blended, plus dropped, current and reader
    answers, in three parts (`runs/human_validation/`, guide in `docs/human_labeling_guide.md`).
-   Decided (item 30): the first author labels all three parts alone (about 10 to 12 hours; parts
-   1 and 2 are the minimum). There is no second annotator, so the paper cannot report agreement
-   between two people; this will be named as a limitation. A second person labeling part 1
-   (about 4 hours) would close that gap if one becomes available before the results are used.
+   Outcome (items 30 and 31): the labels were made by an AI annotator, Claude Fable, not by a
+   person, and the paper reports them that way, as a third AI reference. Fable confirms the
+   judge's error labels as a group (86%), and its S+B+M share matches the judge's (7.4% vs.
+   6.7%). It does not confirm the line between B and M (57% and 71%), so the main text now
+   reports them merged. The reviewer's main point (no human check) is still open. A person
+   labeling parts 1 and 2 (about 7 to 8 hours) would close it.
 3. **Paid checks: done, US$4.79 of the US$5 limit** (pre-registration item 28, logged before
    the runs):
    - (a) A second judge pass changes 0.8% of labels, against 15.8% between two compaction

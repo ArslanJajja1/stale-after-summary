@@ -28,7 +28,8 @@ Written, and fixed in the pre-registration, before anyone labels. The analysis p
    judge-based S+B+M headline rate.
 7. Items marked "unsure" stay in; a sensitivity check leaves them out.
 
-Writes runs/human_validation/analysis/human_validation.json and .md.
+Writes runs/human_validation/analysis/human_validation.json and .md (--out changes the folder;
+--annotator the report's wording: item 31, labels from an AI annotator).
 """
 from __future__ import annotations
 
@@ -250,8 +251,10 @@ def kfmt(x: dict) -> str:
     return f"{x['kappa']:.2f} [{lo}, {hi}], agreement {100 * x['agreement']:.1f}% (n={x['n']})"
 
 
-def report(res: dict, sens: dict, label: str) -> str:
-    L = [f"# Human check of the judge's labels{label}", "",
+def report(res: dict, sens: dict, label: str, who: str = "person") -> str:
+    """Markdown report; who names the annotator (item 31: the report wording only)."""
+    W = who[0].upper() + who[1:]
+    L = [f"# Check of the judge's labels: {who}{label}", "",
          f"Labeled: {res['n_labeled']['summary']} of {res['n_items']['summary']} summary facts, "
          f"{res['n_labeled']['reader']} of {res['n_items']['reader']} answers. "
          f"Marked unsure: {100 * res['unsure_share']:.1f}%.", ""]
@@ -263,8 +266,8 @@ def report(res: dict, sens: dict, label: str) -> str:
               f"- Summary facts, S/B/M or not: {kfmt(hh['summary_sbm_vs_not'])}",
               f"- Answers: {kfmt(hh['reader'])}", ""]
     p = res["summary_precision"]
-    L += ["## 2. How often the person agrees with the judge's label (precision, %)", "",
-          "| Judge label | Weighted | Unweighted | Person says S, B or M |", "|---|---|---|---|"]
+    L += [f"## 2. How often the {who} agrees with the judge's label (precision, %)", "",
+          f"| Judge label | Weighted | Unweighted | {W} says S, B or M |", "|---|---|---|---|"]
     for lab in (*SUM_LABELS, "SBM"):
         L.append(f"| {lab} | {fmt(p[lab]['weighted'])} | {fmt(p[lab]['unweighted'])} | "
                  f"{fmt(p[lab].get('any_sbm')) if lab in SBM else ''} |")
@@ -279,15 +282,15 @@ def report(res: dict, sens: dict, label: str) -> str:
     pop = res["population"]
     L += ["## 3. Shares of revised facts (population estimate, %)", "",
           f"Frame: {pop['frame_facts']:,} revised facts (weights sum to {pop['weighted_total']:,.0f}).",
-          "", "| Label | Person | Judge | Person minus judge |", "|---|---|---|---|"]
+          "", f"| Label | {W} | Judge | {W} minus judge |", "|---|---|---|---|"]
     for lab in ("S", "B", "M", "SBM"):
         r = pop["rates"][lab]
         L.append(f"| {lab} | {fmt(r['human'])} | {fmt(r['judge'])} | "
                  f"{fmt(r['human_minus_judge'], signed=True)} |")
-    L += ["", "Judge's recall of each human label (weighted, %): " + "; ".join(
+    L += ["", f"Judge's recall of each {who} label (weighted, %): " + "; ".join(
         f"{k} {fmt(v)}" for k, v in pop["judge_recall_of_human_label"].items()), ""]
     hj = res["human_judge"]
-    L += ["## 4. Person-judge kappa on the sample", "",
+    L += [f"## 4. {W}-judge kappa on the sample", "",
           f"- Summary facts: {kfmt(hj['summary'])}", f"- Answers: {kfmt(hj['reader'])}", "",
           "## 5. Decision rule", "",
           f"Weighted precision of B {fmt(p['B']['weighted'])}, of M {fmt(p['M']['weighted'])}; "
@@ -296,7 +299,7 @@ def report(res: dict, sens: dict, label: str) -> str:
              else "B and M stay separate."), "",
           "## 6. Without items marked unsure", "",
           f"S+B+M precision {fmt(sens['summary_precision']['SBM']['weighted'])}; "
-          f"person S+B+M share {fmt(sens['population']['rates']['SBM']['human'])}.", ""]
+          f"{who} S+B+M share {fmt(sens['population']['rates']['SBM']['human'])}.", ""]
     return "\n".join(L)
 
 
@@ -305,6 +308,10 @@ def main() -> None:
     ap.add_argument("--primary", help="label file from label_tool_full.html")
     ap.add_argument("--second", help="label file from label_tool_overlap.html")
     ap.add_argument("--simulate", action="store_true", help="test on made-up labels")
+    ap.add_argument("--annotator", default="person",
+                    help="who labeled, for the report's wording only (item 31)")
+    ap.add_argument("--out", default="analysis",
+                    help="output folder under runs/human_validation/ (item 31)")
     ap.add_argument("--simulate-parts", default="1,2,3",
                     help="with --simulate: parts the made-up primary labeler finished")
     a = ap.parse_args()
@@ -332,7 +339,7 @@ def main() -> None:
             raise SystemExit("Give --primary FILE (or --simulate).")
         primary = load_labels(a.primary, K["fingerprint_full"])
         second = load_labels(a.second, K["fingerprint_overlap"]) if a.second else None
-        out, label = HV / "analysis", ""
+        out, label = HV / a.out, ""
     # stopping rule: only parts the primary labeler finished; parts 1 and 2 at least
     done = finished_parts(key, primary)
     if not {1, 2} <= set(done):
@@ -348,7 +355,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     write_json(out / "human_validation.json", {"main": res, "without_unsure": sens,
                                                "simulated": a.simulate})
-    md = report(res, sens, label)
+    md = report(res, sens, label, a.annotator)
     (out / "human_validation.md").write_text(md, encoding="utf-8")
     print(md)
 

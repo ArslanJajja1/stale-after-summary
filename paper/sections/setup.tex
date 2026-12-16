@@ -187,9 +187,16 @@ summary paraphrases. For stale and both-unmarked labels the conflict rate is 7.5
 and in most of these conflicts the matcher finds no value at all (Appendix~\ref{app:judge}). And the first author read a random sample of 60 judge-labeled
 supersession errors against each fact's history and the summary text (Section~\ref{sec:errors});
 this check confirmed the type of error but was not blind, so it is not a validation of the labels.
-A blind check by the first author of 480 judge-labeled test items, 60 each with the labels S, B
-and M, is pre-registered together with its analysis and decision rules (items~29 and~30); its
-results are not yet available.
+A third AI reference checks the judge where its error labels are frequent. It was pre-registered as
+a blind human check of 480 judge-labeled test items, sampled by the judge's label (60 each labeled
+S, B and M), but the labels were made by an AI annotator, Claude Fable, in the same blind tool
+(items~29 to~31). It therefore adds a third AI reference, not a human validation. Weighted to the
+population, Fable confirms 98\% of the judge's C labels, nearly all D labels and 85\% of S labels,
+but only 57\% of B and 71\% of M labels; most disagreements are B or M facts that Fable reads as
+current. As pre-registered, we therefore report B and M together in the main text. For the three
+error labels together it confirms 86\% (78 to 92), and its labels give a supersession-error share of
+7.4\% of the sampled population of revised facts (5.0 to 10.7), against the judge's 6.7\% for the
+same facts (Appendix~\ref{app:judge}). A blind validation by people remains to be done.
 
 \subsection{Analysis}
 \label{sec:stats}

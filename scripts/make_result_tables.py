@@ -9,6 +9,8 @@ result tables comes straight from the analysis output:
   types.tex        round-1 labels by revision type
   prompts.tex      labels of revised facts by prompt (all rounds), with n and median words
   reader.tex       fixed reader's answers by the summary's label, Stale split in two
+                   (types, prompts and reader report B and M merged: PREREGISTRATION items
+                   29 and 31, decision rule b; the split stays in the analysis files)
   model_prompt.tex C rate of revised facts by model and prompt, with intervals (appendix)
   secondary.tex    secondary analyses (appendix)
   main_model.tex   the section 8 model on all revised facts (RQ2; appendix)
@@ -38,11 +40,17 @@ MODEL_NAMES = {"claude-haiku-5.5": "Haiku 5.5", "gpt-6-luna": "GPT-6 Luna",
                "gemini-3.5-flash-lite": "Gemini 3.5 FL$^\\dagger$",
                "gpt-6.2-sol": "GPT-6.2 Sol$^\\dagger$"}
 S_LABELS = ["C", "S", "B", "M", "D"]
+MAIN_LABELS = ["C", "S", "BM", "D"]  # main-text tables: B and M merged (items 29 and 31, rule b)
 R_LABELS = ["Correct", "Stale", "Confabulated", "Abstain", "Hedged-wrong"]
 SHORT_H = {"H1": "Revised $<$ repeated control", "H2": "R2--R4 $<$ update (R1)",
            "H3": "Late $>$ early", "H4": "Decline over rounds",
            "H5": "Concrete $>$ abstain on D", "H6": "Ledger $>$ length-matched",
            "H7": "Cross-boundary $<$ within"}
+
+
+def merged(v: dict) -> dict:
+    """Shares with B and M merged into BM (same denominator, so the shares add)."""
+    return {**v, "BM": v["B"] + v["M"]}
 
 
 def p1(x) -> str:
@@ -116,18 +124,18 @@ def types(res) -> str:
         if t == "R1":
             rows.append("\\midrule")
         rows.append(f"{TYPE_NAMES[t]} ({t}) & {v['n']:,} & " +
-                    " & ".join(p1(v[x]) for x in S_LABELS) + " \\\\")
+                    " & ".join(p1(merged(v)[x]) for x in MAIN_LABELS) + " \\\\")
     v = res["prevalence"]["round1_by_group"]["revised"]
     rows += ["\\midrule", f"All revised & {v['n']:,} & " +
-             " & ".join(p1(v[x]) for x in S_LABELS) + " \\\\"]
+             " & ".join(p1(merged(v)[x]) for x in MAIN_LABELS) + " \\\\"]
     return "\n".join([
         "\\begin{table}[t]", "\\centering", "\\small", "\\setlength{\\tabcolsep}{3.5pt}",
-        "\\begin{tabular}{@{}l r r r r r r@{}}", "\\toprule",
-        "Type & $n$ & C & S & B & M & D \\\\", "\\midrule",
+        "\\begin{tabular}{@{}l r r r r r@{}}", "\\toprule",
+        "Type & $n$ & C & S & B+M & D \\\\", "\\midrule",
         *rows, "\\bottomrule", "\\end{tabular}",
         "\\caption{Labels of round-1 facts after one compaction (\\%), all models and main "
-        "prompts. C current, S stale, B both unmarked, M blended, "
-        "D dropped.}", "\\label{tab:types}", "\\end{table}", ""])
+        "prompts. C current, S stale, B+M both unmarked or blended (merged, "
+        "Section~\\ref{sec:scoring}), D dropped.}", "\\label{tab:types}", "\\end{table}", ""])
 
 
 def prompts(res, extra) -> str:
@@ -138,20 +146,22 @@ def prompts(res, extra) -> str:
         v = by[p]
         sbm = v["S"] + v["B"] + v["M"]
         rows.append(f"{PROMPT_NAMES[p].replace(' (ours)', '')} & "
-                    f"{int(words[p]['median'] + 0.5):,} & " + " & ".join(p1(v[x]) for x in S_LABELS) +
+                    f"{int(words[p]['median'] + 0.5):,} & " +
+                    " & ".join(p1(merged(v)[x]) for x in MAIN_LABELS) +
                     f" & {p1(sbm)} \\\\")
         if p == "gemini_cli":  # nearly all of Claude Haiku's filtered summaries use this prompt
             v = res["prevalence"]["by_prompt_nofilter"][p]
             sbm = v["S"] + v["B"] + v["M"]
             rows.append(f"\\quad no filter-stopped$^{{a}}$ & -- & " +
-                        " & ".join(p1(v[x]) for x in S_LABELS) + f" & {p1(sbm)} \\\\")
+                        " & ".join(p1(merged(v)[x]) for x in MAIN_LABELS) + f" & {p1(sbm)} \\\\")
     return "\n".join([
         "\\begin{table}[t]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{1.9pt}",
-        "\\begin{tabular}{@{}l r r r r r r r@{}}", "\\toprule",
-        "Prompt & Words & C & S & B & M & D & S+B+M \\\\", "\\midrule", *rows,
+        "\\begin{tabular}{@{}l r r r r r r@{}}", "\\toprule",
+        "Prompt & Words & C & S & B+M & D & S+B+M \\\\", "\\midrule", *rows,
         "\\bottomrule", "\\end{tabular}",
         f"\\caption{{Labels of revised facts by prompt (\\%), all models and rounds, and the median "
-        f"length of the summaries in words. Each row has {by['generic']['n']:,} labels (Codex CLI "
+        "length of the summaries in words; B+M merges both unmarked and blended. "
+        f"Each row has {by['generic']['n']:,} labels (Codex CLI "
         f"{by['codex_cli']['n']:,}, as GPT-6.2 Sol also runs it). The last column is the "
         "supersession error rate. $^{a}$Without the filter-stopped summaries "
         f"({res['prevalence']['by_prompt_nofilter']['gemini_cli']['n']:,} labels; "
@@ -162,13 +172,16 @@ def prompts(res, extra) -> str:
 
 def reader(res, extra) -> str:
     by = extra["reader_split"]
-    names = {"C": "Current (C)", "S": "Stale (S)", "B": "Both-unm.\\ (B)",
-             "M": "Blended (M)", "D": "Dropped (D)"}
+    names = {"C": "Current (C)", "S": "Stale (S)", "BM": "B or M (B+M)", "D": "Dropped (D)"}
+    nb, nm = by["B"]["n"], by["M"]["n"]
+    by = {**by, "BM": {"n": nb + nm, "shares": {
+        c: (nb * by["B"]["shares"].get(c, 0.0) + nm * by["M"]["shares"].get(c, 0.0)) / (nb + nm)
+        for c in set(by["B"]["shares"]) | set(by["M"]["shares"])}}}
     cols = ["Correct", "Stale: old value", "Stale: both, no choice", "Confabulated", "Abstain",
             "Hedged-wrong"]
     rows = [f"{names[k]} & {by[k]['n']:,} & " +
             " & ".join(p1(by[k]["shares"].get(c, 0.0)) for c in cols) + " \\\\"
-            for k in S_LABELS]
+            for k in MAIN_LABELS]
     return "\n".join([
         "\\begin{table}[t]", "\\centering", "\\footnotesize", "\\setlength{\\tabcolsep}{2.4pt}",
         "\\begin{tabular}{@{}l r r r r r r r@{}}", "\\toprule",

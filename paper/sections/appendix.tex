@@ -61,14 +61,16 @@ are clarifications or additions made before any data existed. Four change a pre-
 procedure: the AI judge labels everything, with the deterministic matcher as a cross-check
 (item~11); the reference labels for the judge validation are AI labels (item~19);
 the length-matched control gets a new corrective procedure (item~20); and the main run
-uses one replicate instead of three (item~24). Items~25 to 30
+uses one replicate instead of three (item~24). Items~25 to 31
 were logged after the test data had been collected. Item~25 says that it was logged
 before the confirmatory models were fitted, but the repository history shows that the confirmatory
 results were committed two minutes before it (item~27), so its choices cannot be shown to precede
 the results. Item~26 lists the post-hoc analyses reported in this paper; all of them
 are exploratory. Item~28 adds two exploratory paid checks, logged before their first call. Item~29
 sets out a blind human check of the judge's labels on test data, logged before anyone labeled;
-item~30, also logged before any labeling, makes the first author its only annotator.
+item~30, also logged before any labeling, makes the first author its only annotator. Item~31,
+logged after the labels were made and before their analysis, records that they come from an AI
+annotator (Claude Fable), so the check is a third AI reference rather than a human one.
 
 \begin{table*}[t]
 \centering
@@ -109,6 +111,7 @@ item~30, also logged before any labeling, makes the first author its only annota
 28 & 12-16 & added exploratory & Two paid checks: the judge labels the stability set's first-replicate summaries again; GPT-6.2 Sol with the generic prompt on the 16 extension sessions & after results \\
 29 & 12-16 & added check & Blind human check of 480 judge-labeled test items, sampled by label, with its analysis and decision rules & before human labels \\
 30 & 12-16 & added check & Item~29 with one annotator, the first author; no human-human agreement & before human labels \\
+31 & 12-16 & added check & The labels of item~29 come from an AI annotator (Claude Fable), not a person; B and M merged in the main text & before analysis \\
 \bottomrule
 \end{tabular}
 \caption{Every entry in the pre-registration's list of deviations and clarifications (all dates in
@@ -197,6 +200,52 @@ than errors; we did not read them systematically. Among stale and both-unmarked 
 324 flags are cases in which the matcher finds no value at all, and 28 concern whether the old or
 both values are present. The ledger's summaries, which list values explicitly, have the fewest flags
 (4.7\%).
+
+\paragraph{Third AI reference on test data.} The sample of pre-registration items~29 to~31 covers
+the revised facts of the confirmatory data (replicate~1, six main prompts, all models; 68,666 facts
+after the exclusions, of which the judge labels 6.7\% S, B or M). It holds 360 facts, one per
+summary: 60 each labeled S, B and M, 60 labeled D (30 flagged \emph{partial}) and 120 labeled C
+(60 in which the matcher finds an old value). It also holds 120 reader answers (Stale 40, Abstain 30,
+Confabulated 20, Correct 30). Items are spread over models and prompts, and weights for each
+(model, prompt) cell restore the population. The labeling tool hides the model, the prompt and the
+judge's label. The 60 facts of the error analysis are not in the sample. The labels were made by
+Claude Fable (Anthropic) through a browser extension, with the 480 items labeled in about seven
+minutes. Its dated version and settings were not recorded and no raw responses were saved, and it
+comes from the same company as one compactor. Table~\ref{tab:fable} gives the results. Fable reads
+17 of the judge's 60 B facts and 17 of its 60 M facts as current, and it confirms the judge's
+Correct, Abstain and Stale answers at 84 to 100\% but only 51\% of its Confabulated answers (22 to
+82; six of the 20 it reads as correct). Cohen's $\kappa$ with the judge on the sample is 0.78 for
+facts and 0.76 for answers. The judge's recall of Fable's B labels is low (37\%, 19 to 77): Fable
+finds some B facts among the judge's C labels, which carry large weights. The script is
+\texttt{scripts/analyze\_human\_validation.py}. Split by the judge's B and M labels
+(exploratory), the reader names both values without choosing for 41.2\% of both-unmarked facts
+and picks the new value more often than the old one (37.3\% vs.\ 13.2\%), while blended facts
+lead to invented values in 32.4\% of probes.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+Judge label & $n$ & Same label & Any of S, B, M \\
+\midrule
+C & 120 & 98.1 (95.1--100) & -- \\
+S & 60 & 85.1 (75.2--94.0) & 98.0 (93.2--100) \\
+B & 60 & 57.2 (40.6--73.0) & 66.4 (50.5--81.1) \\
+M & 60 & 70.7 (52.9--85.9) & 74.7 (58.4--88.8) \\
+D & 60 & 99.7 (98.8--100) & -- \\
+S, B or M & 180 & -- & 86.0 (78.2--92.2) \\
+\midrule
+\multicolumn{4}{@{}l}{Share of revised facts with S, B or M: Fable 7.4 (5.0--10.7),} \\
+\multicolumn{4}{@{}l}{judge 6.7 (5.0--8.8), difference $+0.7$ ($-1.1$ to $+3.3$)} \\
+\bottomrule
+\end{tabular}
+\caption{The third AI reference (Claude Fable) on 360 judge-labeled test facts: the share (\%) of
+each judge label that Fable confirms, weighted to the population, with 95\% intervals from a
+bootstrap over sessions. Not a human validation.}
+\label{tab:fable}
+\end{table}
 
 \section{Pilot and Costs}
 \label{app:pilot}
