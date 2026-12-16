@@ -722,3 +722,26 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     second annotator is available. The first author wrote the rubric, made the Step 5 reference
     labels with AI help and read the 60 error-analysis items unblinded (these are not in the
     sample); he has not seen the judge's label of any item in the sample.
+31. **2026-12-16, change to items 29 and 30: the labels come from an AI annotator, not a person;
+    logged after the labels were made and before any analysis of them.** The first author had
+    the 480 items labeled by Claude Fable (Anthropic), used through the Claude in Chrome browser
+    extension on a claude.ai subscription, in `label_tool_full.html`. The labels were exported
+    on 2026-12-16 between 16:51 and 16:58 UTC. The export names the labeler "Claude (AI
+    annotator)". It is saved as
+    `runs/human_validation/labels/fable_labels_68484357828da3ed_2026-12-161702.json` (SHA-256
+    8933eb2b874c6bbbfb1ccc3b76bebd637366e3d69eb548dd70350f8890faa266). As stated by the first
+    author, the annotator saw only the labeling tool, not `label_key.json`. **What this changes.**
+    The check is no longer a human check. It is a third AI reference, next to Claude Opus 5.5 and
+    Grok 4.7 (item 19), now on test data enriched for S, B and M. No human labels exist, so review
+    issue C1 stays open, and the paper says so. Limits recorded here: the exact dated model
+    version and settings were not recorded, no raw model responses were saved (a subscription,
+    not an API run, so there is no cost), and the per-item times in the export do not reflect
+    reading time. Fable comes from the same company as one compactor (Claude Haiku 5.5) and the
+    first reference (Claude Opus 5.5). **Analysis.** As in item 29, with the AI annotator in the
+    place of the primary annotator and no second annotator (item 30). The script gains two
+    options that change only the report's wording and output folder (`--annotator`, `--out`);
+    the numbers are computed as before. Decision rules: (a) all results are reported; (b) is
+    kept: if the annotator's weighted precision for the judge's B or M label is below 0.70, the
+    main text reports B and M merged; (c) is narrowed: the annotator-based S+B+M share is
+    reported in the results and the limitations, not next to every headline rate, because it is
+    not a human estimate.
