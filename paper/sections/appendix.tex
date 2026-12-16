@@ -61,7 +61,7 @@ are clarifications or additions made before any data existed. Four change a pre-
 procedure: the AI judge labels everything, with the deterministic matcher as a cross-check
 (item~11); the reference labels for the judge validation are AI labels (item~19);
 the length-matched control gets a new corrective procedure (item~20); and the main run
-uses one replicate instead of three (item~24). Items~25 to 32
+uses one replicate instead of three (item~24). Items~25 to 33
 were logged after the test data had been collected. Item~25 says that it was logged
 before the confirmatory models were fitted, but the repository history shows that the confirmatory
 results were committed two minutes before it (item~27), so its choices cannot be shown to precede
@@ -71,7 +71,8 @@ sets out a blind human check of the judge's labels on test data, logged before a
 item~30, also logged before any labeling, makes the first author its only annotator. Item~31,
 logged after the labels were made and before their analysis, records that they come from an AI
 annotator (Claude Fable), so the check is a third AI reference rather than a human one; item~32
-records the model version stated by the first author (Fable~5.2).
+records the model version stated by the first author (Fable~5.2). Item~33 records that no
+human labeling was done for this version; that check is left to future work.
 
 \begin{table*}[t]
 \centering
@@ -114,6 +115,7 @@ records the model version stated by the first author (Fable~5.2).
 30 & 12-16 & added check & Item~29 with one annotator, the first author; no human-human agreement & before human labels \\
 31 & 12-16 & added check & The labels of item~29 come from an AI annotator (Claude Fable), not a person; B and M merged in the main text & before analysis \\
 32 & 12-16 & clarification & Model version of item~31: Claude Fable~5.2, as stated by the first author & after analysis \\
+33 & 12-16 & procedure & No human labeling of item~29's sample for this version; left to future work & after analysis \\
 \bottomrule
 \end{tabular}
 \caption{Every entry in the pre-registration's list of deviations and clarifications (all dates in
@@ -203,7 +205,7 @@ than errors; we did not read them systematically. Among stale and both-unmarked 
 both values are present. The ledger's summaries, which list values explicitly, have the fewest flags
 (4.7\%).
 
-\paragraph{Third AI reference on test data.} The sample of pre-registration items~29 to~32 covers
+\paragraph{Third AI reference on test data.} The sample of pre-registration items~29 to~33 covers
 the revised facts of the confirmatory data (replicate~1, six main prompts, all models; 68,666 facts
 after the exclusions, of which the judge labels 6.7\% S, B or M). It holds 360 facts, one per
 summary: 60 each labeled S, B and M, 60 labeled D (30 flagged \emph{partial}) and 120 labeled C

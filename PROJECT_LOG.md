@@ -1301,3 +1301,6 @@ the dated model version, the settings and the raw responses.
 - Model version (2026-12-16): Claude Fable 5.2, as stated by the first author (PREREGISTRATION
   item 32). The dated snapshot and settings in claude.ai were not recorded. Paper updated (Section
   5.4, Limitations, AI-use statement, Appendix B row 32, Appendix C); PDFs 32 pages, clean.
+- Decision (2026-12-16, PREREGISTRATION item 33): no human labeling for this version. Review
+  issue C1 stays open and is named as a limitation and future work (Section 5.4, Limitations,
+  Appendix B row 33). Supervisor note and revision log updated.

@@ -748,3 +748,8 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
 32. **2026-12-16, clarification of item 31: model version.** The first author states that the AI
     annotator was Claude Fable 5.2, selected in claude.ai. The dated snapshot and the settings
     used there were not recorded, so they cannot be checked; everything else in item 31 stands.
+33. **2026-12-16, change to item 29: no human labeling for this version.** The first author
+    decided not to carry out the blind human labeling of item 29 before submission. No human
+    labels exist; the paper reports the check by people as not done and leaves it to future
+    work. The sample, the labeling tools, the guide and the analysis script stay unchanged, so
+    the check can still be run later as pre-registered. Items 31 and 32 stand.

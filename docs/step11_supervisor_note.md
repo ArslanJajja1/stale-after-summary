@@ -59,8 +59,10 @@ numbers.
    person, and the paper reports them that way, as a third AI reference. Fable confirms the
    judge's error labels as a group (86%), and its S+B+M share matches the judge's (7.4% vs.
    6.7%). It does not confirm the line between B and M (57% and 71%), so the main text now
-   reports them merged. The reviewer's main point (no human check) is still open. A person
-   labeling parts 1 and 2 (about 7 to 8 hours) would close it.
+   reports them merged. The reviewer's main point (no human check) stays open. On 16 December the
+   first author decided not to do the human labeling for this version (pre-registration item
+   33); the paper names it as a limitation and future work. A person labeling parts 1 and 2
+   (about 7 to 8 hours) could still close it later.
 3. **Paid checks: done, US$4.79 of the US$5 limit** (pre-registration item 28, logged before
    the runs):
    - (a) A second judge pass changes 0.8% of labels, against 15.8% between two compaction
