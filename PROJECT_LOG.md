@@ -57,6 +57,10 @@ section.
 | 2026-12-13/14 | Step 7: judge on summaries and first drafts (Muse Ember, Google Vertex, 8,321 calls) | 6.6929 | 57.8947 |
 | 2026-12-13/14 | Step 7: judge on reader answers, self-reading and baselines (11,460 calls) | 5.1509 | 63.0456 |
 | 2026-12-14 | Step 8: snapshot-only judge check, the 20 summaries with a Gemini CLI scratchpad (Muse Ember, Google Vertex, 20 calls; estimate $0.024) | 0.0220 | 63.0676 |
+| 2026-12-16 | Step 11 check A: judge repeat, Muse Ember (Google Vertex), stability set replicate 1, 386 calls | 0.3152 | 63.3828 |
+| 2026-12-16 | Step 11 check B1: GPT-6.2 Sol with the generic prompt, 16 extension sessions, 48 calls | 4.3845 | 67.7673 |
+| 2026-12-16 | Step 11 check B2: fixed reader on those summaries (Together), 48 calls | 0.0235 | 67.7908 |
+| 2026-12-16 | Step 11 check B3: judge on those summaries and answers (Google Vertex), 96 calls | 0.0620 | 67.8528 |
 
 Spending log (`runs/spend.jsonl`) total on 2026-12-12: $9.5962 (the table's sums differ by rounding).
 Spending log total on 2026-12-14 after Step 7: **$63.0436**; Step 7 alone **$53.4474** (estimate
@@ -1183,4 +1187,38 @@ for cost estimates and then for the free preparation:
 
 **Researcher to do:** run the commands in `docs/step11_cost_estimate.md` and report the amount
 each step prints as "Spent".
+
+**Paid checks run (2026-12-16, 13:19–13:32 UTC; at the researcher's request, from this session
+on the researcher's machine; total US$4.7853 of the US$5 limit).** All calls are logged in
+`runs/spend.jsonl`, raw responses are in `runs/cache/`, and the run logs are
+`runs/step11_A_judge_repeat.log`, `runs/step11_B1_sol_compaction.log`,
+`runs/step11_B2_reader.log` and `runs/step11_B3_judge.log`. Dated versions were checked against
+`runs/models_snapshot_20261216.json` and are unchanged from the design.
+
+| Step | Model (dated version) and host | Listed price per 1M (in / out) | Calls | Spent |
+|---|---|---|---|---|
+| A. Judge repeat | `meta/muse-ember` (20261109), Google Vertex, reasoning low, temp. 0 | 0.10 / 0.50 | 386 | $0.3152 |
+| B1. Sol, generic prompt | `openai/gpt-6.2-sol` (20261117), OpenAI, no fallback, reasoning low | 2.00 / 10.00 (input billed as cache write, 2.50) | 48 | $4.3845 |
+| B2. Fixed reader | `z-ai/glm-5.3-flash` (20260826), Together, reasoning low, temp. 0 | 0.15 / 0.50 (endpoint) | 48 | $0.0235 |
+| B3. Judge | `meta/muse-ember` (20261109), Google Vertex | 0.10 / 0.50 | 96 | $0.0620 |
+
+Notes on the runs:
+- A: two files failed on a 502 from the judge host and were rerun ($0.0017). In total, 128
+  files, 4,767 of 4,768 facts and one missing label.
+- B1: the $4.35 cap stopped session s114 before round 3. s114 is the 80K-token session, and its
+  round 1 alone cost $0.22. Claude finished it in two short reruns, with caps of $0.45 and $0.22,
+  keeping the total worst case under $5. 16 of 16 sessions; no empty or cut-off summaries.
+- Whole study: $67.85.
+
+**Results** (`scripts/analyze_step11_checks.py` → `runs/experiment/analysis/step11_checks.json`):
+- **(A)** A second judge pass changes 0.8% of labels [0.5, 1.1] (kappa 0.97), against 15.8%
+  [12.6, 18.9] between two compaction replicates (difference −15.0 [−17.9, −12.0]). The RQ5
+  instability comes from the compactors, not the judge. Most judge changes are B↔C (17 of 37).
+- **(B)** GPT-6.2 Sol with the generic prompt keeps 98.9% [97.3, 100] of revised facts current,
+  with S+B+M 1.1% and D 0.0%. Its round-1 gap to controls is 0.0. Against its Codex CLI run the
+  difference is +0.7 [−0.4, +2.2]. Reader wrong answers are 0.2%. Its summaries are much longer
+  (median 1,466 vs. 395 words). The top-tier result does not depend on its own company's prompt.
+- **Paper:** results 6.5 (Sol and RQ5), Figure 3 caption, Section 5.5, Table 4, Discussion
+  (scope), Limitations, Introduction, abstract (249 words) and Appendix B (item 28) and D (costs)
+  are updated. Both PDFs: 30 pages, no errors, no undefined references or overfull lines.
 

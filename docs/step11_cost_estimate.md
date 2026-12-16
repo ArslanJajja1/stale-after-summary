@@ -101,3 +101,19 @@ python scripts\analyze_step11_checks.py
 
 Then tell Claude the amount each step printed as "Spent". Claude checks the results, records
 the spend, model IDs and dates in `PROJECT_LOG.md`, and adds the results to the paper.
+
+## What it actually cost (2026-12-16, run from Claude's session at the researcher's request)
+
+| Step | Expected | Spent |
+|---|---|---|
+| A. Judge repeat (386 calls, including 2 reruns after a host error) | $0.32 | $0.3152 |
+| B1. Sol compaction (48 calls) | $3.6–4.4 | $4.3845 |
+| B2. Reader (48 calls) | about $0.03 | $0.0235 |
+| B3. Judge (96 calls) | about $0.07 | $0.0620 |
+| **Total** | **$4.42** | **$4.7853** |
+
+B1 came in near the high estimate. Session s114 has an 80,000-token first round, which cost $0.22
+on its own, and the generic prompt made Sol write long summaries (median 1,466 words). The $4.35
+cap stopped s114 before its last rounds. It was finished with two small reruns (caps $0.45 and
+$0.22), set from the actual spend, so the worst case for the whole run stayed under $5.
+

@@ -186,8 +186,13 @@ The gap between revised facts and repeated controls appears for every model and 
 ($-14.1$) and, on 16 sessions, Gemini~3.5 Flash-Lite ($-17.8$). Across prompts it ranges from
 $-7.5$ points (ledger) to $-10.1$ (generic). GPT-6.2 Sol, the only top-tier model, run with its
 company's Codex CLI prompt on 16 sessions, keeps 98.3\% of revised facts current over all rounds
-(108 of 110 at round~1) and shows no clear gap ($-1.8$ points, $-4.7$ to $0.0$). Our failure rates therefore
-describe fast, low-cost compactors run with little or no reasoning. Appendix
+(108 of 110 at round~1) and shows no clear gap ($-1.8$ points, $-4.7$ to $0.0$). To see whether
+this depends on its own company's prompt, we also ran it with the generic prompt on the same
+sessions (exploratory; Appendix~\ref{app:deviations}, item~28). It keeps 98.9\% current (97.3 to
+100), drops none, and writes much longer summaries (median 1,466 vs.\ 395 words); the difference
+from its Codex CLI run is $+0.7$ points ($-0.4$ to $+2.2$), and the reader answers 0.2\% of probes
+about revised facts wrongly. Our failure rates therefore describe fast, low-cost compactors run with
+little or no reasoning. Appendix
 Table~\ref{tab:model-prompt} gives every model and prompt with intervals.
 
 \begin{figure}[t]
@@ -195,12 +200,16 @@ Table~\ref{tab:model-prompt} gives every model and prompt with intervals.
 \includegraphics[width=\columnwidth]{figures/forest.pdf}
 \caption{Supersession gap after one compaction: C~rate of revised facts minus that of repeated
 controls, by compactor model (top) and by prompt (bottom), with 95\% cluster-bootstrap intervals.
-$^\dagger$16 extension sessions; GPT-6.2 Sol runs the Codex CLI prompt only.}
+$^\dagger$16 extension sessions; GPT-6.2 Sol with the Codex CLI prompt (with the generic prompt
+its round-1 gap is 0.0; Section~\ref{sec:model-prompt}).}
 \label{fig:forest}
 \end{figure}
 
 \paragraph{Stability (RQ5, exploratory).} Repeating the same compaction three times (generic and
 ledger prompts, four core models, 16 sessions) changes a fact's label in 22.7\% of cases (18.2 to
-27.2). Claude Haiku~5.5 is the most stable (13.8\%) and Qwen4 the least (35.7\%). A single
+27.2). Claude Haiku~5.5 is the most stable (13.8\%) and Qwen4 the least (35.7\%). The judge is
+not the source of this variation. When it labeled the first replicate's summaries a second time,
+0.8\% of labels changed (0.5 to 1.1; $\kappa=0.97$), against 15.8\% between two replicates of the
+same compaction (12.6 to 18.9; exploratory, item~28). A single
 compaction of a single conversation can therefore look much better or much worse than the pooled
 rates, which is why we draw conclusions only from rates pooled over many facts and sessions.

@@ -61,12 +61,12 @@ are clarifications or additions made before any data existed. Four change a pre-
 procedure: the AI judge labels everything, with the deterministic matcher as a cross-check
 (item~11); the reference labels for the judge validation are AI labels (item~19);
 the length-matched control gets a new corrective procedure (item~20); and the main run
-uses one replicate instead of three (item~24). Items~25 to 27
+uses one replicate instead of three (item~24). Items~25 to 28
 were logged after the test data had been collected. Item~25 says that it was logged
 before the confirmatory models were fitted, but the repository history shows that the confirmatory
 results were committed two minutes before it (item~27), so its choices cannot be shown to precede
 the results. Item~26 lists the post-hoc analyses reported in this paper; all of them
-are exploratory.
+are exploratory. Item~28 adds two exploratory paid checks, logged before their first call.
 
 \begin{table*}[t]
 \centering
@@ -104,6 +104,7 @@ are exploratory.
 25 & 12-14 & clarification & Analysis details left open: test data, model terms, ``concrete'' for H5, coding of the H6 covariate; added sensitivity check without filter-stopped summaries; error-analysis sample & after test data$^{a}$ \\
 26 & 12-16 & added exploratory & Post-hoc analyses: H1 by error type and against R0; control curves over rounds; ledger difference in differences and first-answer controls; H2 with benign retractions; split Stale answers; gaps by model and prompt; H7 by type; model-matched prompt comparisons; matcher rate; summary length; R3 probe variants & after results \\
 27 & 12-16 & correction & The timing stated in item~25 corrected & after results \\
+28 & 12-16 & added exploratory & Two paid checks: the judge labels the stability set's first-replicate summaries again; GPT-6.2 Sol with the generic prompt on the 16 extension sessions & after results \\
 \bottomrule
 \end{tabular}
 \caption{Every entry in the pre-registration's list of deviations and clarifications (all dates in
@@ -257,15 +258,16 @@ Estimated from the pilot's measured costs, it would cost about \$49: main run \$
 \$6.05, reference conditions \$3.45, stability \$2.75, exploratory parts \$1.65 and self-reading
 \$0.50. It cost \$53.45: summaries \$33.77, reader \$4.95, reference conditions \$2.88 and judge
 \$11.84. The judge's labels of reader answers cost about three times the pilot-based figure per call,
-which accounts for most of the difference. A judge check during the analysis cost \$0.02. The whole
-study cost \$63.07.
+which accounts for most of the difference. A judge check during the analysis cost \$0.02. The two
+checks of item~28 cost \$4.79 (GPT-6.2 Sol \$4.38, judge \$0.38, reader \$0.02), within the
+\$5 set for them. The whole study cost \$67.85.
 
 \paragraph{Cost and quality.} Cost per compaction sequence (three rounds) is similar for the ledger
 and the generic prompt with every model (for example \$0.0131 vs.\ \$0.0121 for Claude Haiku~5.5 and
 \$0.0043 vs.\ \$0.0053 for DeepSeek), because ledger summaries are shorter. The length-matched
 control is the most expensive of our three prompts, because of its corrective requests (\$0.0277
 for Claude Haiku~5.5). GPT-6.2 Sol cost \$0.227 per sequence with the Codex CLI prompt, 20 to 100
-times as much as the core models with the same prompt.
+times as much as the core models with the same prompt, and \$0.274 with the generic prompt.
 
 \section{Additional Results}
 \label{app:results}

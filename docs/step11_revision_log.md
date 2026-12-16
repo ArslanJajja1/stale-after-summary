@@ -13,7 +13,7 @@ data. It checks itself by reproducing the H1 difference and interval from `resul
 | Item | Status | What was done / where |
 |---|---|---|
 | C1 Judge not validated on S/B/M; no human outcome labels | **Open (Phase 2)** | The matcher cross-check is reported (8.7% of labels flagged; for S and B, 324 of 4,344, mostly because no value was found), along with the make-up of the validation classes (Appendix C). The limitations now state the gap. Human blind labeling of an S/B/M-enriched sample needs the authors. |
-| C2 Claims rest on fast, low-cost compactors | Done (scope); a test is optional | All claims are scoped to this class in the Introduction, Discussion and Limitations. GPT-6.2 Sol's result is in the main text with its interval (Section 6.5). A $4 paid check is proposed in the supervisor note. |
+| C2 Claims rest on fast, low-cost compactors | Done, and tested | All claims are scoped to this class. GPT-6.2 Sol was also run with the generic prompt (pre-registration item 28, $4.38). It keeps 98.9% of revised facts current (difference from its own prompt: +0.7 [−0.4, +2.2]), so the top-tier result does not depend on the prompt (Section 6.5). |
 | C3 Length and anonymity rules of the venue | Partly done | Anonymous build: `paper/main_anon.tex`. It hides names, links, DOI and the commit hash, and the PDF author field is empty. The length will depend on the venue. |
 
 ## Major issues
@@ -73,6 +73,8 @@ Done:
 - 13: 315 contradictory B labels;
 - 14: all 71 exclusions are revised facts, so H1 is conservative;
 - 15: fp8 Flex endpoints;
+- 16: judge repeat run (item 28, $0.32). 0.8% of labels change, against 15.8% between compaction
+  replicates, so the RQ5 instability is the compactor's (Section 6.5);
 - 18: content filter;
 - 19: prompt texts in Appendix G;
 - 20–25 and 27: citations;
@@ -84,7 +86,6 @@ Done:
 - 39: Table 12 intervals.
 
 Open:
-- 16: a paid re-judge to split judge noise from sampling noise; proposed within the $5 cap;
 - 17: balancing the human validation across prompts and models (Phase 2);
 - 26: rewording three close paraphrases (Kwon, Chen, TEPA); the authors should check these;
 - 40: deadlines, which depend on the venue.

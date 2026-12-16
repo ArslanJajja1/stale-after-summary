@@ -55,12 +55,14 @@ numbers.
    AI help. The review asks that a person label a blind sample enriched for stale, both-unmarked
    and blended cases. The offline labeling tool is ready, and this step costs nothing. Who labels:
    both authors, or the first author plus one colleague? Expect a few hours each.
-3. **Paid checks, at most US$5 in total.** These would be run by the first author, with the exact
-   estimate shown before anything runs. In order of value:
-   - (a) re-judge about 5% of the summaries, to separate judge noise from compactor noise in the
-     stability result (about $0.25–0.60);
-   - (b) run the top-tier model (GPT-6.2 Sol) with the generic prompt on the same 16 sessions, to
-     test whether its near-perfect result holds beyond its own company's prompt (about $4).
+3. **Paid checks: done, US$4.79 of the US$5 limit** (pre-registration item 28, logged before
+   the runs):
+   - (a) A second judge pass changes 0.8% of labels, against 15.8% between two compaction
+     replicates. The stability result reflects the compactors, not the judge.
+   - (b) GPT-6.2 Sol with the generic prompt keeps 98.9% of revised facts current (98.3% with its
+     own prompt). The top-tier result does not depend on the prompt.
+
+   Both results are in the paper. No decision is needed here.
 4. **Authorship, author order and the AI-use wording** in the Ethics Statement.
 5. **Language.** The review recommends that the authors reword the main sections in their own
    voice before submission. Claude has done a style pass (American spelling, consistent terms,
