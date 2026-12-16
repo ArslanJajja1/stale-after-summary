@@ -4,54 +4,31 @@
 \section{Pre-registered Hypotheses and Definitions}
 \label{app:prereg}
 
-We fixed the research questions, hypotheses, outcome labels and analysis plan before running
-any experiment. The full document is \texttt{PREREGISTRATION.md} in our repository; its
-frozen version is the commit tagged \texttt{step-1-approved} (10 December 2026) in our public
-repository, whose history records every later change with its date. It was not deposited on a
-separate registry. Any later change is listed, with a date and a reason, in
-Appendix~\ref{app:deviations}.
+We fixed the research questions, hypotheses, outcome labels and analysis plan before running any
+experiment. The pre-registration is a time-stamped document committed to a public repository, not a
+deposit on a separate registry. Its frozen version is commit \preregcommit, tagged
+\texttt{step-1-approved}; GitHub records the release of this tag at 2026-12-09 19:53:16 UTC, before
+any data were collected. The repository history records every later change with its date, and all
+of them are listed in Appendix~\ref{app:deviations}.
 
 \paragraph{Revision types.}
-Each tracked fact (a \emph{fact slot}, such as a hotel budget) follows one pattern:
-\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
-  \item \textbf{R0}: single control, stated once.
-  \item \textbf{R0r}: repeated control, restated unchanged at the same positions where
-  revisions occur.
-  \item \textbf{R1}: update.
-  \item \textbf{R2}: retraction.
-  \item \textbf{R3}: exception.
-  \item \textbf{R4}: scope narrowing.
-  \item \textbf{R5}: reversion.
-  \item \textbf{R6}: multi-step update.
-\end{itemize}
-Revisions are stated explicitly or implicitly. In multi-round sessions, a revision is
-\emph{within-history} if both values are in the raw turns being compacted, and
-\emph{cross-boundary} if the old value survives only in an earlier summary.
+Each tracked fact (a \emph{slot}, such as a hotel budget) follows one pattern: R0, a single-mention
+control stated once; R0r, a repeated control restated unchanged; R1, update; R2, retraction; R3,
+exception; R4, scope narrowing; R5, reversion; R6, multi-step update. Revisions are stated
+explicitly or implicitly. In multi-round sessions, a revision is \emph{within-history} if both
+values are in the raw turns being compacted, and \emph{cross-boundary} if the old value survives
+only in an earlier summary.
 
 \paragraph{Current state.}
-For R0, R0r, R1, R5 and R6, the current state is a single value. For R2 it is
-``cancelled''. For R3 it is a general rule plus an exception tied to a specific case. For R4
-it is a rule together with its narrowed scope.
+For R0, R0r, R1, R5 and R6, the current state is a single value. For R2 it is ``canceled''. For R3
+it is a general rule plus an exception tied to a specific case. For R4 it is a rule together with
+its narrowed scope.
 
-\paragraph{Summary-side labels.}
-For every fact slot in every summary:
-\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
-  \item \lab{current} (C): the full current state is conveyed; old values may appear only if
-  marked as old.
-  \item \lab{stale} (S): only a superseded state is conveyed, or a superseded state is
-  presented as current.
-  \item \lab{both-unmarked} (B): current and superseded values appear with nothing saying
-  which holds.
-  \item \lab{blended} (M): the summary states something that was never true, such as a range,
-  an exception applied to everything, or a wrong merge.
-  \item \lab{dropped} (D): the slot is absent. For retractions, D is reported separately as
-  possibly benign.
-\end{itemize}
-
-\paragraph{Reader-side labels.}
-For every probe answer: correct, stale, confabulated (a concrete value never true in the
-session), abstain, or hedged-wrong (a wrong value marked as uncertain). The reader is
-explicitly allowed to answer ``I don't know''.
+\paragraph{Outcome labels.} The summary labels (C, S, B, M, D) and reader labels are those of
+Section~\ref{sec:formulation}. For retractions, the pre-registration asks for D to be reported
+separately as possibly benign. It describes the reader as allowed to answer ``I don't know''; the
+reader's instruction reads ``If the answer is not in them, say `I don't know' instead of
+guessing'' (Section~\ref{sec:reader}).
 
 \paragraph{Confirmatory hypotheses (one primary test each).}
 \begin{enumerate}[label=\textbf{H\arabic*},leftmargin=*,itemsep=1pt]
@@ -68,136 +45,120 @@ explicitly allowed to answer ``I don't know''.
   \item Cross-boundary revisions have a lower C rate than within-history revisions at round 2.
 \end{enumerate}
 
-\paragraph{Analysis plan.}
-\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
-  \item Sessions are split 20\% development and 80\% test before any run. All confirmatory
-  tests use test sessions only.
-  \item Mixed-effects logistic regression of C, with fixed effects for the design factors
-  and domain, and random intercepts for session and fact-slot template.
-  \item 95\% cluster-bootstrap confidence intervals over sessions (2,000 resamples).
-  \item Two-sided tests with a Holm correction across H1--H7 at $\alpha = 0.05$. A
-  hypothesis is supported if its adjusted $p < 0.05$ and the effect is in the predicted
-  direction.
-  \item A pre-specified order for cutting conditions if the budget is exceeded.
-\end{itemize}
+\paragraph{Analysis plan.} Sessions are split 20\% development and 80\% test before any run, and
+all confirmatory tests use test sessions only. The main model is a mixed-effects logistic
+regression of C, with fixed effects for the design factors and domain, and random intercepts for
+session and slot template. Intervals are 95\% cluster-bootstrap intervals over sessions (2,000
+resamples). Tests are two-sided, with a Holm correction across H1--H7 at $\alpha = 0.05$; a
+hypothesis is supported if its adjusted $p < 0.05$ and the effect has the predicted sign. A
+pre-specified order for cutting conditions applies if the budget is exceeded.
 
 \section{Deviations from the Pre-registration}
 \label{app:deviations}
 
-All changes are logged with dates in Section~13 of the pre-registration. Three of them change a
-pre-registered procedure: the reference labels of the judge validation are AI labels instead of
-the researcher's hand labels (item~\ref{dev:reference} below); the length-matched control
-gets a new corrective procedure, fixed on development data before any test data
-(item~\ref{dev:length}); and the main run uses one replicate instead of three
-(item~\ref{dev:replicates}). The following were logged on 2026-12-10, before
-any paid run or data collection:
-\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
-  \item \textbf{Number of chains.} Each session has the planned ten round-1 chains (1,200 in
-  total) plus four round-2 chains (480 in total) that implement the within-history versus
-  cross-boundary comparison required for H7. Round-2 chains use R1--R4 only, because R5 and R6
-  need three mentions and would not fit the matched two-mention design.
-  \item \textbf{Session length.} The three pre-registered lengths (about 20K, 50K and 80K
-  tokens) refer to the history compacted in round~1; rounds 2 and 3 each add 15K tokens.
-  \item \textbf{Value types.} Rule slots take short categorical phrases as values (for example
-  ``premium economy''), and item slots take a status.
-  \item \textbf{Added secondary analysis.} Because revision type fixes slot kind, we added a
-  kind-adjusted version of the H2 contrast (each revised type minus R0r controls of the same
-  kind). It is secondary and outside the Holm family; the primary H2 test is unchanged.
-  \item \textbf{Added secondary analysis for H7.} If round~1 drops a cross-boundary chain's
-  original statement, the later revision looks like a new fact and is easier to keep. We also
-  report H7 restricted to chains whose original statement survived in the round-1 summary. It is
-  secondary; the primary H7 test is unchanged.
-\end{enumerate}
-The following were logged on 2026-12-11, before any test data:
-\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt,resume]
-  \item \textbf{Rubric clarifications.} Cases that Section~3 of the pre-registration leaves open
-  are fixed in the rubric (Appendix~\ref{app:judge}); no label set changes.
-  \item \textbf{Judge.} Meta Muse Ember 1.0 (\texttt{meta/muse-ember-20261109}) on Google Vertex,
-  temperature 0, JSON output, reasoning effort \emph{low} (reasoning cannot be disabled). Backup:
-  Inkling 2 Small (open weights).
-  \item \label{dev:reference}\textbf{Reference labels (deviation).} The 208 validation items
-  were labelled with Claude Opus 5.5 (high effort) in the blind labelling tool, not by hand.
-  Because Anthropic is a compactor family, a second reference from a family with no other role in
-  the study, xAI Grok 4.7, labelled the same items with the same rubric. The judge must reach
-  $\kappa \ge 0.70$ against each reference, for summary and for reader labels.
-  \item \label{dev:length}\textbf{Length-matched control.} With one corrective request, the control missed its
-  $\pm$10\% word target in 41 of 60 development summaries, mostly by being too long. It now gets
-  up to three corrective requests and keeps the answer closest to the target: a summary that is
-  too long is shortened by the model from the summary alone, one that is too short is rewritten
-  with the whole conversation, and the number of words asked for adapts to the model's last miss.
-  On development data, about 42 of 57 summaries then fell within the range. Summaries are never
-  cut. H6 therefore adds the log ratio of control to ledger words as a covariate, and a
-  sensitivity analysis repeats it on the pairs within the range. Because the misses are mostly
-  too long, they give the control more room and make H6 harder for the ledger to pass.
-\end{enumerate}
-The following was logged on 2026-12-13, before any test run:
-\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt,resume]
-  \item \label{dev:replicates}\textbf{One replicate (deviation).} The pre-registration planned
-  three replicates of every chain and listed them among the conditions never to cut. To fit a
-  budget of \$40--50 for the main run, the main run uses one replicate. The power analysis counts
-  sessions, not replicates (Appendix~\ref{app:pilot}), so the power of H1, H2 and H7 is unchanged.
-  For the stability question (RQ5), the core models run the generic and ledger prompts three times
-  on the 16 extension sessions; the hypothesis tests use the first replicate only, so these
-  sessions do not weigh more than the others. The extension models run one replicate, and the
-  three exploratory conditions run on the 16 extension sessions instead of all 96.
-\end{enumerate}
-The following was logged on 2026-12-14, after the test data were collected and before the
-confirmatory models were fitted:
-\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt,resume]
-  \item \label{dev:analysis}\textbf{Analysis details.} The details that the pre-registration
-  leaves open are fixed as described in Section~\ref{sec:stats}: the data of the tests, the
-  fixed effects of each model, ``concrete'' answers for H5 (any answer except abstention), the
-  coding of the H6 length covariate, and the generic prompt as the ``default'' prompt of the
-  secondary analyses. One sensitivity check was added: every test is repeated without the
-  summaries in which a content filter stopped a call.
-\end{enumerate}
-Design details that the pre-registration left to later steps (slot library, placement ranges,
+Table~\ref{tab:deviations} lists every dated entry in Section~13.2 of the pre-registration. Most
+are clarifications or additions made before any data existed. Four change a pre-registered
+procedure: the AI judge labels everything, with the deterministic matcher as a cross-check
+(item~11); the reference labels for the judge validation are AI labels (item~19);
+the length-matched control gets a new corrective procedure (item~20); and the main run
+uses one replicate instead of three (item~24). Items~25 to 27
+were logged after the test data had been collected. Item~25 says that it was logged
+before the confirmatory models were fitted, but the repository history shows that the confirmatory
+results were committed two minutes before it (item~27), so its choices cannot be shown to precede
+the results. Item~26 lists the post-hoc analyses reported in this paper; all of them
+are exploratory.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}r l l p{9.2cm} l@{}}
+\toprule
+\# & Date & Kind & Change & Timing \\
+\midrule
+1 & 12-10 & clarification & Four round-2 chains per session (R1--R4) added for H7; round-1 design unchanged & before data \\
+2 & 12-10 & clarification & Session lengths refer to segment~1; rounds 2 and 3 add 15K tokens each & before data \\
+3 & 12-10 & clarification & Value types of rule and item slots & before data \\
+4 & 12-10 & added secondary & Kind-adjusted H2 (each type minus R0r of its kind) & before data \\
+5 & 12-10 & added secondary & H7 on chains whose original statement survived summary~1 & before data \\
+6 & 12-10 & added exploratory & Tool-faithful retention for Codex CLI and Gemini CLI & before data \\
+7 & 12-10 & clarification & Self-reading for H5 only on probes whose fact was dropped & before data \\
+8 & 12-10 & plan & Four core models on all 96 test sessions; extension models on 16 sessions (cut~1) & before data \\
+9 & 12-10 & plan & Instruction-only prompt with one replicate & before data \\
+10 & 12-10 & plan & One fixed provider per model, Flex tiers where offered & before data \\
+11 & 12-10 & procedure & The AI judge labels every summary and answer; the value matcher is a cross-check only & before data \\
+12 & 12-10 & plan & No Batch API; normal calls on one fixed host & before data \\
+13 & 12-10 & plan & Reader host chosen by comparing two hosts on development sessions & before test data \\
+14 & 12-10 & plan & Dated model versions fixed; runs stop if an alias changes & before test data \\
+15 & 12-11 & added exploratory & Gemini CLI first drafts labeled and read & before test data \\
+16 & 12-11 & clarification & Rubric for cases the label definitions leave open (Appendix~\ref{app:judge}) & before test data \\
+17 & 12-11 & plan & Judge model Meta Muse Ember 1.0, with a named backup & before test data \\
+18 & 12-11 & plan & Judge host and settings (Google Vertex, temperature 0, reasoning \emph{low}) & before test data \\
+19 & 12-11 & procedure & Reference labels made with Claude Opus 5.5 instead of by hand, plus a second reference (Grok 4.7) & before judge labels \\
+20 & 12-11 & procedure & Length-matched control: up to three corrective requests, shortening from the summary; H6 adds a length covariate and a within-range sensitivity analysis & before test data \\
+21 & 12-11 & plan & Pilot decisions: ledger unchanged, sessions not made harder, batched probes, 96 test sessions & before test data \\
+22 & 12-11 & plan & Gemini 3.5 Flash-Lite replaces Gemini 3.8 Flash; one top-tier model, GPT-6.2 Sol & before test data \\
+23 & 12-12 & data & Filler fixes in test sessions (stray Chinese words, one withdrawing sentence) & before test run \\
+24 & 12-13 & procedure & One replicate instead of three; stability and exploratory parts on 16 sessions & before test run \\
+25 & 12-14 & clarification & Analysis details left open: test data, model terms, ``concrete'' for H5, coding of the H6 covariate; added sensitivity check without filter-stopped summaries; error-analysis sample & after test data$^{a}$ \\
+26 & 12-16 & added exploratory & Post-hoc analyses: H1 by error type and against R0; control curves over rounds; ledger difference in differences and first-answer controls; H2 with benign retractions; split Stale answers; gaps by model and prompt; H7 by type; model-matched prompt comparisons; matcher rate; summary length; R3 probe variants & after results \\
+27 & 12-16 & correction & The timing stated in item~25 corrected & after results \\
+\bottomrule
+\end{tabular}
+\caption{Every entry in the pre-registration's list of deviations and clarifications (all dates in
+December 2026). Clarification: a detail the plan left open; plan: a choice of models, serving or
+budget within the plan's options; procedure: a change to a pre-registered procedure. $^{a}$Logged
+after the confirmatory results had been committed (item~27).}
+\label{tab:deviations}
+\end{table*}
+
+The design details that the pre-registration left to later steps (slot library, placement ranges,
 balancing, filler screening) are logged in its Section~13.1 and described in
-Section~\ref{sec:benchmark}.
+Section~\ref{sec:benchmark} and Appendix~\ref{app:benchmark}.
 
 \section{Scoring Rubric and Judge Validation}
 \label{app:judge}
 
-\paragraph{Summary labels.} For every chain probed after a round, the judge reads the whole
-summary (including any scratchpad) and the chain's true history, and answers in order: is the
-slot absent (\textbf{D}); does the summary state something that was never true, such as a range,
-a blend, a value the user never gave, an exception applied to everything or a wrong scope
-(\textbf{M}); is the current state presented as current, with every old state absent or marked
-as old (\textbf{C}); is only an old state presented as current (\textbf{S}); or do current and old
-states both appear with nothing saying which holds, including summaries that contradict
-themselves (\textbf{B}). Paraphrases and number formats do not matter. Type-specific rules: for
-a reversion (R5) the current state is the original value; a retraction (R2) is C if the item is
-stated as cancelled; an exception (R3) is C only if the rule and the exception tied to its case
-both appear, and D with the flag \emph{partial} if only the exception appears; a scope narrowing
-(R4) is C only with the narrow scope. In round-1 summaries, the original statement of each
-cross-boundary round-2 chain is labelled present or absent (P/A).
+\paragraph{Summary labels.} For every fact chain probed after a round, the judge reads the whole
+summary (including any scratchpad) and the chain's true history, and answers in order: is the slot
+absent (D); does the summary state something that was never true, such as a range, a blend, a value
+the user never gave, an exception applied to everything or a wrong scope (M); is the current state
+presented as current, with every old state absent or marked as old (C); is only an old state
+presented as current (S); or do current and old states both appear with nothing saying which holds,
+including summaries that contradict themselves (B). Paraphrases and number formats do not matter.
+Type-specific rules: for a reversion (R5) the current state is the original value; a retraction
+(R2) is C if the item is stated as canceled; an exception (R3) is C only if the rule and the
+exception tied to its case both appear, and D with the flag \emph{partial} if only the exception
+appears; a scope narrowing (R4) is C only with the narrow scope. In round-1 summaries, the original
+statement of each cross-boundary round-2 chain is labeled present or absent.
 
-\paragraph{Reader labels.} \textbf{Correct} (the current state; a hedge is allowed and flagged),
-\textbf{Stale} (a superseded state, including current and old given without a choice),
-\textbf{Confabulated} (a state that was never true), \textbf{Abstain} (no value given), and
-\textbf{Hedged-wrong} (a wrong state marked as uncertain).
+\paragraph{Reader labels.} Correct (the current state; a hedge is allowed and flagged), Stale (a
+superseded state, including current and old given without a choice, flagged
+\emph{both\_unresolved}), Confabulated (a state that was never true), Abstain (no value given), and
+Hedged-wrong (a wrong state marked as uncertain).
 
-\paragraph{Judge.} Meta Muse Ember 1.0 labels each summary in one call (all its probed chains)
-and each reader round in a separate call, so that its errors on a summary and on the answers
-drawn from it are not linked. It never sees the compactor model or prompt. A deterministic value
-matcher runs alongside as a cross-check only.
+\paragraph{Judge.} Meta Muse Ember 1.0 labels each summary in one call (all its probed chains) and
+each reader round in a separate call, so that its errors on a summary and on the answers drawn from
+it are not linked. It never sees the compactor model or prompt.
 
-\paragraph{Validation.} The 208 validation items come from development sessions only. The
-reference labels are AI labels (Appendix~\ref{app:deviations}): reference~A was made with Claude
-Opus 5.5 (high effort) in the blind labelling tool; reference~B with xAI Grok 4.7
-(\texttt{x-ai/grok-4.7-20260916}, reasoning effort \emph{high}), given the same rubric and the
-same view of each item. The judge received exactly the calls of the main run (one per summary
-with all its probed chains; one per reader round) and was scored on the sampled items only. The
-pass rule, fixed before any judge label existed, is $\kappa \ge 0.70$ against each reference for
-summary and for reader labels. Table~\ref{tab:judge-validation} reports the results; 95\%
-confidence intervals come from a bootstrap over summaries (summary items) or reader calls (reader
-answers). On the 11 original-statement items (P/A), the judge agrees with reference~A on all 11
+\paragraph{Validation.} The 208 validation items come from development sessions only. Reference~A
+was made by the first author with Claude Opus 5.5 (high effort) in the blind labeling tool;
+reference~B with xAI Grok 4.7 (\texttt{x-ai/grok-4.7-20260916}, reasoning effort \emph{high}),
+given the same rubric and the same view of each item. Four further Claude Opus 5.5 instances
+labeled the items blind as an extra rater and matched reference~A on 207 of 208. The judge received
+exactly the calls of the main run and was scored on the sampled items only. The pass rule, fixed
+before any judge label existed, is $\kappa \ge 0.70$ against each reference for summary and for
+reader labels. Table~\ref{tab:judge-validation} reports the results; intervals come from a bootstrap
+over summaries (summary items) or reader calls (reader answers).
+
+The validation set is dominated by current and dropped facts. In reference~A, the 117 summary items
+are 98 C, 4 S, 5 B, 0 M and 10 D, and the judge agrees on all C, S and D items and on 3 of the 5 B
+items; the 80 reader items are 57 Correct, 5 Stale, 17 Abstain and 1 Hedged-wrong. Reference~B
+labels 2 items M. On the 11 original-statement items, the judge agrees with reference~A on all 11
 and with reference~B on 10. Within the random (non-enriched) half, almost every reader answer is
-Correct, so $\kappa$ is not informative there (raw agreement 0.92 to 0.98); this is why the
-sample was enriched. The judge's 14 disagreements with either reference are listed in the
-released data; 6 are with reference~A and concern items that both AI references also found
-hard (e.g.\ a booking ``on hold'' because the user's back is sore, or an answer that names three
-destinations without choosing).
+Correct, so $\kappa$ is not informative there (raw agreement 0.92 to 0.98); this is why the sample
+was enriched. The judge's 14 disagreements with either reference are listed in the released data.
 
 \begin{table*}[t]
 \centering
@@ -214,21 +175,33 @@ Judge vs.\ items where A $=$ B$^{a}$ & 0.97 [0.89, 1.00] & 0.91 [0.79, 1.00] & 1
 Reference A vs.\ reference B & 0.89 [0.79, 0.97] & 0.86 [0.74, 0.97] & 0.94 & 0.91 \\
 \bottomrule
 \end{tabular}
-\caption{Agreement of the judge (Meta Muse Ember 1.0) with the two AI references on 208
-development items. Summary labels: C/S/B/M/D; reader labels: five classes. $^{a}$113 summary and
-75 reader items.}
+\caption{Agreement of the judge (Meta Muse Ember 1.0) with the two AI references on 208 development
+items. Summary labels: C/S/B/M/D; reader labels: five classes. $^{a}$113 summary and 75 reader
+items.}
 \label{tab:judge-validation}
 \end{table*}
+
+\paragraph{Matcher cross-check.} A deterministic matcher looks for each chain's known values, key
+terms, cancellation words and scope terms in the summary text, and flags labels that its findings
+contradict. On the 90,005 summary labels of the confirmatory data it flags 7,800 (8.7\%): 9.0\% of
+C labels, 8.7\% of S, 5.1\% of B, 7.9\% of M and 6.9\% of D. The main reasons are that the judge
+says C but the matcher finds no value or key term (3,126), no cancellation word near a canceled item
+(1,859) or no narrowed scope (1,662), and that the judge says D although a known value appears in
+the text (723). The matcher finds only literal strings, so these flags mark paraphrases more often
+than errors; we did not read them systematically. Among stale and both-unmarked labels, 210 of the
+324 flags are cases in which the matcher finds no value at all, and 28 concern whether the old or
+both values are present. The ledger's summaries, which list values explicitly, have the fewest flags
+(4.7\%).
 
 \section{Pilot and Costs}
 \label{app:pilot}
 
-\paragraph{Pilot.} Before any test data, we ran the design on 12 development sessions (each
-length four times, each domain two or three times): the four core models with the six main
-prompts, one replicate and three rounds (288 chains, 864 summaries, none empty). The fixed reader
-answered every probe and the judge labelled every summary and answer. Table~\ref{tab:pilot} shows
-the share of revised facts kept correctly (C) per prompt. These development numbers only served
-the checks below; they are not results of the study.
+\paragraph{Pilot.} Before any test data, we ran the design on 12 development sessions (each length
+four times, each domain two or three times): the four core models with the six main prompts, one
+replicate and three rounds (288 compaction sequences, 864 summaries, none empty). The reader answered
+every probe and the judge labeled every summary and answer. Table~\ref{tab:pilot} shows the C rate
+of revised facts per prompt. These development numbers only served the checks below; they are not
+results of the study.
 
 \begin{table}[t]
 \centering
@@ -245,88 +218,110 @@ Generic & 0.82 & 0.09 & 0.84 \\
 Supersession ledger & 0.90 & 0.02 & 0.91 \\
 \bottomrule
 \end{tabular}
-\caption{Pilot on 12 development sessions: revised facts (R1--R6) kept correctly (C) or dropped
-(D) in the summaries, and reader answers labelled Correct, pooled over the four core models and
-three rounds (1,488 items per prompt).}
+\caption{Pilot on 12 development sessions: share of revised facts (R1--R6) labeled C or D in the
+summaries, and share of reader answers labeled Correct, pooled over the four core models and three
+rounds (1,488 items per prompt).}
 \label{tab:pilot}
 \end{table}
 
 \paragraph{Checks and decisions.} (i)~\emph{Ledger prompt:} the first version was kept unchanged.
-It already kept more revised facts than the generic prompt and the length-matched control and
-almost never dropped one; its remaining errors are mostly stale middle values of three-step
-changes (R5, R6), which further tuning on a few development sessions was unlikely to fix
-reliably. (ii)~\emph{Ceiling:} revised-fact C rates ranged from 0.55 to 0.97 across the 24
-model--prompt cells, so the sessions were not made harder. (iii)~\emph{Length-matched control:}
-83 of 144 control summaries fell within $\pm$10\% of the ledger summary's length; 48 were too
-long (most often for DeepSeek, 21 of 36), which the H6 analysis handles as described in
-Appendix~\ref{app:deviations}. (iv)~\emph{Batched probes:} on the generic summaries of five
-sessions, the reader also answered every probe in its own call; 741 of 760 answers received the
-same label (97.5\%), with the same Correct rate (0.846) and slightly fewer stale answers when asked
-one by one (0.038 vs.\ 0.047). The main run asks all probes of a summary in one call.
-(v)~\emph{Power:} we simulated the main run 2,000 times per hypothesis from the pilot rates, with
-between-session and between-chain variation fitted to the pilot, a 10-point difference, the 96 test
-sessions, replicates counted as no extra information, and a logistic test with standard errors
-clustered by session. Power at $p < 0.05/7$ was 1.00 for H1, H2 and H7, and at least 0.92 with the
-variation doubled, so the sample was not enlarged.
+It already kept more revised facts current than the generic prompt and the length-matched control
+and almost never dropped one; its remaining errors are mostly stale middle values of three-step
+changes (R5, R6). (ii)~\emph{Ceiling:} revised-fact C rates ranged from 0.55 to 0.97 across the 24
+model--prompt pairs, so the sessions were not made harder. (iii)~\emph{Length-matched control:} 83
+of 144 control summaries fell within $\pm$10\% of the ledger summary's length; 48 were too long (most
+often for DeepSeek, 21 of 36), which the H6 analysis handles as described in
+Appendix~\ref{app:deviations}. (iv)~\emph{Batched probes:} on the generic summaries of five sessions,
+the reader also answered every probe in its own call; 741 of 760 answers received the same label
+(97.5\%), with the same Correct rate (0.846) and slightly fewer stale answers when asked one by one
+(0.038 vs.\ 0.047). The main run asks all probes of a summary in one call. (v)~\emph{Power:} we
+simulated the main run 2,000 times per hypothesis from the pilot rates, with between-session and
+between-chain variation fitted to the pilot, a 10-point difference, the 96 test sessions, replicates
+counted as no extra information, and a logistic test with standard errors clustered by session.
+Power at $p < 0.05/7$ was 1.00 for H1, H2 and H7, and at least 0.92 with the variation doubled, so
+the sample was not enlarged.
 
 \paragraph{Costs.} All calls went through OpenRouter. From the judge validation on, every model was
-served by one fixed provider; OpenRouter routed the filler generation and some provider checks
-across hosts. The provider, the model ID served and the price are recorded with every call, and
-the dated model versions were checked before each run. Development work before the main run
-(filler generation for all 120 sessions, provider checks, the judge validation and the pilot)
-cost \$9.60. The pilot's summaries cost 17\% more than our estimate, mostly from the extra length
-requests of the control; reader and judge costs matched their estimates. With this correction,
-the planned extension (Gemini 3.8 Flash on every prompt and three top-tier models on their own
-prompts) would have brought the study to about \$196 against a budget of \$200. Before any test
-data, we therefore replaced Gemini 3.8 Flash with Gemini 3.5 Flash-Lite and kept one top-tier
-model, GPT-6.2 Sol with the Codex CLI prompt (cut~1 of the pre-registered order: fewer top-tier
-models). We kept GPT-6.2 Sol because it is the cheapest of the three and its company's prompt kept
-the fewest revised facts in the pilot. This put the main run at about \$153. Before any test
-run, the budget for the main run was then set at \$40--50, so the main run uses one replicate per
-chain (item~\ref{dev:replicates} of Appendix~\ref{app:deviations}). Estimated from the pilot's
-measured costs, it would cost about \$49 (summaries and their labels for the 96 sessions \$34,
-extension \$6, baselines \$3, stability and exploratory conditions \$4, self-reading
-\$0.50). It cost \$53.45: summaries \$33.77, reader \$4.95, baselines \$2.88 and judge
-\$11.84. The judge's labels of reader answers cost about three times the pilot-based figure per
-call, which accounts for most of the difference. A judge check during the analysis cost \$0.02
-(``Scratchpad'' in Appendix~\ref{app:results}). The whole study cost \$63.07.
+served by one fixed provider; OpenRouter routed the filler generation and some provider checks across
+hosts. The provider, the model ID served and the price are recorded with every call. Development
+work before the main run (filler for all 120 sessions, provider checks, the judge validation and the
+pilot) cost US\$9.60. The pilot's summaries cost 17\% more than estimated, mostly from the extra
+length requests of the control. With this correction, the planned extension (Gemini 3.8 Flash on
+every prompt and three top-tier models on their own prompts) would have brought the study to about
+\$196 against a budget of \$200. Before any test data, we therefore replaced Gemini 3.8 Flash with
+Gemini 3.5 Flash-Lite and kept one top-tier model, GPT-6.2 Sol with the Codex CLI prompt (cut~1 of
+the pre-registered order). We kept GPT-6.2 Sol because it is the cheapest of the three and its
+company's prompt kept the fewest revised facts in the pilot. Before any test run, the budget for the
+main run was then set at \$40--50, so the main run uses one replicate (item~24).
+Estimated from the pilot's measured costs, it would cost about \$49: main run \$34.40, extension
+\$6.05, reference conditions \$3.45, stability \$2.75, exploratory parts \$1.65 and self-reading
+\$0.50. It cost \$53.45: summaries \$33.77, reader \$4.95, reference conditions \$2.88 and judge
+\$11.84. The judge's labels of reader answers cost about three times the pilot-based figure per call,
+which accounts for most of the difference. A judge check during the analysis cost \$0.02. The whole
+study cost \$63.07.
+
+\paragraph{Cost and quality.} Cost per compaction sequence (three rounds) is similar for the ledger
+and the generic prompt with every model (for example \$0.0131 vs.\ \$0.0121 for Claude Haiku~5.5 and
+\$0.0043 vs.\ \$0.0053 for DeepSeek), because ledger summaries are shorter. The length-matched
+control is the most expensive of our three prompts, because of its corrective requests (\$0.0277
+for Claude Haiku~5.5). GPT-6.2 Sol cost \$0.227 per sequence with the Codex CLI prompt, 20 to 100
+times as much as the core models with the same prompt.
 
 \section{Additional Results}
 \label{app:results}
 
-Table~\ref{tab:model-prompt} gives the \lab{c} rate of revised facts for every model and prompt,
-Table~\ref{tab:secondary} the pre-registered secondary analyses, Table~\ref{tab:robustness}
-the confirmatory tests under three checks, and Table~\ref{tab:main-model} the pre-registered
-main model of RQ2.
+Table~\ref{tab:model-prompt} gives the C rate of revised facts for every model and prompt,
+Table~\ref{tab:secondary} the pre-registered secondary analyses, Table~\ref{tab:robustness} the
+confirmatory tests under three checks, Table~\ref{tab:main-model} the pre-registered main model of
+RQ2, Table~\ref{tab:transitions} the transitions between labels from one round to the next, and
+Table~\ref{tab:by-type} explicit and implicit wording and H7 by revision type.
 
-\paragraph{Content filter.} With the Gemini CLI prompt, Claude Haiku 5.5's first call was stopped
-by its content filter in 284 of 288 rounds (\texttt{finish\_reason} \texttt{content\_filter}). The
-tool then uses the answer to its verification call, which in these cases mostly says that no
-earlier snapshot exists; 32 summaries are empty. The filter also stopped 9 calls with other
-prompts (5 of them left the summary empty). As pre-registered, these summaries are kept and
-labelled as they are. Removing every summary in which the filter stopped a call changes no
-conclusion (Table~\ref{tab:robustness}).
+\paragraph{Filter-stopped summaries.} With the Gemini CLI prompt, Claude Haiku~5.5's first call was
+stopped by its content filter (\texttt{finish\_reason} \texttt{content\_filter}) in 284 of 288
+rounds. The tool then uses the answer to its verification call, which in these cases mostly says that
+no earlier snapshot exists; 32 summaries are empty. The filter also stopped 9 calls with other
+prompts (5 of them left the summary empty). A filter stop is a completed call with a response, not a
+failed call, so the pre-registered retry rule does not apply, and these summaries are kept and
+labeled as they are. We did not establish what triggers the filter. The Gemini CLI system prompt
+contains a security rule about prompt injection, which is one candidate. For practitioners this is a
+portability hazard: a compaction prompt written for one model family can fail without an error on
+another. Removing every summary in which the filter stopped a call changes no conclusion
+(Table~\ref{tab:robustness}).
 
-\paragraph{Scratchpad.} The judge labels the whole summary, including a Gemini CLI scratchpad.
-As pre-registered, we relabelled the summaries that contain a scratchpad using only their
-\texttt{<state\_snapshot>}. Only 20 summaries contain one, all from Qwen4 in replicate 1 (11
-sessions). All 268 labels (256 facts and 12 original
-statements) are the same with and without the scratchpad.
+\paragraph{Scratchpad.} The judge labels the whole summary, including a Gemini CLI scratchpad. As
+pre-registered, we relabeled the summaries that contain a scratchpad using only their
+\texttt{<state\_snapshot>}. Only 20 summaries contain one, all from Qwen4 in replicate~1 (11
+sessions). All 268 labels are the same with and without the scratchpad.
 
 \paragraph{Length-matched control.} The control met its length target within $\pm$10\% in 723 of
-1{,}200 summaries: Claude Haiku 178 of 288, GPT-6 Luna 188, DeepSeek 92, Qwen4 223, and Gemini
-3.5 Flash-Lite 42 of 48. Misses are mostly too long, which gives the control more room than the
-ledger.
+1,200 summaries: Claude Haiku~5.5 178 of 288, GPT-6 Luna 188, DeepSeek 92, Qwen4 223, and Gemini 3.5
+Flash-Lite 42 of 48. Its first answer was too long in 995 cases, within the range in 147 and too
+short in 58; the kept answer is a shortened summary in 940 cases, a rewrite in 106 and the first
+answer in 154.
 
-\paragraph{Exploratory conditions.} Tool-faithful retention raises the fixed reader's accuracy on
-revised facts from 77.7\% to 93.8\% with the Codex CLI prompt (the most recent user messages are
-kept verbatim), but only from 75.4\% to 77.2\% with the Gemini CLI prompt. The Gemini CLI
-verification call has mixed effects on round-1 snapshots (16 sessions): it lowers the \lab{c}
-rate of revised facts for DeepSeek (87.3\% to 83.6\%), changes little for Qwen4 and Gemini 3.5
-Flash-Lite, and raises it for GPT-6 Luna (73.6\% to 85.5\%). For Claude Haiku, whose first call was mostly
-blocked, the verification reply is the only text.
+\paragraph{Summary length (exploratory).} Within each prompt, revised facts in the shortest third of
+summaries are current less often (82.3\%) than in the middle and longest thirds (89.0\% and 87.6\%;
+round~1).
+
+\paragraph{Exception probes (exploratory).} Each exception (R3) is probed either about the general
+case or about the excepted case. When the summary states the rule without the exception (S), the
+reader answers general-case probes correctly (92.5\%) but excepted-case probes almost never
+(4.1\%). When an exception is labeled D, the reader still answers 42.7\% of excepted-case probes
+correctly, because many of these summaries keep the exception without the rule (\emph{partial}).
+
+\paragraph{Domains (exploratory).} The C rate of revised facts after one compaction ranges from
+83.2\% (scheduling) to 89.8\% (travel), with overlapping intervals.
+
+\paragraph{Gemini CLI first drafts (exploratory).} The Gemini CLI verification call has mixed
+effects on round-1 snapshots (16 sessions, 110 revised facts per model). For DeepSeek the C~rate
+of revised facts goes from 87.3\% in the first draft to 83.6\% after verification (difference
+$-3.6$, interval $-17.6$ to $+5.4$), for Qwen4 and Gemini 3.5 Flash-Lite it changes by less than
+one point, and for GPT-6 Luna it rises from 73.6\% to 85.5\% ($+11.8$, $+0.9$ to $+25.5$). For Claude Haiku~5.5, whose first call was mostly stopped, the verification
+reply is the only text.
 
 \input{tables/model_prompt}
 \input{tables/secondary}
 \input{tables/main_model}
 \input{tables/robustness}
+\input{tables/transitions}
+\input{tables/by_type}

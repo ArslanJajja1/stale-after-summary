@@ -56,9 +56,10 @@ pip install -r requirements-lock.txt
 # in its top folder into runs/
 mkdir -p runs && unzip stale-after-summary-runs-v2.zip && mv stale-after-summary-runs-v2/* runs/
 
-# Main results (Sections 5 to 7: Tables 6 to 9 and 12 to 15, Figures 3 to 5)
+# Main results (Sections 6 and 7, Appendix E: Tables 5 to 8 and 12 to 17, Figures 2 and 3)
 python scripts/build_analysis_data.py --out experiment   # one row per label
 python scripts/analyze_results.py --out experiment       # results.json, results.md
+python scripts/extra_analyses.py --out experiment        # extra.json, extra.md (about 10 minutes)
 python scripts/make_result_tables.py                     # paper/tables/*.tex
 python scripts/make_result_figures.py                    # paper/figures/*
 

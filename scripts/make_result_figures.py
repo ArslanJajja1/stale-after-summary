@@ -1,13 +1,17 @@
-"""Paper figures from the Step 8 results (free, no network).
+"""Paper figures from the Step 8 results and the Step 11 analyses (free, no network).
 
     python scripts/make_result_figures.py --out experiment
 
-Reads runs/<out>/analysis/results.json and writes to paper/figures/ (PDF, plus a PNG preview):
-  fact_types   round-1 C rate by revision type, with cluster-bootstrap 95% intervals
-  error_labels share of S, B, M and D among revised facts, by prompt (all rounds)
-  rounds       C rate of round-1 revised chains after compactions 1, 2 and 3, by prompt
-Every number in a figure is also in a table of the paper (the figures carry no value labels).
-Colours: the validated categorical palette of the dataviz method (light mode), fixed order.
+Reads runs/<out>/analysis/results.json and extra.json and writes to paper/figures/ (PDF, plus a
+PNG preview):
+  rounds  C rate of round-1 facts after compactions 1, 2 and 3: (a) revised facts, repeated and
+          single-mention controls; (b) revised facts by prompt. 95% cluster-bootstrap intervals.
+  forest  supersession gap (revised minus R0r, round 1) by model and by prompt, with intervals
+The Step 8 figures fact_types and error_labels are no longer used in the paper (their numbers
+are in Tables 3 and 6); the functions are kept so that the Step 8 outputs can be rebuilt.
+Every number in a figure is also in a table or the text of the paper. Text is at least 8 pt at
+column width. Colours: the validated categorical palette of the dataviz method (light mode),
+fixed order.
 """
 from __future__ import annotations
 
@@ -34,7 +38,7 @@ PROMPTS = ["anthropic_api", "codex_cli", "gemini_cli", "generic", "length_contro
 
 
 def style() -> None:
-    plt.rcParams.update({"font.family": "serif", "font.size": 7, "axes.edgecolor": MUTED,
+    plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.edgecolor": MUTED,
                          "axes.labelcolor": TEXT, "xtick.color": MUTED, "ytick.color": MUTED,
                          "axes.spines.top": False, "axes.spines.right": False,
                          "pdf.fonttype": 42})
@@ -93,39 +97,97 @@ def error_labels(res: dict) -> None:
     save(fig, "error_labels")
 
 
-def rounds(res: dict) -> None:
-    by = res["prevalence"]["by_round_prompt"]
-    colours = {"ledger": BLUE, "length_control": ORANGE, "generic": AQUA,
-               "anthropic_api": "#5c5c5c", "codex_cli": "#8a8a8a", "gemini_cli": "#b3b3b3"}
-    fig, ax = plt.subplots(figsize=(3.0, 2.1))
-    ends = []
-    for p in PROMPTS:
-        ys = [100 * by[f"{p}|{k}"]["rate"] for k in (1, 2, 3)]
-        lw = 2 if p in ("ledger", "length_control", "generic") else 1.4
-        ax.plot([1, 2, 3], ys, color=colours[p], lw=lw, marker="o", ms=3.5, mec="white",
-                mew=0.8, zorder=3 if p == "ledger" else 2)
-        ends.append([ys[-1], PROMPT_NAMES[p]])
-    # Gemini CLI without the summaries Claude Haiku's content filter cut short (dashed)
-    nf = res["prevalence"]["by_round_prompt_nofilter"]
-    ys = [100 * nf[f"gemini_cli|{k}"]["rate"] for k in (1, 2, 3)]
-    ax.plot([1, 2, 3], ys, color=colours["gemini_cli"], lw=1.4, ls=(0, (3, 1.5)), marker="o",
-            ms=3.5, mec="white", mew=0.8, zorder=2)
-    ends.append([ys[-1], "Gemini CLI, excl. filtered"])
-    # end labels, nudged apart so they never overlap
+def _label_ends(ax, ends, x, gap) -> None:
+    """Direct labels at the right end of lines, nudged apart so that they never overlap."""
     ends.sort()
-    gap = 2.4
     for i in range(1, len(ends)):
         ends[i][0] = max(ends[i][0], ends[i - 1][0] + gap)
     for y, name in ends:
-        ax.text(3.08, y, name, va="center", fontsize=6, color=TEXT)
-    ax.set_xticks([1, 2, 3])
-    ax.set_xticklabels(["1", "2", "3"])
-    ax.set_xlabel("Compaction round")
-    ax.set_ylabel("Revised facts kept current (%)")
-    ax.set_xlim(0.85, 3.0)
-    ax.grid(axis="y", color=GRID, lw=0.5)
-    ax.set_axisbelow(True)
+        ax.text(x, y, name, va="center", fontsize=8, color=TEXT)
+
+
+def _line(ax, xs, pts, colour, lw=1.6, ls="-", z=2) -> None:
+    ys = [100 * p["rate"] for p in pts]
+    lo = [100 * (p["rate"] - p["low"]) for p in pts]
+    hi = [100 * (p["high"] - p["rate"]) for p in pts]
+    ax.errorbar(xs, ys, yerr=[lo, hi], color=colour, lw=lw, ls=ls, marker="o", ms=3.5,
+                mec="white", mew=0.8, elinewidth=0.8, capsize=0, zorder=z)
+
+
+def rounds(res: dict, extra: dict) -> None:
+    fig, (a, b) = plt.subplots(2, 1, figsize=(3.0, 4.3), gridspec_kw={"hspace": 0.45})
+    # (a) revised facts and the two controls
+    r = extra["rounds"]
+    ends = []
+    for key, name, col in (("revised", "Revised", BLUE), ("R0r", "Repeated control", ORANGE),
+                           ("R0", "Single-mention control", AQUA)):
+        pts = [r[key]["C"][str(k)] if str(k) in r[key]["C"] else r[key]["C"][k] for k in (1, 2, 3)]
+        _line(a, [1, 2, 3], pts, col, z=3 if key == "revised" else 2)
+        ends.append([100 * pts[-1]["rate"], name])
+    _label_ends(a, ends, 3.1, 3.2)
+    a.set_title("(a) Revised facts and controls, all prompts", fontsize=8, loc="left", color=TEXT)
+    # (b) revised facts by prompt
+    by = res["prevalence"]["by_round_prompt"]
+    colours = {"ledger": BLUE, "length_control": ORANGE, "generic": AQUA,
+               "anthropic_api": "#5c5c5c", "codex_cli": "#8a8a8a", "gemini_cli": "#b3b3b3"}
+    ends = []
+    for p in PROMPTS:
+        pts = [by[f"{p}|{k}"] for k in (1, 2, 3)]
+        _line(b, [1, 2, 3], pts, colours[p], lw=2 if p in ("ledger", "length_control", "generic")
+              else 1.3, z=3 if p == "ledger" else 2)
+        ends.append([100 * pts[-1]["rate"], PROMPT_NAMES[p].replace(" (ours)", "")
+                     .replace("Length-matched control", "Length-matched")])
+    nf = res["prevalence"]["by_round_prompt_nofilter"]
+    pts = [nf[f"gemini_cli|{k}"] for k in (1, 2, 3)]
+    _line(b, [1, 2, 3], pts, colours["gemini_cli"], lw=1.3, ls=(0, (3, 1.5)))
+    ends.append([100 * pts[-1]["rate"], "Gemini CLI, no filter-stopped"])
+    _label_ends(b, ends, 3.1, 2.9)
+    b.set_title("(b) Revised facts by prompt", fontsize=8, loc="left", color=TEXT)
+    for ax in (a, b):
+        ax.set_xticks([1, 2, 3])
+        ax.set_xlim(0.85, 3.0)
+        ax.set_ylabel("C rate (%)")
+        ax.grid(axis="y", color=GRID, lw=0.5)
+        ax.set_axisbelow(True)
+    b.set_xlabel("Compaction round")
     save(fig, "rounds")
+
+
+MODEL_ROWS = [("claude-haiku-5.5", "Claude Haiku 5.5"), ("gpt-6-luna", "GPT-6 Luna"),
+              ("deepseek-v4.1-flash-1017", "DeepSeek V4.1 Flash"), ("qwen4-35b-a3b", "Qwen4 35B"),
+              ("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite$^\\dagger$"),
+              ("gpt-6.2-sol", "GPT-6.2 Sol$^\\dagger$")]
+
+
+def forest(extra: dict) -> None:
+    g = extra["gaps"]
+    rows = [(name, g["by_model"][m]) for m, name in MODEL_ROWS if m in g["by_model"]]
+    rows.append(None)
+    rows += [(PROMPT_NAMES[p].replace(" (ours)", "").replace("Length-matched control",
+                                                            "Length-matched"), g["by_prompt"][p])
+             for p in PROMPTS]
+    fig, ax = plt.subplots(figsize=(3.0, 2.9))
+    n = len(rows)
+    labels, ticks = [], []
+    for i, row in enumerate(rows):
+        y = n - 1 - i
+        if row is None:
+            ax.axhline(y, color=GRID, lw=0.8)
+            continue
+        name, v = row
+        ax.plot([100 * v["low"], 100 * v["high"]], [y, y], color=BLUE, lw=1.8,
+                solid_capstyle="round")
+        ax.plot(100 * v["diff"], y, "o", color=BLUE, ms=4.5, mec="white", mew=1, zorder=3)
+        labels.append(name)
+        ticks.append(y)
+    ax.axvline(0, color=MUTED, lw=0.8)
+    ax.set_yticks(ticks)
+    ax.set_yticklabels(labels, color=TEXT)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlabel("Revised minus repeated control, round 1 (points)")
+    ax.grid(axis="x", color=GRID, lw=0.5)
+    ax.set_axisbelow(True)
+    save(fig, "forest")
 
 
 def main() -> None:
@@ -133,12 +195,13 @@ def main() -> None:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="experiment")
     args = ap.parse_args()
-    res = json.loads((RUNS / args.out / "analysis" / "results.json").read_text(encoding="utf-8"))
+    d = RUNS / args.out / "analysis"
+    res = json.loads((d / "results.json").read_text(encoding="utf-8"))
+    extra = json.loads((d / "extra.json").read_text(encoding="utf-8"))
     style()
-    fact_types(res)
-    error_labels(res)
-    rounds(res)
-    print("Wrote paper/figures/fact_types, error_labels, rounds (.pdf, .png)")
+    rounds(res, extra)
+    forest(extra)
+    print("Wrote paper/figures/rounds, forest (.pdf, .png)")
 
 
 if __name__ == "__main__":

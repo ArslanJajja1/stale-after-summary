@@ -1,0 +1,50 @@
+\section{Problem Formulation}
+\label{sec:formulation}
+
+\paragraph{Compaction.} A conversation is a sequence of user and assistant turns. At a compaction
+point, a \emph{compactor model} receives the turns so far, together with the previous summary if
+there is one, and a \emph{compaction prompt}, and writes a summary. The summary replaces everything
+it covers: later model calls see the summary and the turns that follow it, but never the replaced
+turns. Repeating this at later points gives a \emph{compaction sequence} of up to three rounds in
+our study.
+
+\paragraph{Facts and their current state.} A \emph{slot} is a named piece of information that the
+user holds and the assistant may later act on, such as a hotel budget, a standing rule (``economy
+class for every flight'') or a booking. The user turns that mention one slot in one conversation
+form a \emph{fact chain}. The chain's \emph{current state} is what holds after its last mention: a
+single value; ``canceled'' for a retracted booking; a rule together with its exception; or a rule
+together with its narrowed scope. A fact is \emph{revised} if its chain changes the state at least
+once, and a \emph{control} if it never does.
+
+\paragraph{Summary outcomes.} Each fact in each summary receives exactly one of five labels:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \lab{current} (C): the current state is presented as current; a superseded state may
+  appear only if it is marked as old.
+  \item \lab{stale} (S): a superseded state is presented as current.
+  \item \lab{both-unmarked} (B): the current and a superseded state both appear, with nothing
+  saying which one holds. This includes summaries that report the change as a conflict for the
+  user to resolve.
+  \item \lab{blended} (M, for \emph{mixed}): the summary states something that was never true, such
+  as a range spanning the old and the new value or an exception applied to every case.
+  \item \lab{dropped} (D): the summary says nothing about the slot.
+\end{itemize}
+Figure~\ref{fig:example} shows one real case of each of S, B, M and D. We call S, B and M together
+\emph{supersession errors}. Unlike a dropped fact, a supersession error leaves nothing visibly
+missing from the summary.
+
+For an exception (R3 in Section~\ref{sec:benchmark}), the current state consists of the rule and the
+exception tied to its case, so the label is C only if both appear. A summary that keeps the
+exception but loses the rule it modifies is labeled D and flagged \emph{partial}.
+
+\paragraph{Supersession fidelity.} The \emph{C rate} of a set of facts is the share labeled
+\lab{current}. The \emph{supersession fidelity} of a compactor model and prompt is the C rate of
+revised facts. Because a fact that is mentioned more often may be easier to keep, fidelity alone
+does not show what revision costs. We therefore compare revised facts with repeated controls that are
+mentioned equally often, and call the difference in C rate the \emph{supersession gap}.
+
+\paragraph{Reader outcomes.} A summary matters through what a model later does with it. After each
+round, a \emph{reader} model that sees only the summary answers a neutral question (a \emph{probe})
+about each fact. Its answer is labeled \textbf{Correct} (the current state); \textbf{Stale} (a
+superseded state, including both states given without a choice); \textbf{Confabulated} (a state that
+was never true); \textbf{Hedged-wrong} (a wrong state marked as uncertain); or \textbf{Abstain} (no
+value). We call Stale, Confabulated and Hedged-wrong answers together \emph{wrong answers}.

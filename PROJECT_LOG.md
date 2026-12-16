@@ -17,6 +17,7 @@ section.
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | **Approved 2026-12-15** (tag `step-8-approved`) |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | **Approved 2026-12-15** (tag `step-9-approved`) |
 | 10 | Release | Reproducibility; README; arXiv | In review (branch `step-10`) |
+| 11 | Journal revision, Phase 1 (venue-neutral) | Whole paper | In review (branch `step-11`) |
 
 ## Budget
 
@@ -1116,3 +1117,47 @@ SHA-256 `8d795f8eafec854b1f5a3e8eaaa38bb3bc408ee2243e8ec3f549c95eba635645`; 144 
 **Researcher to do:** publish Zenodo v2 (both authors); check Meta's Muse Ember terms; after
 approval and merge, create the GitHub release `v1.0`; post to arXiv (cs.CL). Then Claude adds the
 arXiv ID to `README.md` and `CITATION.cff`.
+
+## Step 11: journal revision, Phase 1 (started 2026-12-16, branch `step-11`)
+
+No API calls, no cost. The researcher's brief: revise the paper as a senior journal reviewer would
+ask; no journal is fixed yet, but it must have an impact factor; the paper must suit any journal;
+spend at most US$5 more in total. Phase 1 works through Section 8.1 of the journal-style review
+(`paper_review.md`, kept outside the repository). Item-by-item log:
+`docs/step11_revision_log.md`. Note for the supervisor: `docs/step11_supervisor_note.md`.
+
+- **New analyses (free, exploratory):** `scripts/extra_analyses.py` writes
+  `runs/experiment/analysis/extra.json` and `extra.md` from the saved data (cluster bootstrap,
+  same seed). It first reproduces the H1 effect in `results.json`, which is unchanged (SHA-256
+  `22d9affd…`). Logged as `PREREGISTRATION.md` item 26 (post-hoc analyses (a)-(o)). Item 27
+  corrects the timing statement of item 25. Both items are additions only.
+- **Paper rebuilt around one message:** dropped facts make the reader abstain, stale facts are
+  passed on, and prompting fixes the first but not the second. New title; new abstract
+  (244 words) with keywords; concrete opening and Figure 1 from the data; new Problem Formulation
+  and Discussion sections; Results organized by finding; H1, H4, H6 and H7 reinterpreted against
+  their controls; forest plot (Figure 3); benchmark details and verbatim prompt texts moved to
+  appendices F and G; all 27 deviations in Appendix B; `sections/analysis.tex` removed.
+- **Citations:** 58 references, merged from the audited and the new sets
+  (`paper/refs.bib`).
+- **Venue-neutral build:** `paper/main.tex` (named) and `paper/main_anon.tex` (anonymous: no
+  names, links, DOI or commit hash; empty PDF author). American spelling, except in verbatim
+  prompt texts.
+- **Checks:** both PDFs build to 30 pages with no errors, undefined references or overfull lines;
+  144 tests pass; the arXiv script builds from the new paper in a scratch copy (31 files, 30
+  pages). The Step 10 package in `release/` was not overwritten.
+- **Reproduction docs:** `README.md` and `docs/DATA_RELEASE.md` now list `extra_analyses.py`. The
+  table script now also reads `extra.json`.
+
+Fingerprints (SHA-256): `paper/main.pdf` af2fc4bb…, `paper/main_anon.pdf` 48ecc024…,
+`PREREGISTRATION.md` ef7a48ee…, `extra.json` e4c710be…, `scripts/extra_analyses.py` 5f7c5abd….
+
+**Open (Phase 2, needs the researcher):**
+- blind human labeling of an S/B/M-enriched sample (review C1);
+- venue choice (must have a JCR impact factor);
+- the authors' own language pass;
+- optional paid checks within US$5: a judge re-run of about 5% of summaries (about $0.25–0.60)
+  and GPT-6.2 Sol with the generic prompt on 16 sessions (about $4). The estimate is shown before
+  any run.
+- `extra.json` is not in Zenodo v2. Add it to the next data version, or rely on the script that
+  regenerates it.
+

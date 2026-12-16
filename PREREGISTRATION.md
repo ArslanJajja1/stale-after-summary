@@ -620,3 +620,27 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     Gemini CLI rounds, and 9 other summaries). (f) Judge labels from the wrong label set (24
     items) are treated as missing. (g) The error analysis in the paper reads a random sample of
     60 supersession errors (seed 20261210; 25 S, 20 B, 15 M); it is descriptive, not a test.
+26. **2026-12-16, post-hoc analyses (5, 8, 11), Step 11, after the confirmatory results.** Added
+    after an internal review of the paper; all are exploratory, none is in the Holm family, and no
+    confirmatory test or label changes. Computed by `scripts/extra_analyses.py` from the same data
+    as the confirmatory tests (it first reproduces H1 exactly) and written to
+    `runs/experiment/analysis/extra.json`: (a) H1 split into supersession errors and omissions,
+    against both R0r and R0, and C among mentioned facts; (b) C, D and S+B+M by round for revised
+    facts, R0r and R0, and the extra per-round decline of revised facts; (c) ledger vs. generic
+    and vs. the length-matched control for revised facts and R0r, with their difference in
+    differences; (d) H6 on the summaries whose kept control is the first answer; (e) H1 and H2 with
+    a dropped retraction counted as acceptable; (f) the reader's Stale answers split into "old
+    value" and "both, no choice"; (g) the H1 gap by model and by prompt; (h) H7 by revision type
+    and without R3; (i) prompts vs. the generic prompt on the same model, session and round;
+    (j) explicit vs. implicit by type; (k) the matcher cross-check rate; (l) the C rate by summary
+    length within prompts; (m) the C rate per model and prompt with intervals; (n) R3 answers by
+    probe variant; (o) the class make-up of the judge-validation set. Reason: reviewers asked
+    whether the reported effects depend on the choice of control, on omission, on the length
+    procedure and on the rubric.
+27. **2026-12-16, correction of the timing stated in item 25.** Item 25 says it was logged "before
+    the confirmatory models were fitted". The repository history shows otherwise: the commit that
+    first contains the confirmatory results (fe6a8a6, 2026-12-14 22:17:07 +05:00) precedes the
+    commit that adds item 25 (394731f, 22:18:43 +05:00), and the test output it summarizes was
+    written at 22:13. The choices in item 25 are those coded in the analysis scripts, and they
+    cannot be shown to precede the results. The paper reports them as fixed after the test
+    data were collected and lists them among the deviations. Item 25 is left as written.

@@ -1,12 +1,19 @@
 \pdfoutput=1
-% Stale After Summary -- main paper file (ACL format)
-% Build: latexmk -pdf main.tex
+% Stale After Summary -- main paper file
+% Build:            latexmk -pdf main.tex        (named authors, links)
+% Anonymous build:  latexmk -pdf main_anon.tex   (no names, no links; for double-blind review)
 \documentclass[11pt]{article}
 % Keep local file paths out of the PDF (pdfTeX writes them by default).
 \pdfsuppressptexinfo=-1
 
-% "preprint" shows authors and page numbers. Switch to "review" for anonymous submission.
-\usepackage[preprint]{acl}
+\ifdefined\anonymousbuild
+  \usepackage[review]{acl}
+  \makeatletter
+  \renewcommand\outauthor{\begin{tabular}[t]{c}\bfseries Anonymous submission\end{tabular}}
+  \makeatother
+\else
+  \usepackage[preprint]{acl}
+\fi
 
 \usepackage{times}
 \usepackage{latexsym}
@@ -21,14 +28,28 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{xurl}
-\hypersetup{pdftitle={Stale After Summary: Do LLM Context Compactors Keep Track of What Is Still True?},
-  pdfauthor={Muhammad Arslan Haroon and Anam Mustaqeem}}
 
-% Where the code and the run outputs live (the Zenodo DOI covers all versions of the archive)
-% (the links may break only at the slash, not inside a word)
-\newcommand{\zenodoDOI}{10.5281/zenodo.25233726}
-\newcommand{\repourl}{\href{https://github.com/ArslanJajja1/stale-after-summary}{\mbox{\nolinkurl{github.com/ArslanJajja1/}}\allowbreak\mbox{\nolinkurl{stale-after-summary}}}}
-\newcommand{\dataurl}{\href{https://doi.org/10.5281/zenodo.25233726}{\mbox{\nolinkurl{https://doi.org/}}\allowbreak\mbox{\nolinkurl{10.5281/zenodo.25233726}}}}
+\newcommand{\papertitle}{Stale After Summary: Measuring Whether LLM Context Compaction Keeps Revised
+Information Current}
+
+% Where the code and the run outputs live (the Zenodo DOI covers all versions of the archive).
+% The links may break only at the slash, not inside a word. The anonymous build hides them.
+\ifdefined\anonymousbuild
+  \hypersetup{pdftitle={\papertitle}, pdfauthor={}}
+  \newcommand{\repourl}{[repository link removed for review]}
+  \newcommand{\dataurl}{[archive link removed for review]}
+  \newcommand{\preregcommit}{[commit removed for review]}
+\else
+  \hypersetup{pdftitle={\papertitle},
+    pdfauthor={Muhammad Arslan Haroon and Anam Mustaqeem}}
+  \newcommand{\repourl}{\href{https://github.com/ArslanJajja1/stale-after-summary}{\mbox{\nolinkurl{github.com/ArslanJajja1/}}\allowbreak\mbox{\nolinkurl{stale-after-summary}}}}
+  \newcommand{\dataurl}{\href{https://doi.org/10.5281/zenodo.25233726}{\mbox{\nolinkurl{https://doi.org/}}\allowbreak\mbox{\nolinkurl{10.5281/zenodo.25233726}}}}
+  \newcommand{\preregcommit}{\texttt{71ac0a6}}
+\fi
+
+% Footnote on the last paragraph of the introduction
+\newcommand{\availabilityfootnote}{\footnote{\raggedright Code, benchmark and generator: \repourl. Model outputs
+and labels behind every reported number: \dataurl.}}
 
 % Outcome labels used throughout the paper
 \newcommand{\lab}[1]{\textsc{#1}}
@@ -36,8 +57,10 @@
 % Table marks
 \newcommand{\yes}{\checkmark}
 \newcommand{\no}{$\times$}
+\newcommand{\half}{$\circ$}
 
-\title{Stale After Summary: Do LLM Context Compactors\\Keep Track of What Is Still True?}
+\title{Stale After Summary: Measuring Whether LLM Context\\Compaction Keeps Revised Information
+Current}
 
 \author{
   \textbf{Muhammad Arslan Haroon}\quad
@@ -52,11 +75,12 @@
 \input{sections/abstract}
 \input{sections/introduction}
 \input{sections/related_work}
+\input{sections/formulation}
 \input{sections/benchmark}
 \input{sections/setup}
 \input{sections/results}
 \input{sections/mitigation}
-\input{sections/analysis}
+\input{sections/discussion}
 \input{sections/conclusion}
 \input{sections/limitations}
 \input{sections/ethics}
@@ -65,5 +89,6 @@
 
 \appendix
 \input{sections/appendix}
+\input{sections/appendix_benchmark}
 
 \end{document}

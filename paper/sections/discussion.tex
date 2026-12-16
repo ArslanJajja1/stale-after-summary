@@ -1,0 +1,40 @@
+% Section 8: Discussion
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Two failures with different consequences.} Compaction loses revised information in two
+ways. Omission grows with every round, affects unchanged facts as much as revised ones, and leads a
+reader to say that it does not know. Supersession errors are written in the first summary, rarely
+repaired afterwards, and passed on by the reader as confident answers. A dropped fact costs an
+answer; a stale fact produces a confident wrong one. Measures of retention, which ask only whether a
+fact is still present, count a stale value as kept and thus miss the second failure. The prompts we
+tested address the first failure but not the second: the ledger and the single added sentence
+recover most omissions, while the stale rate and the reader's wrong answers stay where they were.
+
+\paragraph{Why compactors get revisions wrong.} Our error analysis suggests two interpretations,
+which we did not test directly. First, the summaries often describe what was said rather than what
+now holds. A compactor that reports two values as a conflict for the user to resolve, although it
+states which came later, treats the history as a set of claims rather than a sequence of decisions.
+Second, keeping the order of several changes appears to be hard in itself. Reversions, whose value
+returns to an earlier one, have the lowest C~rate, the largest stale rate and the largest gap
+between explicit and implicit wording, and the ledger's change log does not prevent a reversed
+order. Production prompts give compactors little help with either: two of the three we tested do
+not mention changes at all.
+
+\paragraph{Implications.} For those who build compaction into a product, the cheapest step is to
+tell the compactor that a later statement replaces an earlier one and to ask for the current
+version of anything the user changed; in our data one sentence did about as much as a structured
+ledger. Keeping the user's recent messages verbatim, as Codex CLI does, recovers much of what the
+summary loses. Prompts should also be tested on the model that will run them: the same prompt that
+worked well on most models produced empty or unusable summaries with one model's content filter.
+For those who train models, the persistent stale values point to a skill that prompting did not
+reach, namely tracking which of several stated values currently holds, and especially the order of
+repeated changes. For those who design benchmarks, our results argue for including information
+that changes, for controls mentioned as often as the revised facts, and for grading the summary
+itself, since scoring only the reader's answers cannot tell a stale summary from a reader's mistake.
+
+\paragraph{Scope.} The failure rates we report describe fast, low-cost compactor models run with
+little or no reasoning. GPT-6.2 Sol, the one top-tier model we ran, kept almost every revised fact current, on 16 sessions
+and with one prompt. Whether stronger or reasoning models close the gap in general, and how often
+users revise information in real conversations, are open questions; the Limitations section lists
+the other constraints of our design.

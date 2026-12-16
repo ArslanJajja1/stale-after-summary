@@ -1,7 +1,7 @@
 \begin{table*}[t]
 \centering
 \small
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}l l r r r r c@{}}
 \toprule
  & Prediction & Rates (\%) & Difference, pp [95\% CI] & Odds ratio [95\% CI] & $p_{\text{Holm}}$ & Supported \\
@@ -9,12 +9,12 @@
 H1 & Revised $<$ repeated control & 86.3 vs 95.1 & $-8.8$ [$-10.3$, $-7.2$] & 0.32 [0.27, 0.38] & $<$.001 & \yes \\
 H2 & R2--R4 $<$ update (R1) & 86.5 vs 92.1 & $-5.6$ [$-7.6$, $-3.3$] & 0.53 [0.40, 0.70] & $<$.001 & \yes \\
 H3 & Late $>$ early & 88.1 vs 85.3 & $+2.9$ [$+0.6$, $+5.2$] & 1.50 [1.30, 1.72] & $<$.001 & \yes \\
-H4 & Decline over rounds & 86.3$\to$75.3 & $-11.0$ [$-12.3$, $-9.8$] & 0.67 [0.65, 0.69] & $<$.001 & \yes \\
-H5 & Concrete $>$ abstain on \lab{d} & 7.0 vs 50 & $-43.0$ [$-44.4$, $-41.5$] & 0.002 [0.001, 0.006] & $<$.001 & \no\,(opp.) \\
+H4 & Decline over rounds & 86.3$\to$75.3 & $-5.5$/round [$-6.2$, $-4.9$] & 0.67 [0.65, 0.69] & $<$.001 & \yes \\
+H5 & Concrete $>$ abstain on D & 7.0 vs 50 & $-43.0$ [$-44.4$, $-41.5$] & odds 0.002 [0.001, 0.006] & $<$.001 & \no\,(opp.) \\
 H6 & Ledger $>$ length-matched & 90.4 vs 81.9 & $+8.5$ [$+6.7$, $+10.4$] & 2.43 [2.23, 2.64] & $<$.001 & \yes \\
 H7 & Cross-boundary $<$ within & 86.7 vs 92.5 & $-5.8$ [$-8.2$, $-3.5$] & 0.53 [0.44, 0.63] & $<$.001 & \yes \\
 \bottomrule
 \end{tabular}
-\caption{Confirmatory tests (replicate 1, six main prompts, all models, 96 test sessions). Rates are \lab{c} rates of the two groups (H5: share of concrete answers; H4: round 1 to round 3). Differences use a cluster bootstrap over sessions (2{,}000 resamples). Odds ratios come from the pre-registered mixed-effects logistic regression (random intercepts for session and slot template); for H4 per round; for H5 the odds of a concrete answer for a typical session and slot (the pooled share is in the Rates column). Holm correction over the seven tests. (opp.): significant in the direction opposite to the prediction.}
+\caption{Confirmatory tests (replicate 1, six main prompts, all models, 96 test sessions). Rates are C rates of the two groups (H5: share of concrete answers; H4: round 1 to round 3). Differences use a cluster bootstrap over sessions (2{,}000 resamples); for H4 the linear change per round. Odds ratios come from the pre-registered mixed-effects logistic regression (random intercepts for session and slot template); for H4 per round. H5 has no comparison group: its model has only an intercept, so the cell gives the odds of a concrete answer for a typical session and slot (the pooled share is in the Rates column). Holm correction over the seven tests. (opp.): significant in the direction opposite to the prediction.}
 \label{tab:hypotheses}
 \end{table*}
