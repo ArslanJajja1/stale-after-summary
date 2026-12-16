@@ -1222,3 +1222,46 @@ Notes on the runs:
   (scope), Limitations, Introduction, abstract (249 words) and Appendix B (item 28) and D (costs)
   are updated. Both PDFs: 30 pages, no errors, no undefined references or overfull lines.
 
+
+**Human labeling sample prepared (2026-12-16; free, no API calls).** This answers review issue C1:
+the judge's S, B and M labels have not been checked by people. Pre-registration item 29 logs the
+plan, the analysis and the decision rules before anyone labels.
+- `scripts/make_human_set.py` (seed 20261216) writes `runs/human_validation/`:
+  `label_tool_full.html` (480 items in 3 parts, for the primary annotator),
+  `label_tool_overlap.html` (part 1, 161 items, for the second annotator), `label_set.json`
+  (blind) and `label_key.json` (judge labels, model, prompt, stratum and weights; annotators must
+  not open it). A rerun rebuilds all four files byte for byte (13 seconds, using the cached
+  matcher results).
+- Frame: 68,666 revised facts of the confirmatory data; the judge labels 6.7% S, B or M.
+  Sample: S, B and M 60 each; D 60 (30 partial); C 120 (60 where the matcher sees an old value);
+  120 reader answers (Stale 40, Abstain 30, Confabulated 20, Correct 30). One fact per summary
+  (360 different summaries) and one answer per reader call. All six models and prompts appear;
+  GPT-6.2 Sol has 9 facts because it has only its Codex CLI cell. The 60 error-analysis items and
+  the Figure 1 summaries are never shown.
+- Tool: `scripts/templates/label_tool_human.html`, a copy of the Step 5 tool. The Step 5 template
+  is unchanged, so Step 5 stays reproducible. The copy changes: one fact per page, part and page
+  counters, a note that every label is common in this sample, US spelling in the rules, a
+  separate browser store, and the labeler's name in the export file name. Browser check
+  (headless Chromium 1223 through gstack's Playwright library, because the browse binary wants
+  build 1208): 28 of 28 checks pass. They cover the start screen, keys, flags, unsure,
+  navigation, reload persistence, part counters, overlap = part 1 of the full tool (same ids and
+  order), and no console errors.
+- Analysis: `scripts/analyze_human_validation.py`, tested on simulated labels only. Its
+  self-check passes: with the judge's labels as human labels it gives precision 1 and kappa 1,
+  and the weights add up to the frame. The stopping rule was also tested: parts 1-2 run, and
+  part 1 alone is refused. Tests: 148 pass (2 new in `tests/test_human_validation.py`).
+- Guide for the annotators: `docs/human_labeling_guide.md`. Estimated time: 10 to 12 hours for
+  the full file and 4 hours for the overlap file (summaries have a median of 794 words).
+- Paper: Section 5.4 (validation) and the Limitations name the pre-registered check, and
+  Appendix B adds item 29 to Table 9 and its text. Both PDFs: 30 pages, no overfull lines or
+  undefined references, anonymous build clean.
+- SHA-256 (also in PREREGISTRATION item 29): `label_set.json` 236392ad…151d, `label_key.json`
+  d89b0ac0…a4dd, `label_tool_full.html` e6c00895…c93d, `label_tool_overlap.html` dbb532f1…4a4a,
+  `make_human_set.py` 32b8e6a5…a4f, `analyze_human_validation.py` 559b0d49…654,
+  `label_tool_human.html` 231d913d…fc8, `human_labeling_guide.md` 7e8ef327…34a.
+
+**Authors to do:** decide who is the primary annotator (all parts) and who labels the overlap
+(part 1). The review suggests the second author or a fresh annotator as primary. Record both
+names here before labeling starts. Then send each person their HTML file and the guide. After
+both have exported their labels, run
+`python scripts/analyze_human_validation.py --primary <file> --second <file>`.

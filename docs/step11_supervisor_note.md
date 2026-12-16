@@ -52,9 +52,12 @@ numbers.
    Please check the current JCR list and each journal's preprint policy before choosing. The
    template change is mechanical.
 2. **Human validation (the review's main open issue).** All reference labels so far were made with
-   AI help. The review asks that a person label a blind sample enriched for stale, both-unmarked
-   and blended cases. The offline labeling tool is ready, and this step costs nothing. Who labels:
-   both authors, or the first author plus one colleague? Expect a few hours each.
+   AI help. The blind sample is now ready and pre-registered (item 29): 480 test items, 60 each
+   that the judge labeled stale, both-unmarked or blended, plus dropped, current and reader
+   answers, in three parts (`runs/human_validation/`, guide in `docs/human_labeling_guide.md`).
+   Decision needed: who is the primary annotator (all three parts, about 10 to 12 hours) and who
+   labels part 1 as the overlap (about 4 hours)? The review suggests the second author or a fresh
+   annotator as primary. Parts 1 and 2 are the pre-registered minimum.
 3. **Paid checks: done, US$4.79 of the US$5 limit** (pre-registration item 28, logged before
    the runs):
    - (a) A second judge pass changes 0.8% of labels, against 15.8% between two compaction

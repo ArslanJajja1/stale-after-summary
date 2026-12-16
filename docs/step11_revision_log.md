@@ -12,7 +12,7 @@ data. It checks itself by reproducing the H1 difference and interval from `resul
 
 | Item | Status | What was done / where |
 |---|---|---|
-| C1 Judge not validated on S/B/M; no human outcome labels | **Open (Phase 2)** | The matcher cross-check is reported (8.7% of labels flagged; for S and B, 324 of 4,344, mostly because no value was found), along with the make-up of the validation classes (Appendix C). The limitations now state the gap. Human blind labeling of an S/B/M-enriched sample needs the authors. |
+| C1 Judge not validated on S/B/M; no human outcome labels | **Prepared; labeling open** | The matcher cross-check is reported (8.7% of labels flagged; for S and B, 324 of 4,344, mostly because no value was found), along with the make-up of the validation classes (Appendix C). The blind human sample follows the review's design: 480 test items stratified by the judge's label (S, B, M 60 each), balanced over models and prompts, in three parts, with part 1 as the overlap for a second person. It is pre-registered with its analysis and decision rules (item 29; `docs/human_labeling_guide.md`). The labeling itself needs the authors. |
 | C2 Claims rest on fast, low-cost compactors | Done, and tested | All claims are scoped to this class. GPT-6.2 Sol was also run with the generic prompt (pre-registration item 28, $4.38). It keeps 98.9% of revised facts current (difference from its own prompt: +0.7 [−0.4, +2.2]), so the top-tier result does not depend on the prompt (Section 6.5). |
 | C3 Length and anonymity rules of the venue | Partly done | Anonymous build: `paper/main_anon.tex`. It hides names, links, DOI and the commit hash, and the PDF author field is empty. The length will depend on the venue. |
 
@@ -82,11 +82,11 @@ Done:
 - 31: American spelling, except in verbatim prompt texts;
 - 32–36: formats and wording;
 - 37: figure text at 8 pt, intervals added, Figure 5 removed;
+- 17: the human sample is balanced over prompts and models (item 29);
 - 38: Table 1 single-column;
 - 39: Table 12 intervals.
 
 Open:
-- 17: balancing the human validation across prompts and models (Phase 2);
 - 26: rewording three close paraphrases (Kwon, Chen, TEPA); the authors should check these;
 - 40: deadlines, which depend on the venue.
 
