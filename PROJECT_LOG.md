@@ -1298,3 +1298,6 @@ the dated model version, the settings and the raw responses.
 - SHA-256: `analyze_human_validation.py` afa7c956…2daa, `make_result_tables.py` 95aa4305…b9,
   `analysis_fable/human_validation.json` 5f8e9a26…f62.
 - Review issue C1 stays open: no person has labeled S, B and M blind.
+- Model version (2026-12-16): Claude Fable 5.2, as stated by the first author (PREREGISTRATION
+  item 32). The dated snapshot and settings in claude.ai were not recorded. Paper updated (Section
+  5.4, Limitations, AI-use statement, Appendix B row 32, Appendix C); PDFs 32 pages, clean.

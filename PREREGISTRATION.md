@@ -745,3 +745,6 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     main text reports B and M merged; (c) is narrowed: the annotator-based S+B+M share is
     reported in the results and the limitations, not next to every headline rate, because it is
     not a human estimate.
+32. **2026-12-16, clarification of item 31: model version.** The first author states that the AI
+    annotator was Claude Fable 5.2, selected in claude.ai. The dated snapshot and the settings
+    used there were not recorded, so they cannot be checked; everything else in item 31 stands.
