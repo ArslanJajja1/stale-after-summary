@@ -34,23 +34,70 @@ prices. The scripts re-check the price list before any paid call.
   input is about 52,000 tokens per session.
 - The reader and the judge add about $0.09–0.10.
 
-## Safety margins for the run
+## Spending caps
 
-- Run A first, with a hard cap of `--max-usd 0.45`.
-- Then run B with a hard cap of `--max-usd 4.50`. The client sets aside each call's worst case
-  (listed price, generous token count, full output limit) before paying for it. So the cap cannot
-  be overshot, though it may stop a run slightly early.
-- The worst case for both is $4.95.
-- If B reaches its cap, the sessions it finished are kept. Sessions it did not finish are reported
-  as such.
+Each step has its own hard cap, and the caps add up to exactly $5.00:
 
-## Free work needed before either run
+| Step | Cap | Expected |
+|---|---|---|
+| A. Judge repeat | $0.45 | $0.32 |
+| B1. Sol compaction | $4.35 | $3.6–4.4 |
+| B2. Reader | $0.08 | about $0.03 |
+| B3. Judge on summaries and answers | $0.12 | about $0.07 |
 
-1. Pre-registration: add a dated deviation item (28) that describes both checks as exploratory,
-   before any call.
-2. A: give `run_judge.py` a repeat option, with its own output folder and cache tag. Add a small
-   analysis that compares the two judge passes, label by label.
-3. B: add one exploratory cell (Sol × generic, 16 extension sessions) to `configs/experiment.yaml`.
-   Then run the existing compaction, reader and judge scripts on that cell only. Add the result to
-   `extra.json` with intervals.
-4. A dry run of each (`--dry-run`, free) to confirm the call counts above.
+The client sets aside each call's worst case (listed price, generous token count, full output
+limit) before paying for it, so a cap cannot be overshot, though it may stop a step slightly early.
+Every paid step also asks you to type `yes`.
+
+If B1 stops at its cap, the sessions it finished are kept, and B2 and B3 run on those. Rerunning
+the same command later finishes the rest without paying twice, but only with a new approval,
+because it would go past $5.
+
+## Free preparation (done 2026-12-16)
+
+1. `PREREGISTRATION.md` item 28 logs both checks before any call.
+2. `scripts/run_judge.py` has a new `--repeat TAG` option, which labels again under a new cache
+   tag and writes to `runs/experiment/judge_repeat/TAG/`. It also has `--models`, `--sessions` and
+   `--replicates` filters. Without `--repeat` the calls are unchanged, so earlier commands still
+   use the cache. Tests were added.
+3. B needs no config change. The compaction, reader and judge scripts run Sol × generic through
+   their filters into `runs/step11_sol_generic/`, so `runs/experiment` and `results.json` stay
+   unchanged.
+4. `scripts/analyze_step11_checks.py` (free) computes both results. Before using any new data, it
+   reproduces the paper's RQ5 flip rate (22.7%) and Sol's Codex CLI numbers (98.3%; gap
+   −1.8 [−4.7, 0.0]). On copies of existing labels it returned 0 difference, as it should.
+5. Dry runs, which sent and spent nothing:
+   - A: 128 files, 383 calls, about $0.32;
+   - B1: 48 calls, about $3.62–4.05;
+   - B2 and B3, tried on a temporary copy of Sol's summaries: 48 reader calls (about $0.02) and
+     48 + 48 judge calls.
+
+## How to run (PowerShell, in the project folder, on branch `step-11`)
+
+```powershell
+.venv\Scripts\Activate.ps1
+$ext  = "s003,s012,s021,s031,s033,s043,s052,s059,s064,s078,s085,s090,s091,s099,s107,s114"
+$core = "anthropic/claude-haiku-5.5,openai/gpt-6-luna,deepseek/deepseek-v4.1-flash-1017,qwen/qwen4-35b-a3b"
+
+# A. Judge repeat (dry run first, then the paid run)
+python scripts\run_judge.py --out experiment --what summaries --repeat repeat1 --models $core --prompts generic,ledger --sessions $ext --replicates 1 --dry-run
+python scripts\run_judge.py --out experiment --what summaries --repeat repeat1 --models $core --prompts generic,ledger --sessions $ext --replicates 1 --max-usd 0.45
+
+# B1. Sol with the generic prompt
+python scripts\run_compaction.py --out step11_sol_generic --split test --sessions $ext --models openai/gpt-6.2-sol --prompts generic --replicates 1 --dry-run
+python scripts\run_compaction.py --out step11_sol_generic --split test --sessions $ext --models openai/gpt-6.2-sol --prompts generic --replicates 1 --max-usd 4.35
+
+# B2. Fixed reader on Sol's new summaries
+python scripts\run_reader.py --out step11_sol_generic --split test --sessions $ext --dry-run
+python scripts\run_reader.py --out step11_sol_generic --split test --sessions $ext --max-usd 0.08
+
+# B3. Judge on the summaries and the reader's answers
+python scripts\run_judge.py --out step11_sol_generic --what summaries,reader --dry-run
+python scripts\run_judge.py --out step11_sol_generic --what summaries,reader --max-usd 0.12
+
+# Results (free)
+python scripts\analyze_step11_checks.py
+```
+
+Then tell Claude the amount each step printed as "Spent". Claude checks the results, records
+the spend, model IDs and dates in `PROJECT_LOG.md`, and adds the results to the paper.

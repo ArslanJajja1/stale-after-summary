@@ -1161,3 +1161,26 @@ Fingerprints (SHA-256): `paper/main.pdf` af2fc4bb…, `paper/main_anon.pdf` 48ec
 - `extra.json` is not in Zenodo v2. Add it to the next data version, or rely on the script that
   regenerates it.
 
+**Paid checks prepared (2026-12-16, free; nothing sent, nothing spent).** The researcher asked
+for cost estimates and then for the free preparation:
+- Estimate: `docs/step11_cost_estimate.md`, from `scripts/estimate_step11_checks.py`. (A) The
+  judge repeat costs $0.32, at most $0.40. (B) GPT-6.2 Sol with the generic prompt costs $4.11,
+  at most $4.54. Both together: $4.42, at most $4.93.
+- `PREREGISTRATION.md` item 28 logs both checks before any call.
+- `run_judge.py` has a new `--repeat TAG` option, which uses a new cache tag and writes to
+  `runs/experiment/judge_repeat/TAG/`. It also has `--models`, `--sessions` and `--replicates`
+  filters. Without `--repeat` the calls are unchanged. Two tests were added, and 146 pass.
+- Sol × generic runs through the existing scripts into `runs/step11_sol_generic/`. There is no
+  config change, and `runs/experiment` is untouched.
+- `scripts/analyze_step11_checks.py` reproduces RQ5 (22.7%) and Sol's Codex CLI results (98.3%;
+  gap −1.8 [−4.7, 0.0]) before using new data. On copies of existing labels it returned 0
+  difference.
+- Dry runs:
+  - A: 383 calls, about $0.32;
+  - B1: 48 calls, about $3.62–4.05;
+  - B2 and B3 (tried on a temporary copy): 48 reader calls and 96 judge calls.
+- Caps: $0.45 + $4.35 + $0.08 + $0.12 = $5.00.
+
+**Researcher to do:** run the commands in `docs/step11_cost_estimate.md` and report the amount
+each step prints as "Spent".
+

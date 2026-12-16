@@ -644,3 +644,24 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     written at 22:13. The choices in item 25 are those coded in the analysis scripts, and they
     cannot be shown to precede the results. The paper reports them as fixed after the test
     data were collected and lists them among the deviations. Item 25 is left as written.
+28. **2026-12-16, two exploratory paid checks (6.2, 8, 11), Step 11, logged before any call.**
+    Added after the internal review of the paper. Both are exploratory, neither is in the Holm
+    family, and neither changes a confirmatory test or label. Budget: at most US$5 for both
+    (estimate in `docs/step11_cost_estimate.md`: $4.42, high $4.93), with hard caps of $0.45 for
+    (a) and $4.50 for (b). (a) **Judge repeat.** The judge labels the replicate-1 summaries of the
+    stability set again (the four core models, the generic and ledger prompts, the 16 extension
+    sessions, three rounds: 384 summaries). The requests are the same as the first time, with a
+    new cache tag (`repeat1`), and the labels are written to
+    `runs/experiment/judge_repeat/repeat1/`. The first labels remain the labels of record.
+    Measure: the share of facts whose label differs between the two judge passes (any label, and
+    C vs. not C), compared with the share that differs between two compaction replicates of the
+    same facts, with the RQ5 exclusions and a cluster bootstrap over sessions. (b) **GPT-6.2 Sol
+    with the generic prompt** on the 16 extension sessions, three rounds, one replicate, with the
+    settings of its Codex CLI run (low reasoning, OpenAI, no fallback), followed by the fixed
+    reader (summary condition) and the judge. Everything is written to `runs/step11_sol_generic/`,
+    so the main results folder does not change. Measures: C, S+B+M and D for revised facts and the
+    gap to repeated controls, compared with Sol's Codex CLI run on the same sessions and with the
+    generic prompt of the other five models on these sessions; exclusions come from the main
+    run's full-history reader. Reason: reviewers asked how much of the RQ5 instability is judge
+    noise, and whether the top-tier model's result depends on its own company's prompt. Analysis:
+    `scripts/analyze_step11_checks.py`. The results will be reported whatever they show.
