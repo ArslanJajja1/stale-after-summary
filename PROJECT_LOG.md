@@ -16,8 +16,8 @@ section.
 | 7 | Full experiments ($53.45) | Appendix: costs; Setup | **Approved 2026-12-14** (tag `step-7-approved`) |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | **Approved 2026-12-15** (tag `step-8-approved`) |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | **Approved 2026-12-15** (tag `step-9-approved`) |
-| 10 | Release | Reproducibility; README; arXiv | In review (branch `step-10`) |
-| 11 | Journal revision, Phases 1 and 2 (venue-neutral) | Whole paper | In review (branch `step-11`) |
+| 10 | Release | Reproducibility; README; arXiv | In review, not approved by name; its files are on `main` since the Step 11 merge (2026-12-18) |
+| 11 | Journal revision, Phases 1 and 2 (venue-neutral) | Whole paper | **Approved 2026-12-18** (tag `step-11-approved`) |
 
 ## Budget
 
@@ -1415,3 +1415,111 @@ Fingerprints (SHA-256): `paper/main.pdf` 386fd55b..., `paper/main_anon.pdf` 2616
 - the next Zenodo version should add `extra.json`, `review2.json`, `step11_checks.json`,
   `runs/step11_sol_generic/`, `runs/experiment/judge_repeat/` and `runs/human_validation/`, and
   its card (`docs/DATA_RELEASE.md`) needs the new title and the total of $67.85.
+
+**Approval:** approved by the researcher on 2026-12-18 with the words "yes approve". Claude had
+asked two things in one message: keep the new title or go back to the earlier one, and say
+"Approve step 11" when happy with this version. Claude reads the answer as approval of Step 11
+with the new title kept. This reading is Claude's, and the researcher can still change the title:
+revert commit `d88264a`, change the title line in the supervisor note and rebuild the two PDFs.
+So the first item of the list above is settled, and the other items stay open.
+
+**Approval record:** merge commit `5669ed16efdc28b98746c30799438f69447dc5f7` on `main`. Its files
+are identical to the head of `step-11` (`33a86b7`).
+- SHA-256 of `PREREGISTRATION.md` (Sections 1 to 12 byte-identical to `step-1-approved`; Section
+  13.2 items 26 to 34 added in Step 11, 173 lines added and none removed since
+  `step-9-approved`):
+  `cc1c948f22196ceeb90c6ce9d56cc190c6165df4832c3e9a6e5130decc0bf23e`.
+- SHA-256 of `scripts/extra_analyses.py`:
+  `5f7c5abdb378b4451fe76ae84aebf8440ef32803f55b8d95ba2ec1e91d1ec4b3`.
+- SHA-256 of `scripts/review2_analyses.py`:
+  `36bdc55b12ffd4a252afb102c94cea5ec80d9549cb5aa14154a08cbce014caf1`.
+- SHA-256 of `scripts/analyze_step11_checks.py`:
+  `50e65eef09e8203e53acb13e79cc132e796508acbeee454a8ff4566bd445e748`.
+- SHA-256 of `scripts/make_human_set.py`:
+  `32b8e6a59b30b69e521e3f6e602da8a864fc05601620ca29c7f97fda23fdda4f`.
+- SHA-256 of `scripts/analyze_human_validation.py`:
+  `afa7c9568e1807e61160605142fd1fe9cfd1e530e1d5bd192486a79d46d62daa`.
+- SHA-256 of `scripts/run_judge.py`:
+  `319952f72556e3014904297a011b6411bd24aa1d1464c7079ff84aac0aa13980`.
+- SHA-256 of `scripts/make_result_tables.py`:
+  `2d80cd6edc6a8477fd150521b302f24b665c431cc12b39c791b48c33285b6e1b`.
+- SHA-256 of `scripts/make_result_figures.py`:
+  `2633401ae419c68bfd54fa87f4f7988a78202c456050e1152ab98f444732d4fa`.
+- SHA-256 of `runs/experiment/analysis/results.json` (not in git; unchanged since Step 9):
+  `22d9affd18a9fa02b308321b684b5d0791c8230dac8a705eb50e3d93dc58aba1`.
+- SHA-256 of `runs/experiment/analysis/extra.json` (not in git):
+  `e4c710beb923c8720d7e797b903526064a6301a3fb07dae4938cdd5132752cac`.
+- SHA-256 of `runs/experiment/analysis/review2.json` (not in git):
+  `0dac583a8fb7f46b7fde39789c77321556788ef1f34716b8c8ce6ee7a302cf36`.
+- SHA-256 of `runs/experiment/analysis/step11_checks.json` (not in git):
+  `fb1321fe214230caa1163f710dd4f4e263997a7eeae751f4113c4890b0fa8fb4`.
+- Results fingerprint (same method as Step 7) of all 14,618 files in `runs/experiment/`:
+  `13dbb41b40b95e960711d9cda82f83e868a57a13cd1081581f047bc2770f0a37`. The 14,484 files of Step 9
+  still give the Step 9 fingerprint (`9823b6a...cd5e`), so no earlier result changed. The 134 new
+  files are six analysis outputs (`analysis/extra.*`, `review2.*`, `step11_checks.*`) and the 128
+  files of the judge repeat (`judge_repeat/repeat1/`). Exact layout of the method, found by
+  reproducing the Step 9 value: one line `<sha256>  ./<path>` per file, sorted by path, each line
+  ending with a line feed.
+- The same fingerprint of the 69 files in `runs/step11_sol_generic/` (not in git):
+  `25715cd9d7d7e4c2e148f9801eaf28529ef66b29e38ea87e7215a3d25fd9a08b`.
+- The same fingerprint of the 10 files in `runs/human_validation/` (not in git):
+  `d1a3f94059bf1930d8f7efe15e30de33739d7b02bb9c2d9e3f92099d26fda8a3`. Its `label_set.json` is
+  still `236392add2e8968d4b880c4a141ba02d55fce2664b223967c73909fae289151d`, the value logged in
+  PREREGISTRATION item 29.
+- SHA-256 of `paper/main.pdf` (35 pages):
+  `386fd55b931001085f27f04119b16ef4f92e399faddabe11061bd55ffea3d642`.
+- SHA-256 of `paper/main_anon.pdf` (35 pages):
+  `26161f63b7f3a31577b38deea92a926b098ad2bc61e3a8fb47580f2fc3fbd7a6`.
+- SHA-256 of `paper/main.tex`:
+  `e148c785eb196ad989d75ef8f68eef015d0bc6b22a9bacc9b749ba5f26ead219`.
+- SHA-256 of `paper/refs.bib`:
+  `24846c3cbc7a65c955ae733e82da4a79535d4fe9e5e71ddcc731a3e96ca4c548`.
+- SHA-256 of `paper/sections/abstract.tex`:
+  `639dad1b91692dbdcf84f44572958c7e830b80e29e25e252aa34498dc66c96b0`.
+- SHA-256 of `paper/sections/introduction.tex`:
+  `84584b1702c0a40de2e6be1c651771c2119ef033272891826d7730ee3f491d2f`.
+- SHA-256 of `paper/sections/related_work.tex`:
+  `b7551f9901fdad1dd6dab73a371fe0a9748bf9db49d2d115e5b2d86ac0af97e4`.
+- SHA-256 of `paper/sections/formulation.tex`:
+  `b5fc7dfffd4c00793cae8fccbc10fd9e7d9eee275021cfb8e231bc780d2e36fd`.
+- SHA-256 of `paper/sections/benchmark.tex`:
+  `2230a5810f46bc189456ced00498747476350b94a923f9cc5e8769061a401668`.
+- SHA-256 of `paper/sections/setup.tex`:
+  `2e010a436103bba0a99ada88cc85adef91899f60ba510453a216008b726f5d5a`.
+- SHA-256 of `paper/sections/results.tex`:
+  `982c5af37db6fcd48334d5079caafeeaf9983c3f77098edd7250fbce9eb7b8d3`.
+- SHA-256 of `paper/sections/mitigation.tex`:
+  `a174b06536479b07595495dae64a4864ccdcfb8e102fcdfee8bfa2404fede2da`.
+- SHA-256 of `paper/sections/discussion.tex`:
+  `643b8d7eeefe143c4bddbde884162e0b37771bc5221b0716aefa21d9ea43e820`.
+- SHA-256 of `paper/sections/conclusion.tex`:
+  `1aa23805e0a922345fffd86ef1b3b7fa51bb06360b9ddd951c721ff00e11417d`.
+- SHA-256 of `paper/sections/limitations.tex`:
+  `9744404fe8123364c3939491e560e6c05cc872ea4108286be9379d5bf5fd58e0`.
+- SHA-256 of `paper/sections/ethics.tex`:
+  `92c65afb7c9802f1e94008bbca8d57aef7eedddb3853e757d0933dfb18ff33a5`.
+- SHA-256 of `paper/sections/appendix.tex`:
+  `2f498e38d3e9c4e487daf1e2002837ea6e94319abeb112592c618e9c4c0cdbd4`.
+- SHA-256 of `paper/sections/appendix_benchmark.tex`:
+  `c8102d9a81efb7080672f63ce279502074a136b415d6da213613cc494a273d14`.
+- SHA-256 of `docs/step11_revision_log.md`:
+  `49314fc9e397e38b5a9019e7dc097dcd0de9f5007c15dcbed3e8b7e1f8c42ec7`.
+- SHA-256 of `docs/step11_supervisor_note.md`:
+  `fe6057b18909eba20af6e9ac8ac18dcd526bea2db1e713b8793a54fbef1d1478`.
+- 148 tests pass on the merge commit (2026-12-18).
+
+**Step 10 reached `main` with this merge.** `step-11` was built on top of `step-10`, so the merge
+also brought the eight Step 10 commits (`fd9001e` to `4f0a047`): the licences, `CITATION.cff`,
+the README, the data card, the packaging scripts and the Step 10 paper edits, which Step 11 has
+since rewritten. The researcher approved Step 11, not Step 10, so Step 10 is not marked approved
+and has no tag. Its tasks for the researcher (end of the Step 10 section) are not recorded as
+done. GitHub has no `v1.0` tag yet (checked on 2026-12-18), although the Ethics Statement names
+release v1.0. The packages in `release/` (not in git) are still the Step 10 ones: the arXiv
+package holds the Step 10 paper, and the data archive was built before Step 11.
+
+The researcher creates the tag `step-11-approved` on the commit that records this approval (the
+log-only commit right after the merge), from GitHub.
+
+**Next:** the open items in the list above. Before a submission the release tasks of Step 10
+also have to be done again for this version: a new Zenodo version, the GitHub release and the
+arXiv package.
