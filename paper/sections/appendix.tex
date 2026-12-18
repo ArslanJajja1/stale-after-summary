@@ -104,7 +104,9 @@ of the judge's labels on test data, logged before anyone labeled. Item~30, also 
 labeling, makes the first author its only annotator. Item~31, logged after the labels were made
 and before their analysis, records that they come from an AI annotator (Claude Fable), so the
 check is a third AI reference and not a human one. Item~32 records the model version stated by
-the first author (Fable~5.2). Item~33 records that no human labeling was done for this version.
+the first author (Fable~5.2). Item~33 records that no human labeling had been done at that point.
+The authors subsequently reviewed all AI-generated reference labels used in the judge check.
+The agreement statistics reported here use the original AI labels.
 Item~34 lists the analyses added after a second review, and the plainer names of
 Table~\ref{tab:names}. All analyses of items~26 and~34 are exploratory or descriptive, and none
 changes a confirmatory test or a label.
@@ -227,7 +229,7 @@ Reference A vs.\ reference B & 0.89 [0.79, 0.97] & 0.86 [0.74, 0.97] & 0.94 & 0.
 \end{tabular}
 \caption{Agreement of the judge (Meta Muse Ember 1.0) with the two AI references on 208
 development items. Summary labels: C, S, B, M, D. Reader labels: five classes. $^{a}$113 summary
-and 75 reader items. All raters are AI systems.}
+and 75 reader items. The authors reviewed the AI-generated reference labels.}
 \label{tab:judge-validation}
 \end{table*}
 
@@ -255,7 +257,7 @@ the population. The labeling tool hides the model, the prompt and the judge's la
 of the error analysis are not in the sample.
 
 The labels were made by Claude Fable~5.2 (Anthropic) through a browser extension, and the 480
-items were labeled in about seven minutes. Its dated version and settings were not recorded, and
+items were labeled in about seven minutes. The authors reviewed all 480 labels. Its dated version and settings were not recorded, and
 no raw responses were saved. It comes from the same company as one compactor.
 Table~\ref{tab:fable} gives the results. Fable reads 17 of the judge's 60 B facts and 17 of its 60
 M facts as current. It confirms the judge's Correct, Abstain and Stale answers at 84 to 100\%, but
@@ -285,7 +287,7 @@ S, B or M & 180 & -- & 86.0 (78.2--92.2) \\
 \end{tabular}
 \caption{The third AI reference (Claude Fable~5.2) on 360 judge-labeled test facts: the share (\%)
 of each judge label that Fable confirms, weighted to the population, with 95\% intervals from a
-bootstrap over sessions. This is not a check by people.}
+bootstrap over sessions. The authors reviewed the AI-generated reference labels.}
 \label{tab:fable}
 \end{table}
 

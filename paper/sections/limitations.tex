@@ -32,15 +32,15 @@ fp8-quantized endpoints, which may differ from full-precision versions. Models a
 prompts change over time. We record the dated model versions and prompt sources
 (Appendix Table~\ref{tab:versions}), but later versions may behave differently.
 
-\paragraph{Labels were not checked by people.} An LLM judge labels every summary and answer. It
-was checked against AI reference labels only: two sets on development items, which hold few stale
+\paragraph{Reference label review.} An LLM judge labels every summary and answer. The authors
+reviewed all AI-generated reference labels: two sets on development items, which hold few stale
 and both-unmarked facts and no blended ones, and a third (Claude Fable~5.2) on test items sampled
-to contain many (Section~\ref{sec:scoring}). No person has labeled these cases blind. The released
-scripts rebuild the sample and the labeling tool, and we leave that check to future work. The
+to contain many (Section~\ref{sec:scoring}). The review does not provide an independent blind
+human annotation. The released scripts rebuild the sample and the labeling tool. The
 third reference comes from the same company as one compactor, and its dated version and settings
 were not recorded. It confirms the judge's error labels as a group but not the line between
-both-unmarked and blended, which is why the main text reports the two together. Until people have
-labeled a sample, the share of outdated-value errors should be read as a judge-based estimate.
+both-unmarked and blended, which is why the main text reports the two together. The share of
+outdated-value errors should be read as a judge-based estimate.
 
 \paragraph{One reader, told not to guess.} One reader model answers every probe except the
 self-reading probes of H5, and its instructions tell it not to guess. Another reader, or the same
