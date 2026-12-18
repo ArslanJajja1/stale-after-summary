@@ -753,3 +753,43 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     labels exist; the paper reports the check by people as not done and leaves it to future
     work. The sample, the labeling tools, the guide and the analysis script stay unchanged, so
     the check can still be run later as pre-registered. Items 31 and 32 stand.
+34. **2026-12-18, post-hoc analyses and plainer names (4, 5, 8, 11), Step 11, after the
+    confirmatory results.** Added after a second journal-style review of the paper, which the
+    first author asked Claude Fable 5.2 (in Claude Code) to write. Everything here is exploratory
+    or descriptive, nothing is in the Holm family, and no confirmatory test, label or exclusion
+    changes. **Analyses.** Computed by `scripts/review2_analyses.py` from the same data as the
+    confirmatory tests (it first reproduces H1 exactly) and written to
+    `runs/experiment/analysis/review2.json` and `review2.md`; `results.json` and `extra.json` are
+    not changed: (a) the round-1 labels of revised facts and of both controls, and the difference
+    to R0r, on four sets of summaries: all six main prompts, without the two prompts written for
+    this study (ledger and length-matched control), without the filter-stopped summaries, and
+    without both; (b) round-1 rates of revised facts by wording, by model, by prompt and by
+    revision type, with intervals, so that the pooled S+B+M rate is printed with its range;
+    (c) the late vs. early contrast of H3 for R0r and R0, and for D and S+B+M; (d) what the kept
+    summary contains when Claude Haiku 5.5's content filter stopped the first Gemini CLI call
+    (a new snapshot, a reply without a snapshot, or nothing; its length; C by round); (e) the
+    instruction-only prompt against the generic prompt and the ledger over all revised facts and
+    rounds of the 16 extension sessions, and for the round-1 chains by round; (f) the fixed
+    reader's answers on dropped facts by type; (g) the fixed reader's answers by the label of the
+    fact in the summary, with B and M taken together and with Stale, Confabulated and
+    Hedged-wrong counted as wrong answers; (h) how the population of item 29's sample (68,666
+    facts) relates to the revised facts of the confirmatory data (71,702): the difference is the
+    facts in filter-stopped or cut-off summaries; (i) the recorded cost of one three-round
+    compaction sequence on the 16 extension sessions, by model with the Codex CLI prompt and for
+    GPT-6.2 Sol with the generic prompt, so that the cost of GPT-6.2 Sol is compared with the
+    core models on the same sessions. **Names.** The paper now uses plainer names than this
+    document and the released data. Only the names change; every definition, hypothesis and test
+    is as written here. "Current rate" is the C rate; "outdated-value errors" are supersession
+    errors (S+B+M); an "outdated value" is a superseded value; "keeping revised facts current" is
+    supersession fidelity; the "ledger prompt" is the supersession ledger; a "fact" and a "fact
+    template" are a slot and a slot template; the "additional models" and the "16-session
+    subset" are the extension models and sessions; a "filter-stopped summary" is a filtered
+    summary. The research questions keep their text and get shorter tags: RQ1 (outcomes) for
+    prevalence, RQ2 (factors) for drivers, RQ3 (readers) for reader behaviour, RQ4 (prompting)
+    for mitigation. The paper's Appendix A prints this list. **Reporting.** The paper now says
+    for each ledger result which comparison it is: the test against the length-matched control
+    is H6, and the comparison with the generic prompt is the secondary analysis of section 5.
+    The figures were redrawn from the same numbers. Reason: the review asked whether the main
+    result depends on the two prompts written for this study or on the filter-stopped summaries,
+    whether the position effect is specific to revised facts, what the reader does with dropped
+    facts of each type, and for names a reader can follow without the pre-registration.
