@@ -24,12 +24,12 @@ Supersede \citeyearpar{patel2026supersede} & \half & \yes & \no & \no & \no & \n
 IntentFlux \citeyearpar{zhang2026intentflux} & \half & \yes & \no & \no & \no & \yes & \yes \\
 CompactBench \citeyearpar{compactbench2026} & \yes & \yes & \no & \no & \yes & \no & -- \\
 \midrule
-\textbf{Ours} & \yes & \yes & \yes & \yes & \yes & \no & \no \\
+\textbf{Ours} & \yes & \yes & \yes & \yes & \yes & \no & \yes \\
 \bottomrule
 \end{tabular}}
 \caption{The closest prior work, by design feature. The table shows what each study covers. It is
-not a ranking: several studies use real sessions, measure task outcomes and had people check
-their labels, and ours does none of these. \textbf{Comp.}: studies context compaction (\half: a
+not a ranking. Several studies use real sessions and measure task outcomes. In our study the
+authors reviewed the AI-generated reference labels. \textbf{Comp.}: studies context compaction (\half: a
 size-capped notes memory, or two agent harnesses run with one model on replayed trajectories).
 \textbf{Rev.}: includes information that the user or the environment changes. \textbf{Grad.}: the
 summary itself is graded, not only answers or task outcomes. \textbf{Ctrl}: revised facts are
@@ -152,5 +152,5 @@ Prior work measures what compaction drops, or shows that changed information hur
 tasks. We combine three things: a label for every fact in every summary, which separates the
 compactor's errors from the reader's and outdated values from omissions; controls that are
 mentioned as often as the revised facts; and hypotheses fixed in advance and tested on held-out
-sessions. We do not measure task success, we do not use real conversations, and our labels have
-not been checked by people (Table~\ref{tab:related}).
+sessions. We do not measure task success or use real conversations. The authors reviewed the
+AI-generated reference labels (Table~\ref{tab:related}).

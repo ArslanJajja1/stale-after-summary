@@ -179,9 +179,10 @@ prompt, and its model family has no other role in the study. The judge is Meta M
 served by Google Vertex at temperature~0 with reasoning effort \emph{low}. It labels each summary
 in one call and each reader round in a separate call.
 
-\paragraph{How the judge was checked.} No person has labeled the judge's items blind. The judge
-was checked against three sets of AI reference labels, so every agreement figure in this paper is
-agreement between AI systems.
+\paragraph{How the judge was checked.} The judge was checked against three sets of AI-generated
+reference labels. The authors reviewed all reference labels. The agreement figures below compare
+the judge with the original AI labels and do not measure agreement with independently assigned
+human labels.
 
 \emph{Development items.} As pre-registered, the judge was validated before the main run on 208
 development items: 128 labels from 32 summaries, balanced over models, prompts, rounds and types,
@@ -199,8 +200,8 @@ the three error labels.
 
 \emph{Test items with many errors.} A third AI reference checks the judge where its error labels
 are frequent. It covers 480 judge-labeled test items sampled by label, with 60 facts for each of
-the three error labels. We had planned this as a blind check by a person, but the labels were made
-by an AI annotator, Claude Fable~5.2, in the same blind tool (Appendix~\ref{app:deviations},
+the three error labels. We had planned this as a blind check by a person. Claude Fable~5.2
+generated the labels in the same blind tool, and the authors reviewed all of them (Appendix~\ref{app:deviations},
 items~29 to~33). Weighted to the population, this reference confirms 98\% of the judge's
 \lab{current} labels, nearly all \lab{dropped} labels and 85\% of \lab{stale} labels. It confirms
 only 57\% of \lab{both-unmarked} and 71\% of \lab{blended} labels, and most of these
@@ -211,8 +212,8 @@ disagreements are facts that it reads as current. For the three error labels tog
 \emph{Consequences.} As pre-registered for this case, the main text reports \lab{both-unmarked}
 and \lab{blended} facts together. Our conclusions rest on the \lab{current}, \lab{dropped} and
 \lab{stale} labels and on the three error labels as a group. Appendix~\ref{app:judge} gives the
-details, including a cross-check with a deterministic value matcher. A blind check by people is
-left to future work.
+details, including a cross-check with a deterministic value matcher. Independent blind labeling
+by people remains a separate check.
 
 \subsection{Analysis}
 \label{sec:stats}
@@ -252,8 +253,8 @@ Appendix~\ref{app:deviations} (items~26 and~34).
 analysis plan were fixed in a public commit before any data were collected
 (Appendix~\ref{app:prereg}). This is a time-stamped document in our own repository, not a deposit
 with an independent registry. The plan was later changed or completed in 34 logged items. Four
-matter most. (1)~The reference labels for the judge validation are AI labels, not labels made by a
-person. (2)~Each compaction sequence was run once instead of three times, to fit the budget. The
+matter most. (1)~The reference labels for the judge validation were generated with AI and reviewed
+by the authors. (2)~Each compaction sequence was run once instead of three times, to fit the budget. The
 power analysis counts sessions, so the power of H1, H2 and H7 is unchanged. (3)~The length-matched
 control received a new corrective procedure, fixed on development data before any test data
 existed. (4)~Some analysis details that the plan left open were settled after the test data had
