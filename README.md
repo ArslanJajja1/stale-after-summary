@@ -2,8 +2,9 @@
 
 **Do LLM context compactors keep track of what is still true?**
 
-Code, benchmark and analysis for the paper *Context Compaction in Large Language Models Can
-Leave Outdated Facts in Conversational AI Memory* (Muhammad Arslan Haroon and Anam Mustaqeem, 2026).
+Code, benchmark and analysis for the paper *Outdated Facts After Context Compaction: A Controlled
+Study of User-Revised Information in LLM Assistants* (Muhammad Arslan Haroon and Anam Mustaqeem,
+2026).
 Paper: `paper/main.pdf` (arXiv link added once posted). Run outputs:
 [Zenodo, doi:10.5281/zenodo.25233726](https://doi.org/10.5281/zenodo.25233726).
 

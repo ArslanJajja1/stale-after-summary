@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this benchmark, code or data, please cite the paper."
-title: "Context Compaction in Large Language Models Can Leave Outdated Facts in Conversational AI Memory"
+title: "Outdated Facts After Context Compaction: A Controlled Study of User-Revised Information in LLM Assistants"
 type: software
 authors:
   - family-names: Haroon
@@ -26,7 +26,7 @@ keywords:
   - knowledge updates
 preferred-citation:
   type: article
-  title: "Context Compaction in Large Language Models Can Leave Outdated Facts in Conversational AI Memory"
+  title: "Outdated Facts After Context Compaction: A Controlled Study of User-Revised Information in LLM Assistants"
   authors:
     - family-names: Haroon
       given-names: Muhammad Arslan
