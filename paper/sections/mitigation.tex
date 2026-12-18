@@ -1,48 +1,64 @@
-% Section 6: Mitigation (Step 8)
-\section{A Supersession Ledger}
+% Section 7: Prompting
+\section{Can Prompting Keep Revised Facts Current?}
 \label{sec:mitigation}
 
-The supersession ledger prompt asks the compactor to keep a list of facts in their current form
-and to record each change with the value it replaced (Section~\ref{sec:prompts}). It keeps
-90.4\% of revised facts current, against 81.9\% for the length-matched control, which is the
-generic prompt asked to write a summary of the same length (H6, $+8.5$ points, 95\% interval
-$+6.7$ to $+10.4$; Table~\ref{tab:hypotheses}). The gain does not come from length. It is larger,
-not smaller, on the 723 summary pairs in which the control met its length target within
-$\pm$10\% ($+11.0$ points; Table~\ref{tab:secondary}), and the ledger also beats the generic
-prompt without a length target ($+5.9$ points). It costs about as much as the generic prompt,
-since its summaries are short; the length-matched control is the most expensive prompt because
-of its corrective requests.
+The ledger prompt asks the compactor to list every fact in its current form and to record each
+change with the value it replaced (Section~\ref{sec:prompts}). We compare it with two prompts: the
+generic prompt, and the generic prompt told to write a summary of the ledger's length.
 
-\paragraph{The ledger mainly prevents omission.} Most of the gain is in dropped facts: the ledger
-drops 3.1\% of revised facts, the length-matched control 10.9\% and the generic prompt 8.3\%
-(Table~\ref{tab:prompts-labels}, Figure~\ref{fig:error-labels}). Its supersession error rate is barely lower (6.5\% vs 7.1\%
-and 7.2\%), and its stale rate is not lower at all (4.4\% vs 4.6\% and 4.1\%). A ledger entry
-that names a change can still name it in the wrong direction (Section~\ref{sec:analysis}). The
-ledger's real strength shows over repeated compaction (Figure~\ref{fig:rounds}): it keeps 90.3\%,
-90.3\% and 88.7\% of revised facts current after rounds 1, 2 and 3, while every other prompt
-falls by 8 to 18 points (Gemini CLI by 4 points without the summaries cut short by Claude Haiku's
-content filter).
+\paragraph{Against the generic prompt.} With the ledger prompt, 90.4\% of revised facts are
+current over all rounds, against 84.5\% with the generic prompt. The difference is 5.9 points
+($+4.5$ to $+7.3$; pre-registered secondary analysis), or 5.8 points on the facts labeled under
+both prompts (Table~\ref{tab:prompts-labels}). The ledger's summaries are also shorter (a median
+of 856 words, against 1,253). Part of the gain is not specific to revisions. The ledger also
+raises the current rate of repeated controls, by 1.9 points ($-0.1$ to $+3.9$). The gain for
+revised facts beyond that is 4.0 points ($+2.4$ to $+5.7$; exploratory).
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/error_labels.pdf}
-\caption{How revised facts go wrong, by prompt (all models and rounds): stale, both unmarked,
-blended and dropped. The ledger drops far fewer facts; its supersession errors are similar.
-Most of Gemini CLI's dropped facts come from Claude Haiku's content filter
-(Section~\ref{sec:model-prompt}).}
-\label{fig:error-labels}
-\end{figure}
+\paragraph{Against the length-matched control (H6).} The pre-registered test compares the ledger
+with the length-matched control. The ledger's current rate is 8.5 points higher (90.4\% vs.\
+81.9\%; Table~\ref{tab:hypotheses}). This test is weaker evidence than it looks, for two reasons.
+First, holding length equal was hard. The control's first answer was usually too long, and most of
+the kept answers are shortened versions of the model's own summary, which costs facts. Second, the
+control also loses unchanged facts. Against it, the ledger gains 6.4 points for repeated controls
+and 2.1 points more for revised facts ($-0.3$ to $+4.5$). So most of the H6 difference reflects
+facts that the control loses in general, and the comparison with the generic prompt is
+the clearer estimate of what the ledger does for revisions. Appendix~\ref{app:results} gives the
+details of the control.
 
-\paragraph{Models.} The gain holds for four of the five models that run every prompt
-(Appendix Table~\ref{tab:model-prompt}): GPT-6 Luna gains 11.7 points over the generic prompt,
-Gemini 3.5 Flash-Lite 10.5, Qwen4 6.9 and DeepSeek 5.4. Claude Haiku 5.5 is the exception: it
-keeps about 91\% of revised facts with the generic prompt, the control and the ledger alike.
+\paragraph{What the ledger fixes, and what it does not.} The ledger's gain lies in omission. It
+drops 3.1\% of revised facts, against 8.3\% for the generic prompt and 10.9\% for the control
+(Table~\ref{tab:prompts-labels}). Its share of outdated-value errors is not clearly lower than the
+generic prompt's (6.5\% vs.\ 7.2\%; difference $-1.5$ to $+0.1$), and its share of stale facts is
+not lower at all (4.4\% vs.\ 4.1\%). For reversions and multi-step updates, the ledger's stale
+share at round~1 is, if anything, higher (16.5\% and 10.7\%, against 15.2\% and 7.5\% for the
+generic prompt). The reader confirms this. It gives wrong answers about revised facts as often
+with the ledger as with the generic prompt (6.6\% vs.\ 6.9\%, all rounds). What changes is that it
+abstains much less (2.6\% vs.\ 9.2\%).
 
-\paragraph{Is the structure needed? (exploratory)} On the 16 extension sessions, a single added
-sentence asking the model to state the current version of anything the user changed, cancelled,
-made an exception to or limited (the instruction-only prompt) raises the \lab{c} rate by
-9.9 points over the generic prompt ($+6.6$ to $+13.7$). The ledger adds only 0.4 points on top
-($-2.5$ to $+3.2$). On this smaller sample, most of the benefit comes from telling the
-compactor that changes matter, not from the ledger's format. We report this as exploratory: the
-instruction-only prompt was not part of the confirmatory design and runs on one sixth of the
-sessions.
+The ledger is clearly better over repeated compaction (Figure~\ref{fig:rounds}b). For the facts
+stated before the first compaction, its current rate is 90.3\%, 90.3\% and 88.7\% after rounds 1,
+2 and 3, a loss of 1.6 points. The other prompts lose 7.7 to 17.9 points, and the Gemini CLI
+prompt loses 3.6 points without its filter-stopped summaries.
+
+\paragraph{Models.} The ledger raises the current rate over the generic prompt for four of the
+five models that run every prompt: GPT-6 Luna by 11.7 points, Gemini~3.5 Flash-Lite by 10.5,
+Qwen4 35B-A3B by 6.9 and DeepSeek V4.1 Flash by 5.4. Claude Haiku~5.5 is the exception, with about
+91\% under the generic prompt, the control and the ledger alike (Appendix
+Table~\ref{tab:model-prompt}).
+
+\paragraph{Is the structure needed? (exploratory)} The instruction-only prompt is the generic
+prompt plus one sentence that asks for the current version of anything the user changed. It ran
+on the 16-session subset. Over all revised facts and rounds, it keeps 89.4\% current, against
+79.6\% for the generic prompt on the same sessions: a gain of 9.9 points ($+6.6$ to $+13.7$). The
+ledger adds 0.4 points on top ($-2.5$ to $+3.2$). The sentence also holds its level over rounds.
+For the facts stated before the first compaction, its current rate is 88.7\%, 88.8\% and 88.0\%
+after rounds 1, 2 and 3, against 82.4\%, 76.9\% and 72.7\% for the generic prompt. On this small
+sample, most of the benefit seems to come from telling the compactor that changes matter, not from
+the ledger's format. The sample is too small to tell whether the sentence lowers the share of
+stale facts (3.2\% vs.\ 4.5\%).
+
+\paragraph{Text kept word for word (exploratory).} Codex CLI and Gemini CLI also keep part of the
+recent history word for word, which our summaries leave out. When the reader sees this text next
+to the Codex CLI summary, its accuracy on revised facts rises from 77.7\% to 93.8\%. So our
+results for these two prompts describe the summaries, not the tools
+(Appendix~\ref{app:results}).

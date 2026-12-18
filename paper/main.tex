@@ -1,16 +1,26 @@
-% Stale After Summary -- main paper file (ACL format)
-% Build: latexmk -pdf main.tex
+\pdfoutput=1
+% Stale After Summary -- main paper file
+% Build:            latexmk -pdf main.tex        (named authors, links)
+% Anonymous build:  latexmk -pdf main_anon.tex   (no names, no links; for double-blind review)
 \documentclass[11pt]{article}
+% Keep local file paths out of the PDF (pdfTeX writes them by default).
+\pdfsuppressptexinfo=-1
 
-% "preprint" shows authors and page numbers. Switch to "review" for anonymous submission.
-\usepackage[preprint]{acl}
+\ifdefined\anonymousbuild
+  \usepackage[review]{acl}
+  \makeatletter
+  \renewcommand\outauthor{\begin{tabular}[t]{c}\bfseries Anonymous submission\end{tabular}}
+  \makeatother
+\else
+  \usepackage[preprint]{acl}
+\fi
 
 \usepackage{times}
 \usepackage{latexsym}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{microtype}
-% \usepackage{inconsolata} % not installed here; ACL template default
+\usepackage{inconsolata}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -18,10 +28,42 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{xurl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
 
-% Draft helpers: notes are shown in red and removed before submission.
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-\newcommand{\draftnote}[1]{\textcolor{blue}{[Note: #1]}}
+% Float placement: keep figures and tables close to their text and avoid nearly empty float
+% pages (LaTeX's defaults push a large table to the end and hold back every table after it).
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
+
+\newcommand{\papertitle}{Outdated Facts After Context Compaction: A Controlled Study of
+User-Revised Information in LLM Assistants}
+
+% Where the code and the run outputs live (the Zenodo DOI covers all versions of the archive).
+% The links may break only at the slash, not inside a word. The anonymous build hides them.
+\ifdefined\anonymousbuild
+  \hypersetup{pdftitle={\papertitle}, pdfauthor={}}
+  \newcommand{\repourl}{[repository link removed for review]}
+  \newcommand{\dataurl}{[archive link removed for review]}
+  \newcommand{\preregcommit}{[commit removed for review]}
+\else
+  \hypersetup{pdftitle={\papertitle},
+    pdfauthor={Muhammad Arslan Haroon and Anam Mustaqeem}}
+  \newcommand{\repourl}{\href{https://github.com/ArslanJajja1/stale-after-summary}{\mbox{\nolinkurl{github.com/ArslanJajja1/}}\allowbreak\mbox{\nolinkurl{stale-after-summary}}}}
+  \newcommand{\dataurl}{\href{https://doi.org/10.5281/zenodo.25233726}{\mbox{\nolinkurl{https://doi.org/}}\allowbreak\mbox{\nolinkurl{10.5281/zenodo.25233726}}}}
+  \newcommand{\preregcommit}{\texttt{71ac0a6}}
+\fi
+
+% Footnote on the last paragraph of the introduction
+\newcommand{\availabilityfootnote}{\footnote{\raggedright Code, benchmark and generator: \repourl. Model outputs
+and labels behind every reported number: \dataurl.}}
 
 % Outcome labels used throughout the paper
 \newcommand{\lab}[1]{\textsc{#1}}
@@ -29,14 +71,25 @@
 % Table marks
 \newcommand{\yes}{\checkmark}
 \newcommand{\no}{$\times$}
+\newcommand{\half}{$\circ$}
 
-\title{Stale After Summary: Do LLM Context Compactors\\Keep Track of What Is Still True?}
+% One colour per meaning in every figure: blue = kept current / correct answer,
+% orange = outdated-value error / wrong answer, aqua = dropped / abstains.
+\definecolor{figblue}{HTML}{257DE0}
+\definecolor{figorange}{HTML}{F47230}
+\definecolor{figaqua}{HTML}{00B894}
+\definecolor{figink}{HTML}{191919}
+\definecolor{figmuted}{HTML}{666666}
+\definecolor{figline}{HTML}{C2C2C2}
+
+\title{Outdated Facts After Context Compaction:\\A Controlled Study of User-Revised Information in LLM Assistants}
 
 \author{
   \textbf{Muhammad Arslan Haroon}\quad
   \textbf{Anam Mustaqeem} \\
   FOIT, University of Central Punjab, Lahore, Pakistan \\
-  \texttt{official.arslan.haroon@gmail.com}
+  \texttt{official.arslan.haroon@gmail.com}\quad
+  \texttt{anam.mustaqeem@ucp.edu.pk}
 }
 
 \begin{document}
@@ -45,11 +98,12 @@
 \input{sections/abstract}
 \input{sections/introduction}
 \input{sections/related_work}
+\input{sections/formulation}
 \input{sections/benchmark}
 \input{sections/setup}
 \input{sections/results}
 \input{sections/mitigation}
-\input{sections/analysis}
+\input{sections/discussion}
 \input{sections/conclusion}
 \input{sections/limitations}
 \input{sections/ethics}
@@ -58,5 +112,6 @@
 
 \appendix
 \input{sections/appendix}
+\input{sections/appendix_benchmark}
 
 \end{document}

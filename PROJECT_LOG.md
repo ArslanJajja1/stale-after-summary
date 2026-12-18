@@ -16,7 +16,8 @@ section.
 | 7 | Full experiments ($53.45) | Appendix: costs; Setup | **Approved 2026-12-14** (tag `step-7-approved`) |
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | **Approved 2026-12-15** (tag `step-8-approved`) |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | **Approved 2026-12-15** (tag `step-9-approved`) |
-| 10 | Release | Reproducibility; README; arXiv | Not started |
+| 10 | Release | Reproducibility; README; arXiv | In review (branch `step-10`) |
+| 11 | Journal revision, Phases 1 and 2 (venue-neutral) | Whole paper | In review (branch `step-11`) |
 
 ## Budget
 
@@ -56,6 +57,10 @@ section.
 | 2026-12-13/14 | Step 7: judge on summaries and first drafts (Muse Ember, Google Vertex, 8,321 calls) | 6.6929 | 57.8947 |
 | 2026-12-13/14 | Step 7: judge on reader answers, self-reading and baselines (11,460 calls) | 5.1509 | 63.0456 |
 | 2026-12-14 | Step 8: snapshot-only judge check, the 20 summaries with a Gemini CLI scratchpad (Muse Ember, Google Vertex, 20 calls; estimate $0.024) | 0.0220 | 63.0676 |
+| 2026-12-16 | Step 11 check A: judge repeat, Muse Ember (Google Vertex), stability set replicate 1, 386 calls | 0.3152 | 63.3828 |
+| 2026-12-16 | Step 11 check B1: GPT-6.2 Sol with the generic prompt, 16 extension sessions, 48 calls | 4.3845 | 67.7673 |
+| 2026-12-16 | Step 11 check B2: fixed reader on those summaries (Together), 48 calls | 0.0235 | 67.7908 |
+| 2026-12-16 | Step 11 check B3: judge on those summaries and answers (Google Vertex), 96 calls | 0.0620 | 67.8528 |
 
 Spending log (`runs/spend.jsonl`) total on 2026-12-12: $9.5962 (the table's sums differ by rounding).
 Spending log total on 2026-12-14 after Step 7: **$63.0436**; Step 7 alone **$53.4474** (estimate
@@ -1049,3 +1054,364 @@ log-only commit right after the merge), from GitHub.
 redistributing outputs; choose a licence for code and data; decide where the run data go
 (`runs/experiment` 227 MB, `runs/cache` 2.6 GB: too big for GitHub, so e.g. Zenodo or Hugging
 Face); README and reproducibility instructions; final PDF for arXiv. No paid runs.
+
+## Step 10: release (started 2026-12-15, branch `step-10`)
+
+No API calls, no cost. Details: `docs/step10_release.md`.
+
+- **Licences:** code MIT (`LICENSE`); data CC BY 4.0 to the extent the authors hold rights, with a
+  notice that model outputs may remain subject to their providers' terms and a request not to
+  train on them (`README.md`, `data/README.md`, the data card). `CITATION.cff` added.
+- **Data release:** `scripts/package_release.py` builds the Zenodo archive
+  `release/stale-after-summary-runs-v1.zip` (16,189 files, 61.0 MB, SHA-256
+  `579f18bf3ef39e75b8868cbaecec5cef466cf877cc212ac59cd749466eb18af6`): `runs/experiment`,
+  `runs/judge_validation`, `runs/step6_pilot`, `runs/spend.jsonl` and the data card
+  `docs/DATA_RELEASE.md`. Not `runs/cache`. In the copy only: reference A's labeller name
+  replaced, OpenRouter `generation_id` removed. The script refuses to build if keys or local
+  paths remain.
+- **All labels released (researcher's decision, 2026-12-15):** Claude first withheld reference B
+  (xAI Grok 4.7), since xAI's terms may forbid letting others train on its output. The
+  researcher chose to release all labels; the data card lists xAI's terms with the other
+  providers'.
+- **Provider terms:** checked for every model (provider level, not legal advice). Meta's terms
+  for Muse Ember (the judge) could not be read and are to be checked by hand.
+- **Reproduction from a fresh clone:** analysis CSVs and `results.json` (`22d9affd…`)
+  byte-identical, tables identical apart from line endings, figures identical apart from dates;
+  144 tests pass.
+- **README** rewritten: results, layout, free reproduction, paid rerun commands, licences, AI
+  assistant disclosure, citation.
+- **Paper:** availability footnote in the Introduction (`\repourl`, `\zenodoDOI`); Ethics says outputs may remain under provider terms;
+  the appendix points to the released data. `\pdfsuppressptexinfo=-1` keeps the local file path
+  out of the PDF. Old versions in the public git history still contain it (13 of `main.pdf`, 18 of
+  this log, 3 of `docs/RUNNING_ON_WINDOWS.md`; only a Windows user and folder name; history not
+  rewritten). Compiled: 23 pages, no errors, no overfull lines.
+- **arXiv:** `scripts/make_arxiv.py` builds `release/stale-after-summary-arxiv.tar.gz` (28 files,
+  with the DOI; SHA-256 `a5d5557d012134a7038e2361a2d5d6dbd96467e422b74f36881ed0b723c4ce16`) and
+  test-compiles it in an empty folder: OK, 23 pages.
+- **Zenodo:** the researcher published the archive on 2026-12-15, DOI `10.5281/zenodo.25233727`
+  (CC BY 4.0); it is now in the paper footnote, `README.md` and `CITATION.cff`.
+- **Abstract:** last sentence now "We release the benchmark, code and data." ("then" dropped to stay
+  at 200 words).
+
+**Senior review (2026-12-15):** `docs/step10_review.md`, by an independent reviewer agent acting
+as artifact reviewer; every finding was rechecked before it was acted on, and all were confirmed.
+Three must-fix issues:
+- **Zenodo v1 still names the researcher in every reference-A label** (`"who"` field, 208
+  labels; v1 replaced only the file header). Fixed in `package_release.py`, whose scan now also
+  stops on authors' names and generation IDs. New archive
+  `release/stale-after-summary-runs-v2.zip` (16,343 files, 61.6 MB, SHA-256
+  `dcf1808319cedee08ab41a8c640c165d007fe6bebc9b05af2f27787f8ab3e097`), to be published as a new
+  version of the Zenodo record. The paper, README and `CITATION.cff` now cite Zenodo's
+  all-versions DOI `10.5281/zenodo.25233726`.
+- **The Zenodo record lists only one author.** The researcher adds Anam Mustaqeem with v2.
+- **`main` does not carry the release yet.** Merge at approval, before posting to arXiv.
+Also fixed: v2 adds `step6_length/` (Appendix B item 9) and `checks/` and keeps every folder's
+`runs/` name; README and data card give working commands (venv activated) for all tables,
+including Tables 10 and 11 and the power analysis, verified byte-identical in a fresh clone;
+`requirements-lock.txt` and tool versions; "one fixed provider per model" corrected (the filler
+was routed across four hosts on 10 December) in Appendix D and the data card; licence texts and
+upstream notices for the production prompts (`prompts/production/LICENSES/`); Conclusion and
+Introduction wording on what is released, and an "Availability" paragraph in the Ethics
+Statement; release `v1.0` cited; `\pdfoutput=1`, PDF title and author, draft macros and workflow
+comments removed from the arXiv source; `make_arxiv.py` now byte-identical on every build (three
+passes, rerun check). The reviewer's R refit (default mode, 66 minutes) reproduced
+`hypothesis_tests.csv` and `main_model.csv` byte-identically. The paper compiles to 24 pages, no errors, no overfull lines; arXiv package
+SHA-256 `8d795f8eafec854b1f5a3e8eaaa38bb3bc408ee2243e8ec3f549c95eba635645`; 144 tests pass.
+
+**Researcher to do:** publish Zenodo v2 (both authors); check Meta's Muse Ember terms; after
+approval and merge, create the GitHub release `v1.0`; post to arXiv (cs.CL). Then Claude adds the
+arXiv ID to `README.md` and `CITATION.cff`.
+
+## Step 11: journal revision, Phase 1 (started 2026-12-16, branch `step-11`)
+
+No API calls, no cost. The researcher's brief: revise the paper as a senior journal reviewer would
+ask; no journal is fixed yet, but it must have an impact factor; the paper must suit any journal;
+spend at most US$5 more in total. Phase 1 works through Section 8.1 of the journal-style review
+(`paper_review.md`, kept outside the repository). Item-by-item log:
+`docs/step11_revision_log.md`. Note for the supervisor: `docs/step11_supervisor_note.md`.
+
+- **New analyses (free, exploratory):** `scripts/extra_analyses.py` writes
+  `runs/experiment/analysis/extra.json` and `extra.md` from the saved data (cluster bootstrap,
+  same seed). It first reproduces the H1 effect in `results.json`, which is unchanged (SHA-256
+  `22d9affd…`). Logged as `PREREGISTRATION.md` item 26 (post-hoc analyses (a)-(o)). Item 27
+  corrects the timing statement of item 25. Both items are additions only.
+- **Paper rebuilt around one message:** dropped facts make the reader abstain, stale facts are
+  passed on, and prompting fixes the first but not the second. New title; new abstract
+  (244 words) with keywords; concrete opening and Figure 1 from the data; new Problem Formulation
+  and Discussion sections; Results organized by finding; H1, H4, H6 and H7 reinterpreted against
+  their controls; forest plot (Figure 3); benchmark details and verbatim prompt texts moved to
+  appendices F and G; all 27 deviations in Appendix B; `sections/analysis.tex` removed.
+- **Citations:** 58 references, merged from the audited and the new sets
+  (`paper/refs.bib`).
+- **Venue-neutral build:** `paper/main.tex` (named) and `paper/main_anon.tex` (anonymous: no
+  names, links, DOI or commit hash; empty PDF author). American spelling, except in verbatim
+  prompt texts.
+- **Checks:** both PDFs build to 30 pages with no errors, undefined references or overfull lines;
+  144 tests pass; the arXiv script builds from the new paper in a scratch copy (31 files, 30
+  pages). The Step 10 package in `release/` was not overwritten.
+- **Reproduction docs:** `README.md` and `docs/DATA_RELEASE.md` now list `extra_analyses.py`. The
+  table script now also reads `extra.json`.
+
+Fingerprints (SHA-256): `paper/main.pdf` af2fc4bb…, `paper/main_anon.pdf` 48ecc024…,
+`PREREGISTRATION.md` ef7a48ee…, `extra.json` e4c710be…, `scripts/extra_analyses.py` 5f7c5abd….
+
+**Open (Phase 2, needs the researcher):**
+- blind human labeling of an S/B/M-enriched sample (review C1);
+- venue choice (must have a JCR impact factor);
+- the authors' own language pass;
+- optional paid checks within US$5: a judge re-run of about 5% of summaries (about $0.25–0.60)
+  and GPT-6.2 Sol with the generic prompt on 16 sessions (about $4). The estimate is shown before
+  any run.
+- `extra.json` is not in Zenodo v2. Add it to the next data version, or rely on the script that
+  regenerates it.
+
+**Paid checks prepared (2026-12-16, free; nothing sent, nothing spent).** The researcher asked
+for cost estimates and then for the free preparation:
+- Estimate: `docs/step11_cost_estimate.md`, from `scripts/estimate_step11_checks.py`. (A) The
+  judge repeat costs $0.32, at most $0.40. (B) GPT-6.2 Sol with the generic prompt costs $4.11,
+  at most $4.54. Both together: $4.42, at most $4.93.
+- `PREREGISTRATION.md` item 28 logs both checks before any call.
+- `run_judge.py` has a new `--repeat TAG` option, which uses a new cache tag and writes to
+  `runs/experiment/judge_repeat/TAG/`. It also has `--models`, `--sessions` and `--replicates`
+  filters. Without `--repeat` the calls are unchanged. Two tests were added, and 146 pass.
+- Sol × generic runs through the existing scripts into `runs/step11_sol_generic/`. There is no
+  config change, and `runs/experiment` is untouched.
+- `scripts/analyze_step11_checks.py` reproduces RQ5 (22.7%) and Sol's Codex CLI results (98.3%;
+  gap −1.8 [−4.7, 0.0]) before using new data. On copies of existing labels it returned 0
+  difference.
+- Dry runs:
+  - A: 383 calls, about $0.32;
+  - B1: 48 calls, about $3.62–4.05;
+  - B2 and B3 (tried on a temporary copy): 48 reader calls and 96 judge calls.
+- Caps: $0.45 + $4.35 + $0.08 + $0.12 = $5.00.
+
+**Researcher to do:** run the commands in `docs/step11_cost_estimate.md` and report the amount
+each step prints as "Spent".
+
+**Paid checks run (2026-12-16, 13:19–13:32 UTC; at the researcher's request, from this session
+on the researcher's machine; total US$4.7853 of the US$5 limit).** All calls are logged in
+`runs/spend.jsonl`, raw responses are in `runs/cache/`, and the run logs are
+`runs/step11_A_judge_repeat.log`, `runs/step11_B1_sol_compaction.log`,
+`runs/step11_B2_reader.log` and `runs/step11_B3_judge.log`. Dated versions were checked against
+`runs/models_snapshot_20261216.json` and are unchanged from the design.
+
+| Step | Model (dated version) and host | Listed price per 1M (in / out) | Calls | Spent |
+|---|---|---|---|---|
+| A. Judge repeat | `meta/muse-ember` (20261109), Google Vertex, reasoning low, temp. 0 | 0.10 / 0.50 | 386 | $0.3152 |
+| B1. Sol, generic prompt | `openai/gpt-6.2-sol` (20261117), OpenAI, no fallback, reasoning low | 2.00 / 10.00 (input billed as cache write, 2.50) | 48 | $4.3845 |
+| B2. Fixed reader | `z-ai/glm-5.3-flash` (20260826), Together, reasoning low, temp. 0 | 0.15 / 0.50 (endpoint) | 48 | $0.0235 |
+| B3. Judge | `meta/muse-ember` (20261109), Google Vertex | 0.10 / 0.50 | 96 | $0.0620 |
+
+Notes on the runs:
+- A: two files failed on a 502 from the judge host and were rerun ($0.0017). In total, 128
+  files, 4,767 of 4,768 facts and one missing label.
+- B1: the $4.35 cap stopped session s114 before round 3. s114 is the 80K-token session, and its
+  round 1 alone cost $0.22. Claude finished it in two short reruns, with caps of $0.45 and $0.22,
+  keeping the total worst case under $5. 16 of 16 sessions; no empty or cut-off summaries.
+- Whole study: $67.85.
+
+**Results** (`scripts/analyze_step11_checks.py` → `runs/experiment/analysis/step11_checks.json`):
+- **(A)** A second judge pass changes 0.8% of labels [0.5, 1.1] (kappa 0.97), against 15.8%
+  [12.6, 18.9] between two compaction replicates (difference −15.0 [−17.9, −12.0]). The RQ5
+  instability comes from the compactors, not the judge. Most judge changes are B↔C (17 of 37).
+- **(B)** GPT-6.2 Sol with the generic prompt keeps 98.9% [97.3, 100] of revised facts current,
+  with S+B+M 1.1% and D 0.0%. Its round-1 gap to controls is 0.0. Against its Codex CLI run the
+  difference is +0.7 [−0.4, +2.2]. Reader wrong answers are 0.2%. Its summaries are much longer
+  (median 1,466 vs. 395 words). The top-tier result does not depend on its own company's prompt.
+- **Paper:** results 6.5 (Sol and RQ5), Figure 3 caption, Section 5.5, Table 4, Discussion
+  (scope), Limitations, Introduction, abstract (249 words) and Appendix B (item 28) and D (costs)
+  are updated. Both PDFs: 30 pages, no errors, no undefined references or overfull lines.
+
+
+**Human labeling sample prepared (2026-12-16; free, no API calls).** This answers review issue C1:
+the judge's S, B and M labels have not been checked by people. Pre-registration item 29 logs the
+plan, the analysis and the decision rules before anyone labels.
+- `scripts/make_human_set.py` (seed 20261216) writes `runs/human_validation/`:
+  `label_tool_full.html` (480 items in 3 parts, for the primary annotator),
+  `label_tool_overlap.html` (part 1, 161 items, for the second annotator), `label_set.json`
+  (blind) and `label_key.json` (judge labels, model, prompt, stratum and weights; annotators must
+  not open it). A rerun rebuilds all four files byte for byte (13 seconds, using the cached
+  matcher results).
+- Frame: 68,666 revised facts of the confirmatory data; the judge labels 6.7% S, B or M.
+  Sample: S, B and M 60 each; D 60 (30 partial); C 120 (60 where the matcher sees an old value);
+  120 reader answers (Stale 40, Abstain 30, Confabulated 20, Correct 30). One fact per summary
+  (360 different summaries) and one answer per reader call. All six models and prompts appear;
+  GPT-6.2 Sol has 9 facts because it has only its Codex CLI cell. The 60 error-analysis items and
+  the Figure 1 summaries are never shown.
+- Tool: `scripts/templates/label_tool_human.html`, a copy of the Step 5 tool. The Step 5 template
+  is unchanged, so Step 5 stays reproducible. The copy changes: one fact per page, part and page
+  counters, a note that every label is common in this sample, US spelling in the rules, a
+  separate browser store, and the labeler's name in the export file name. Browser check
+  (headless Chromium 1223 through gstack's Playwright library, because the browse binary wants
+  build 1208): 28 of 28 checks pass. They cover the start screen, keys, flags, unsure,
+  navigation, reload persistence, part counters, overlap = part 1 of the full tool (same ids and
+  order), and no console errors.
+- Analysis: `scripts/analyze_human_validation.py`, tested on simulated labels only. Its
+  self-check passes: with the judge's labels as human labels it gives precision 1 and kappa 1,
+  and the weights add up to the frame. The stopping rule was also tested: parts 1-2 run, and
+  part 1 alone is refused. Tests: 148 pass (2 new in `tests/test_human_validation.py`).
+- Guide for the annotators: `docs/human_labeling_guide.md`. Estimated time: 10 to 12 hours for
+  the full file and 4 hours for the overlap file (summaries have a median of 794 words).
+- Paper: Section 5.4 (validation) and the Limitations name the pre-registered check, and
+  Appendix B adds item 29 to Table 9 and its text. Both PDFs: 30 pages, no overfull lines or
+  undefined references, anonymous build clean.
+- SHA-256 (also in PREREGISTRATION item 29): `label_set.json` 236392ad…151d, `label_key.json`
+  d89b0ac0…a4dd, `label_tool_full.html` e6c00895…c93d, `label_tool_overlap.html` dbb532f1…4a4a,
+  `make_human_set.py` 32b8e6a5…a4f, `analyze_human_validation.py` 559b0d49…654,
+  `label_tool_human.html` 231d913d…fc8, `human_labeling_guide.md` 7e8ef327…34a.
+
+**Authors to do:** decide who is the primary annotator (all parts) and who labels the overlap
+(part 1). The review suggests the second author or a fresh annotator as primary. Record both
+names here before labeling starts. Then send each person their HTML file and the guide. After
+both have exported their labels, run
+`python scripts/analyze_human_validation.py --primary <file> --second <file>`.
+
+**Annotator decided (2026-12-16, before any labeling).** The first author (Arslan) labels all
+parts alone with `label_tool_full.html`; there is no second annotator (PREREGISTRATION item 30).
+The human-human agreement step is dropped and will be named as a limitation. Paper: Section 5.4
+and Appendix B (item 30, Table 9) updated.
+
+**Labels made by an AI annotator, Claude Fable (2026-12-16).** The first author had the 480 items
+labeled by Claude Fable through the Claude in Chrome extension, in `label_tool_full.html`
+(exported 16:51–16:58 UTC; the export names the labeler "Claude (AI annotator)"). So this is a
+third AI reference, not a human check. PREREGISTRATION item 31 was committed (`28ee808`) before
+any analysis of these labels. The file is
+`runs/human_validation/labels/fable_labels_68484357828da3ed_2026-12-161702.json` (SHA-256
+8933eb2b…a266; all 480 items labeled, 17% marked unsure). No cost (subscription). Not recorded:
+the dated model version, the settings and the raw responses.
+- Analysis (`scripts/analyze_human_validation.py --annotator "AI annotator (Claude Fable)" --out
+  analysis_fable` → `runs/human_validation/analysis_fable/`). The new options change only the
+  wording and the folder; the numbers are identical to the committed script's (checked with
+  `cmp`).
+  - Weighted precision of the judge's labels: C 98.1, S 85.1, B 57.2, M 70.7, D 99.7;
+    S+B+M as a group 86.0 [78.2, 92.2].
+  - S+B+M share of revised facts: Fable 7.4 [5.0, 10.7] vs. judge 6.7 [5.0, 8.8].
+  - Kappa with the judge: 0.78 (facts), 0.76 (answers). Confabulated answers: 50.6%.
+- Decision rule (b) applies (B 57.2 < 70): **B and M are merged in the main text.**
+  `scripts/make_result_tables.py` now writes B+M in Tables 5, 6 and 7 (types, prompts,
+  reader); the transitions table in the appendix keeps the split. Text: the merged repair rate
+  (19.6%) and the merged reader shares; the B/M split of the reader moved to Appendix C as
+  exploratory; the error analysis notes that the B/M line is unreliable.
+- Paper: Section 5.4 (validation), Limitations, the AI-use statement, Appendix B (item 31,
+  Table 9) and Appendix C (new paragraph and Table `tab:fable`). Both PDFs: 32 pages, no overfull
+  lines or undefined references, anonymous build clean. Tests: 148 pass.
+- SHA-256: `analyze_human_validation.py` afa7c956…2daa, `make_result_tables.py` 95aa4305…b9,
+  `analysis_fable/human_validation.json` 5f8e9a26…f62.
+- Review issue C1 stays open: no person has labeled S, B and M blind.
+- Model version (2026-12-16): Claude Fable 5.2, as stated by the first author (PREREGISTRATION
+  item 32). The dated snapshot and settings in claude.ai were not recorded. Paper updated (Section
+  5.4, Limitations, AI-use statement, Appendix B row 32, Appendix C); PDFs 32 pages, clean.
+- Decision (2026-12-16, PREREGISTRATION item 33): no human labeling for this version. Review
+  issue C1 stays open and is named as a limitation and future work (Section 5.4, Limitations,
+  Appendix B row 33). Supervisor note and revision log updated.
+- New paper title (2026-12-18, chosen by the first author): *Context Compaction in Large Language
+  Models Can Leave Outdated Facts in Conversational AI Memory.* Updated in the paper, README,
+  `CITATION.cff` and the supervisor note. The project name stays Stale After Summary;
+  `PREREGISTRATION.md` keeps its working title, and `docs/DATA_RELEASE.md` changes with the next
+  Zenodo version. The second author's email was added to the title block.
+- Title terms linked in the text (2026-12-18): the abstract and Introduction now call the summary the
+  assistant's only memory and the kept value outdated; the stale label is defined as a superseded,
+  outdated state; keywords add conversational AI and outdated information (stale information and
+  dialogue state tracking removed). Abstract 246 words. No numbers changed; PDFs 32 pages, clean.
+
+## Step 11, Phase 2: second journal-style review and revision (2026-12-18, branch `step-11`)
+
+No API calls, no cost. The researcher asked Claude (Fable 5.2 in Claude Code) to review the paper
+as a senior reviewer of a big journal would: does the paper follow the story its title promises,
+is the English simple, is there any plagiarism, and is the quality good enough. The verdict was
+"major revision", with 52 items in seven groups. The researcher then said "fix all these issues".
+Item-by-item log: `docs/step11_revision_log.md` (Phase 2). The note for the supervisor has an
+update of 18 December: `docs/step11_supervisor_note.md`.
+
+- **What the review checked before judging the text:**
+  - the headline numbers, recomputed from the label files: all match the paper;
+  - all 29 arXiv references: they exist, with the right authors (one title was out of date);
+  - word overlap with the abstracts of the cited papers: no copied text, apart from one phrase
+    that was the title of a cited paper;
+  - numbers taken from other papers, against their full texts or web pages: correct.
+- **New analyses (free, exploratory or descriptive):** `scripts/review2_analyses.py` writes
+  `runs/experiment/analysis/review2.json` and `review2.md` from the saved data. It first
+  reproduces the H1 effect in `results.json`. `results.json` (SHA-256 `22d9affd...`) and
+  `extra.json` (`e4c710be...`) are unchanged. Logged as `PREREGISTRATION.md` item 34 (additions
+  only). Main results:
+  - The gap between revised facts and repeated controls does not depend on our own two prompts or
+    on the failed run: -8.8 points with everything, -9.1 without the ledger and the length-matched
+    control, -8.8 without the filter-stopped summaries, -9.2 without both.
+  - The share of outdated-value errors (7.5% pooled) ranges from 3.4% (explicit wording) to 11.9%
+    (implicit), and from 3.7% to 10.3% across the four core models.
+  - The position effect of H3 is not specific to revised facts: +2.9 points for revised facts,
+    +5.2 for repeated controls, +13.8 for single-mention controls.
+  - The reader abstains on at least 99.2% of dropped facts of every type except exceptions
+    (70.8%).
+  - Claude Haiku 5.5 with the Gemini CLI prompt: of the 284 filter-stopped rounds, 210 kept a
+    short new snapshot, 42 a reply without a snapshot, and 32 nothing.
+  - On the same 16 sessions and with the Codex CLI prompt, a compaction with GPT-6.2 Sol costs 20
+    to 80 times as much as with a core model ($0.227 against $0.003 to $0.011). The paper said
+    "20 to 100" before, which compared 16 sessions with 96.
+- **Paper rewritten in plainer English.** Every section was rewritten with shorter sentences and
+  fewer codes. Measured on the main text: reading ease (Flesch) 48.5 to 56.9; words per sentence
+  20.6 to 15.2; sentences over 35 words 58 to 20; "therefore" 12 to 0; semicolons 95 to 40. The
+  abstract has 250 words.
+- **New title (proposed by the review; the first author still has to confirm it):** *Outdated
+  Facts After Context Compaction: A Controlled Study of User-Revised Information in LLM
+  Assistants.* It replaces the title that the first author chose earlier on 2026-12-18. Updated in
+  the paper, `README.md`, `CITATION.cff` and the supervisor note. To go back, change `\papertitle`
+  in `paper/main.tex` and the title lines in those three files.
+- **Plainer names** (only the names change; Appendix A of the paper maps them to the
+  pre-registration and the data): current rate (C rate), outdated-value errors (supersession
+  errors, S+B+M), outdated value (superseded value), ledger prompt (supersession ledger), fact
+  (slot), additional models and 16-session subset (extension models and sessions). RQ tags:
+  outcomes, factors, readers, prompting.
+- **Claims narrowed to the evidence:** results are stated for fast, low-cost models; the reader
+  result is that of a reader told not to guess, and the paper says that a dropped fact is not
+  shown to be harmless; the 7.5% is called a property of this benchmark; the paper says which
+  supported hypotheses are specific to revised facts (H1, H2) and which are not (H3, H4; H6 and
+  H7 in part); "pre-registered" is explained (own repository, 34 logged items); the abstract, the
+  Limitations and the Conclusion say that no person has checked the judge's labels.
+- **Structure:** the Discussion answers RQ1 to RQ5 one by one; details on position, session
+  length, H7, stability and the length-matched control moved to Appendix E; new table of terms
+  (Table 2), table of names (Table 8), table of dated model versions (Table 12), the main result
+  on subsets (Table 15) and position by group (Table 18).
+- **Figures** (`scripts/make_result_figures.py`, and one drawn in the paper source): new overview
+  of the study (Figure 2), main result with intervals (Figure 3), three rounds redrawn (Figure 4),
+  reader answers by label (Figure 5), gap by model and prompt (Figure 6). One colour language
+  throughout: blue for current or correct, orange for outdated-value errors or wrong answers,
+  teal for dropped or abstains.
+- **Citations:** all 58 entries are cited and every citation has an entry; Woolford's new title;
+  workshop venues and access dates added; the ICLR 2026 venue of Laban et al. and the CompactBench
+  numbers were confirmed on the web on 2026-12-18.
+- **Small corrections:** the cost in the Ethics Statement and in `README.md` is now US$67.85
+  (was $63.07, the total before the two Step 11 checks); 68,666 against 71,702 facts explained;
+  22.7% and 15.8% defined; the prompts table has a column for the difference from the generic
+  prompt and word headers.
+- **Checks:** both PDFs build to 35 pages with no errors, undefined references or overfull lines.
+  The main text ends on page 18, Limitations, Ethics and references on page 22. The anonymous PDF
+  has no names, affiliation, emails, links, DOI or commit hash. 148 tests pass. Every number in
+  the rewritten sections was matched against the earlier text, the tables or the analysis files.
+  The arXiv script builds from the new paper in a scratch copy (35 files, 35 pages); the Step 10
+  package in `release/` was not overwritten.
+- **Reproduction docs:** `README.md` and `docs/DATA_RELEASE.md` now list `review2_analyses.py`,
+  which the table and figure scripts need.
+- A copy of the draft PDFs that were in the folder before this revision is in
+  `runs/paper_drafts/2026-12-18_1259_uncommitted/` (not in git).
+
+Fingerprints (SHA-256): `paper/main.pdf` 386fd55b..., `paper/main_anon.pdf` 26161f63...,
+`PREREGISTRATION.md` cc1c948f..., `review2.json` 0dac583a..., `scripts/review2_analyses.py`
+36bdc55b..., `scripts/make_result_tables.py` 2d80cd6e..., `scripts/make_result_figures.py`
+2633401a....
+
+**Open (needs the authors):**
+- confirm or change the new title;
+- blind labeling by people of the 480-item sample (review A1; the tool and the guide are ready);
+- a similarity scan (Turnitin or iThenticate) through the university;
+- the authors' own wording of the abstract, Introduction, Discussion and Conclusion, and a full
+  read of this version by both authors (the Ethics Statement says they reviewed and approved each
+  section);
+- venue, its template and statements, and its policy on AI use;
+- corresponding author, a university email for the first author, "FOIT" spelled out;
+- optional paid checks, each after a cost estimate and approval: the reader without the "do not
+  guess" instruction and a second reader; a second top-tier model or a model with more reasoning;
+  summaries with a length cap; a small test on conversations written by people;
+- the next Zenodo version should add `extra.json`, `review2.json`, `step11_checks.json`,
+  `runs/step11_sol_generic/`, `runs/experiment/judge_repeat/` and `runs/human_validation/`, and
+  its card (`docs/DATA_RELEASE.md`) needs the new title and the total of $67.85.

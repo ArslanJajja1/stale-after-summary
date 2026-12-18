@@ -37,3 +37,6 @@ results/previews/
 data/sessions/s*.json
 runs_backup_*.zip
 .gstack/
+
+# release archives built by scripts/package_release.py and scripts/make_arxiv.py
+release/

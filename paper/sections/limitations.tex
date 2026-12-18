@@ -1,56 +1,68 @@
-% Limitations (Step 9; required by ACL)
+% Limitations
 \section*{Limitations}
 
-\paragraph{Synthetic conversations.} Our sessions are synthetic, which gives every fact a known
-current state and lets us vary revision type, position and length independently. The price is
-realism. Fact turns come from templates, and the filler is written by one model. Reading two
-development sessions in full found many repeated user questions, stray foreign words (corrected
-in the test sessions) and rare exchanges on a fact's topic without a value, which our automatic
-checks and the judge's audit can miss (Section~\ref{sec:filler}). Real users revise less
-explicitly and less evenly. The conversations are in English and cover five everyday assistant
-domains. Production compaction often runs in coding agents, whose histories hold tool output and
-files; we do not test that setting.
+\paragraph{Synthetic conversations.} All our sessions are synthetic. This gives every fact a known
+current state, and it lets us vary revision type, position and length independently. The price is
+realism. We tested no conversation written by people, so we cannot say how often real users revise
+information, or how often outdated values occur in real use. We also do not know the direction of
+the bias. Some features probably make revisions easier to keep than in real use: half of the
+revisions are worded explicitly, and fact sentences stand out from the filler. Other features
+probably make them harder: the assistant never confirms or restates a value, and our summaries
+replace the whole history, whereas real tools keep some recent text word for word
+(Section~\ref{sec:mitigation}). Facts appear only in user turns. The distance between the mentions
+of a revision inside one history is fixed at 600 to 1,200 tokens. One model wrote all the filler.
+When an AI assistant read two development sessions in full, it found repeated user questions and
+rare exchanges on a fact's topic without a value, which our automatic checks miss
+(Appendix~\ref{app:benchmark}). The conversations are in English and cover five everyday assistant
+domains. Coding agents, whose histories hold tool output and files, are not tested. A test on
+human-written conversations is the most important next step.
 
 \paragraph{Prompts outside their tools.} We run production prompts with their tools' call
 procedures but outside the tools, at fixed compaction points and mostly on models from other
-companies. Codex CLI and Gemini CLI also keep recent turns word for word. In an exploratory
-condition on 16 sessions, this retained text raised the reader's accuracy on revised facts from
-77.7\% to 93.8\% with the Codex CLI prompt, but only from 75.4\% to 77.2\% with the Gemini CLI
-prompt (Appendix~\ref{app:results}). Our numbers therefore describe the prompts, not the
-products, and should not be read as a ranking of commercial tools.
+companies. Our numbers describe the prompts, not the products. They are not a ranking of
+commercial tools.
 
-\paragraph{Models and time.} We test six models: five fast, low-cost models and one top-tier
-model. Only the four core models cover all 96 test sessions; the other two run on 16, and the
-top-tier model only with its own company's prompt. That model kept 98.3\% of revised facts, so our
-failure rates may mainly describe fast, low-cost compactors run with little or no reasoning.
-Models and production prompts change over time; we record the dated model versions and the prompt
-sources, but later versions may behave differently.
+\paragraph{Models and time.} Four fast, low-cost models cover all 96 test sessions. Two further
+models run on 16 sessions, and the one top-tier model runs with two prompts. We chose fast,
+low-cost models because compaction is a frequent background call and because of our budget. The
+top-tier model kept 98.3\% and 98.9\% of revised facts current, so our failure rates may mainly
+describe fast, low-cost compactors run with little or no reasoning. We did not test any model with
+more reasoning effort, and we tested no second top-tier model. Two core models were served as
+fp8-quantized endpoints, which may differ from full-precision versions. Models and production
+prompts change over time. We record the dated model versions and prompt sources
+(Appendix Table~\ref{tab:versions}), but later versions may behave differently.
 
-\paragraph{Measurement.} An LLM judge labels every summary and answer. It was validated against
-two sets of AI reference labels (Claude Opus 5.5 and Grok 4.7), not against human labels; its
-disagreements with them concern mostly reader answers about cancelled bookings and exceptions.
-One fixed reader answers every probe except the self-reading probes of H5, so the rate at which
-stale values are passed on may differ for other readers.
+\paragraph{Labels were not checked by people.} An LLM judge labels every summary and answer. It
+was checked against AI reference labels only: two sets on development items, which hold few stale
+and both-unmarked facts and no blended ones, and a third (Claude Fable~5.2) on test items sampled
+to contain many (Section~\ref{sec:scoring}). No person has labeled these cases blind. The released
+scripts rebuild the sample and the labeling tool, and we leave that check to future work. The
+third reference comes from the same company as one compactor, and its dated version and settings
+were not recorded. It confirms the judge's error labels as a group but not the line between
+both-unmarked and blended, which is why the main text reports the two together. Until people have
+labeled a sample, the share of outdated-value errors should be read as a judge-based estimate.
 
-\paragraph{Noise and sample sizes.} Each chain was compacted once in the main run. Across three
-repeats of the same compaction, a fact's label differs at least once in 23\% of cases (RQ5), so
-single chains are noisy and only pooled rates support conclusions. Results for a single model
-with a single prompt rest on fewer chains, and those of the extension models on 16 sessions. The
-three exploratory conditions, including the instruction-only prompt, run on 16 sessions only.
+\paragraph{One reader, told not to guess.} One reader model answers every probe except the
+self-reading probes of H5, and its instructions tell it not to guess. Another reader, or the same
+reader without that instruction, may repeat stale values or abstain at different rates. We also
+ask about each fact directly. We do not measure what an agent does when it acts on a summary
+without being asked (Section~\ref{sec:rq3}).
 
-\paragraph{Content filter.} Claude Haiku 5.5's content filter stopped the first call in 284 of its
-288 Gemini CLI rounds, and in 9 other summaries; 37 of its summaries are empty. As pre-registered,
-these summaries are scored as they are, so empty ones count as dropped. Without them, every
-confirmatory result keeps its direction and significance (Appendix~\ref{app:results}), but the
-Gemini CLI prompt's pooled rates change a lot, because these summaries cause most of its losses
-(Section~\ref{sec:model-prompt}).
+\paragraph{Rubric for exceptions.} Under our rubric, an exception counts as current only together
+with its rule. This choice explains most of the H7 gap and part of the omissions among exceptions.
 
-\paragraph{Mitigation prompts.} The ledger and the instruction-only prompt name the kinds of
-revision in our benchmark (changed, cancelled, made an exception to, limited). Both were written
-with this taxonomy in mind, so their gains may be smaller for revisions of other kinds. The ledger
-also asks for every fact the user stated, which may explain why its gain lies mostly in fewer
-omissions.
+\paragraph{Noise and sample sizes.} Each compaction sequence was run once in the main experiment.
+Across three repeats of the same compaction, a fact's label differs at least once in 23\% of cases
+(RQ5). Single facts are noisy, and only pooled rates support conclusions. Results for a
+single model with a single prompt rest on fewer facts. Results for the two additional models and
+the three exploratory conditions rest on 16 sessions. Exploratory intervals are not corrected for
+multiple comparisons.
 
-\paragraph{Error analysis.} The error categories in Section~\ref{sec:analysis} come from a random
-sample of 60 errors, assigned with an AI assistant and checked by the authors. They describe
-common patterns but do not estimate how often each pattern occurs.
+\paragraph{Prompts written for this benchmark.} The ledger and the instruction-only prompt name
+the kinds of revision in our benchmark (changed, canceled, made an exception to, limited). We
+wrote both with these kinds in mind, so their gains may be smaller for other kinds of revision.
+
+\paragraph{Pre-registration.} The plan was time-stamped in our own public repository, not
+deposited with an independent registry, and 34 later items were logged against it
+(Appendix~\ref{app:deviations}). Four of them change a planned procedure. Readers should weigh the
+word ``pre-registered'' with this in mind.

@@ -620,3 +620,176 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     Gemini CLI rounds, and 9 other summaries). (f) Judge labels from the wrong label set (24
     items) are treated as missing. (g) The error analysis in the paper reads a random sample of
     60 supersession errors (seed 20261210; 25 S, 20 B, 15 M); it is descriptive, not a test.
+26. **2026-12-16, post-hoc analyses (5, 8, 11), Step 11, after the confirmatory results.** Added
+    after an internal review of the paper; all are exploratory, none is in the Holm family, and no
+    confirmatory test or label changes. Computed by `scripts/extra_analyses.py` from the same data
+    as the confirmatory tests (it first reproduces H1 exactly) and written to
+    `runs/experiment/analysis/extra.json`: (a) H1 split into supersession errors and omissions,
+    against both R0r and R0, and C among mentioned facts; (b) C, D and S+B+M by round for revised
+    facts, R0r and R0, and the extra per-round decline of revised facts; (c) ledger vs. generic
+    and vs. the length-matched control for revised facts and R0r, with their difference in
+    differences; (d) H6 on the summaries whose kept control is the first answer; (e) H1 and H2 with
+    a dropped retraction counted as acceptable; (f) the reader's Stale answers split into "old
+    value" and "both, no choice"; (g) the H1 gap by model and by prompt; (h) H7 by revision type
+    and without R3; (i) prompts vs. the generic prompt on the same model, session and round;
+    (j) explicit vs. implicit by type; (k) the matcher cross-check rate; (l) the C rate by summary
+    length within prompts; (m) the C rate per model and prompt with intervals; (n) R3 answers by
+    probe variant; (o) the class make-up of the judge-validation set. Reason: reviewers asked
+    whether the reported effects depend on the choice of control, on omission, on the length
+    procedure and on the rubric.
+27. **2026-12-16, correction of the timing stated in item 25.** Item 25 says it was logged "before
+    the confirmatory models were fitted". The repository history shows otherwise: the commit that
+    first contains the confirmatory results (fe6a8a6, 2026-12-14 22:17:07 +05:00) precedes the
+    commit that adds item 25 (394731f, 22:18:43 +05:00), and the test output it summarizes was
+    written at 22:13. The choices in item 25 are those coded in the analysis scripts, and they
+    cannot be shown to precede the results. The paper reports them as fixed after the test
+    data were collected and lists them among the deviations. Item 25 is left as written.
+28. **2026-12-16, two exploratory paid checks (6.2, 8, 11), Step 11, logged before any call.**
+    Added after the internal review of the paper. Both are exploratory, neither is in the Holm
+    family, and neither changes a confirmatory test or label. Budget: at most US$5 for both
+    (estimate in `docs/step11_cost_estimate.md`: $4.42, high $4.93), with hard caps of $0.45 for
+    (a) and $4.50 for (b). (a) **Judge repeat.** The judge labels the replicate-1 summaries of the
+    stability set again (the four core models, the generic and ledger prompts, the 16 extension
+    sessions, three rounds: 384 summaries). The requests are the same as the first time, with a
+    new cache tag (`repeat1`), and the labels are written to
+    `runs/experiment/judge_repeat/repeat1/`. The first labels remain the labels of record.
+    Measure: the share of facts whose label differs between the two judge passes (any label, and
+    C vs. not C), compared with the share that differs between two compaction replicates of the
+    same facts, with the RQ5 exclusions and a cluster bootstrap over sessions. (b) **GPT-6.2 Sol
+    with the generic prompt** on the 16 extension sessions, three rounds, one replicate, with the
+    settings of its Codex CLI run (low reasoning, OpenAI, no fallback), followed by the fixed
+    reader (summary condition) and the judge. Everything is written to `runs/step11_sol_generic/`,
+    so the main results folder does not change. Measures: C, S+B+M and D for revised facts and the
+    gap to repeated controls, compared with Sol's Codex CLI run on the same sessions and with the
+    generic prompt of the other five models on these sessions; exclusions come from the main
+    run's full-history reader. Reason: reviewers asked how much of the RQ5 instability is judge
+    noise, and whether the top-tier model's result depends on its own company's prompt. Analysis:
+    `scripts/analyze_step11_checks.py`. The results will be reported whatever they show.
+29. **2026-12-16, blind human check of the judge's labels on test data (9.3, 13.2 items 11 and
+    19), Step 11, logged before anyone labels.** Reason: the judge was validated against AI
+    reference labels on development items that contain few S and B facts and no M fact, so the
+    boundaries among S, B and M have not been checked by people (internal review, issue C1). This
+    check is free. It does not change any label of record or any confirmatory test, and it is not
+    in the Holm family. **Sample** (`scripts/make_human_set.py`, seed 20261216): the frame is every
+    revised fact (R1-R6) of the confirmatory data with replicate 1, the six main prompts and all
+    models, not excluded by the full-history reader, in a summary that is not empty, filtered or
+    cut off (68,666 facts; the judge labels 6.7% of them S, B or M). Strata by the judge's label:
+    S 60, B 60, M 60, D 60 (30 with the flag `partial`, 30 without), C 120 (60 where the value
+    matcher finds an old value, 60 others); one fact per summary. Reader answers of the fixed
+    reader for the same frame: Stale 40 (20 with `both_unresolved`), Abstain 30, Confabulated 20,
+    Correct 30; one answer per reader call. Within each stratum the items are spread as evenly as
+    possible over the (model, prompt) cells, and each item's weight is its cell's population over
+    its cell's sample, scaled to the stratum's population. The 60 error-analysis items (read
+    unblinded by the first author) and the summaries quoted in Figure 1 are never shown, but they
+    count in the population. The 480 items form three parts with the same make-up (part 1: 161
+    items). **Blinding.** The offline tool shows the summary or answer and the fact's history, not
+    the model, prompt, judge label or stratum; it states that every label is common in this
+    sample. Annotators do not open the key, do not use AI tools, and do not discuss items until
+    both have exported their labels. Rules: `docs/step5_rubric.md` unchanged, with the guide
+    `docs/human_labeling_guide.md`. **Annotators.** A primary annotator labels all parts
+    (`label_tool_full.html`); a second annotator labels part 1 (`label_tool_overlap.html`). The
+    authors decide who, and record it in `PROJECT_LOG.md` before labeling starts. **Stopping
+    rule.** The analysis uses only parts the primary annotator has finished; parts 1 and 2 are the
+    minimum and part 3 the goal. Stopping is decided by time, before any analysis is run.
+    **Analysis** (`scripts/analyze_human_validation.py`, tested on simulated labels only): (1)
+    human-human kappa on part 1 (five labels; B and M merged; S+B+M or not; answers); (2) with the
+    primary annotator as reference, the judge's precision for each label, weighted and unweighted;
+    (3) weighted population shares of S, B, M and S+B+M as a person would label them, next to the
+    judge's, the judge's recall of each human label and the weighted confusion matrix; (4)
+    human-judge kappa on the sample; 95% intervals by a bootstrap over sessions; (5) the same
+    without items marked unsure. **Decision rules.** (a) All results are reported whatever they
+    show. (b) If the weighted precision of the judge's B or M label is below 0.70, the main text
+    reports B and M only merged, with the split as exploratory. (c) The human-estimated S+B+M share
+    is reported next to every judge-based S+B+M headline rate. **SHA-256 before labeling**
+    (`runs/human_validation/` files are rebuilt byte for byte by the script):
+    - `label_set.json` 236392add2e8968d4b880c4a141ba02d55fce2664b223967c73909fae289151d
+    - `label_key.json` d89b0ac01a2a6010559d43150001089d4236fe7b5074c4af5d7fe107290ba4dd
+    - `label_tool_full.html` (label set 68484357828da3ed)
+      e6c008950f7543153ea16be3d576cc3ecca96acf4941b680b59b3d6ca893c93d
+    - `label_tool_overlap.html` (label set bea7fee151c9f75f)
+      dbb532f16317789d60623a89ae4d0a2229be95d86cb86cb363d6828b36a55a4a
+    - `scripts/make_human_set.py` 32b8e6a59b30b69e521e3f6e602da8a864fc05601620ca29c7f97fda23fdda4f
+    - `scripts/analyze_human_validation.py`
+      559b0d4927ba0410c8f2ede4adf3bc35f73bb6b001fcbb35208a676bb2e71654
+    - `scripts/templates/label_tool_human.html`
+      231d913db8d5ccda0e1b8bb36389f655c36055e18b02b3ec00343067cd715fc8
+    - `docs/human_labeling_guide.md` 7e8ef3271c699929ac0604aece76998e3e511b38cd25f7eca8561c05c725134a
+30. **2026-12-16, change to item 29 before any labeling: one annotator.** The first author labels
+    all parts with `label_tool_full.html` as the only annotator; there is no second annotator, so
+    step (1) of item 29's analysis (human-human agreement on part 1) is not run, and the paper
+    names this as a limitation. Everything else in item 29 is unchanged: the sample, the tool,
+    the stopping rule (parts 1 and 2 at least), the analysis and the decision rules. Reason: no
+    second annotator is available. The first author wrote the rubric, made the Step 5 reference
+    labels with AI help and read the 60 error-analysis items unblinded (these are not in the
+    sample); he has not seen the judge's label of any item in the sample.
+31. **2026-12-16, change to items 29 and 30: the labels come from an AI annotator, not a person;
+    logged after the labels were made and before any analysis of them.** The first author had
+    the 480 items labeled by Claude Fable (Anthropic), used through the Claude in Chrome browser
+    extension on a claude.ai subscription, in `label_tool_full.html`. The labels were exported
+    on 2026-12-16 between 16:51 and 16:58 UTC. The export names the labeler "Claude (AI
+    annotator)". It is saved as
+    `runs/human_validation/labels/fable_labels_68484357828da3ed_2026-12-161702.json` (SHA-256
+    8933eb2b874c6bbbfb1ccc3b76bebd637366e3d69eb548dd70350f8890faa266). As stated by the first
+    author, the annotator saw only the labeling tool, not `label_key.json`. **What this changes.**
+    The check is no longer a human check. It is a third AI reference, next to Claude Opus 5.5 and
+    Grok 4.7 (item 19), now on test data enriched for S, B and M. No human labels exist, so review
+    issue C1 stays open, and the paper says so. Limits recorded here: the exact dated model
+    version and settings were not recorded, no raw model responses were saved (a subscription,
+    not an API run, so there is no cost), and the per-item times in the export do not reflect
+    reading time. Fable comes from the same company as one compactor (Claude Haiku 5.5) and the
+    first reference (Claude Opus 5.5). **Analysis.** As in item 29, with the AI annotator in the
+    place of the primary annotator and no second annotator (item 30). The script gains two
+    options that change only the report's wording and output folder (`--annotator`, `--out`);
+    the numbers are computed as before. Decision rules: (a) all results are reported; (b) is
+    kept: if the annotator's weighted precision for the judge's B or M label is below 0.70, the
+    main text reports B and M merged; (c) is narrowed: the annotator-based S+B+M share is
+    reported in the results and the limitations, not next to every headline rate, because it is
+    not a human estimate.
+32. **2026-12-16, clarification of item 31: model version.** The first author states that the AI
+    annotator was Claude Fable 5.2, selected in claude.ai. The dated snapshot and the settings
+    used there were not recorded, so they cannot be checked; everything else in item 31 stands.
+33. **2026-12-16, change to item 29: no human labeling for this version.** The first author
+    decided not to carry out the blind human labeling of item 29 before submission. No human
+    labels exist; the paper reports the check by people as not done and leaves it to future
+    work. The sample, the labeling tools, the guide and the analysis script stay unchanged, so
+    the check can still be run later as pre-registered. Items 31 and 32 stand.
+34. **2026-12-18, post-hoc analyses and plainer names (4, 5, 8, 11), Step 11, after the
+    confirmatory results.** Added after a second journal-style review of the paper, which the
+    first author asked Claude Fable 5.2 (in Claude Code) to write. Everything here is exploratory
+    or descriptive, nothing is in the Holm family, and no confirmatory test, label or exclusion
+    changes. **Analyses.** Computed by `scripts/review2_analyses.py` from the same data as the
+    confirmatory tests (it first reproduces H1 exactly) and written to
+    `runs/experiment/analysis/review2.json` and `review2.md`; `results.json` and `extra.json` are
+    not changed: (a) the round-1 labels of revised facts and of both controls, and the difference
+    to R0r, on four sets of summaries: all six main prompts, without the two prompts written for
+    this study (ledger and length-matched control), without the filter-stopped summaries, and
+    without both; (b) round-1 rates of revised facts by wording, by model, by prompt and by
+    revision type, with intervals, so that the pooled S+B+M rate is printed with its range;
+    (c) the late vs. early contrast of H3 for R0r and R0, and for D and S+B+M; (d) what the kept
+    summary contains when Claude Haiku 5.5's content filter stopped the first Gemini CLI call
+    (a new snapshot, a reply without a snapshot, or nothing; its length; C by round); (e) the
+    instruction-only prompt against the generic prompt and the ledger over all revised facts and
+    rounds of the 16 extension sessions, and for the round-1 chains by round; (f) the fixed
+    reader's answers on dropped facts by type; (g) the fixed reader's answers by the label of the
+    fact in the summary, with B and M taken together and with Stale, Confabulated and
+    Hedged-wrong counted as wrong answers; (h) how the population of item 29's sample (68,666
+    facts) relates to the revised facts of the confirmatory data (71,702): the difference is the
+    facts in filter-stopped or cut-off summaries; (i) the recorded cost of one three-round
+    compaction sequence on the 16 extension sessions, by model with the Codex CLI prompt and for
+    GPT-6.2 Sol with the generic prompt, so that the cost of GPT-6.2 Sol is compared with the
+    core models on the same sessions. **Names.** The paper now uses plainer names than this
+    document and the released data. Only the names change; every definition, hypothesis and test
+    is as written here. "Current rate" is the C rate; "outdated-value errors" are supersession
+    errors (S+B+M); an "outdated value" is a superseded value; "keeping revised facts current" is
+    supersession fidelity; the "ledger prompt" is the supersession ledger; a "fact" and a "fact
+    template" are a slot and a slot template; the "additional models" and the "16-session
+    subset" are the extension models and sessions; a "filter-stopped summary" is a filtered
+    summary. The research questions keep their text and get shorter tags: RQ1 (outcomes) for
+    prevalence, RQ2 (factors) for drivers, RQ3 (readers) for reader behaviour, RQ4 (prompting)
+    for mitigation. The paper's Appendix A prints this list. **Reporting.** The paper now says
+    for each ledger result which comparison it is: the test against the length-matched control
+    is H6, and the comparison with the generic prompt is the secondary analysis of section 5.
+    The figures were redrawn from the same numbers. Reason: the review asked whether the main
+    result depends on the two prompts written for this study or on the filter-stopped summaries,
+    whether the position effect is specific to revised facts, what the reader does with dropped
+    facts of each type, and for names a reader can follow without the pre-registration.

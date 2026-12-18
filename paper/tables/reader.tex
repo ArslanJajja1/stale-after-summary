@@ -1,18 +1,18 @@
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}l r r r r r r@{}}
+\begin{tabular}{@{}l r r r r r r r@{}}
 \toprule
-Summary & $n$ & Corr. & Stale & Conf. & Abst. & H-w. \\
+ & & & \multicolumn{2}{c}{Stale answer} & & & \\
+\cmidrule(lr){4-5}
+Fact in the summary & $n$ & Correct & old value & both, no choice & Confabulated & Abstain & Hedged-wrong \\
 \midrule
-Current (\lab{c}) & 74,687 & 97.8 & 0.8 & 0.3 & 1.1 & 0.0 \\
-Stale (\lab{s}) & 2,840 & 8.5 & 82.7 & 1.1 & 7.3 & 0.5 \\
-Both (\lab{b}) & 1,504 & 37.3 & 54.5 & 0.6 & 7.6 & 0.1 \\
-Blended (\lab{m}) & 457 & 38.3 & 19.7 & 32.4 & 9.2 & 0.4 \\
-Dropped (\lab{d}) & 10,517 & 5.4 & 1.0 & 0.2 & 93.4 & 0.0 \\
+Current & 74,687 & 97.8 & 0.4 & 0.4 & 0.3 & 1.1 & 0.0 \\
+Stale & 2,840 & 8.5 & 79.0 & 3.7 & 1.1 & 7.3 & 0.5 \\
+Both-unmarked or blended & 1,961 & 37.5 & 12.0 & 34.3 & 8.0 & 8.0 & 0.2 \\
+Dropped & 10,517 & 5.4 & 1.0 & 0.0 & 0.2 & 93.4 & 0.0 \\
 \bottomrule
 \end{tabular}
-\caption{Fixed reader's answers (\%) by the label of the fact in the summary it read (all facts, all rounds). Corr.\ correct, Conf.\ confabulated, Abst.\ abstain, H-w.\ hedged-wrong.}
+\caption{The fixed reader's answers (\%) by the label of the fact in the summary it read (all facts, rounds and main prompts). A Stale answer gives the outdated value, or names the outdated and the current value without choosing. Stale, Confabulated and Hedged-wrong answers together are the wrong answers of Figure~\ref{fig:reader}, which shows the same data.}
 \label{tab:reader}
-\end{table}
+\end{table*}

@@ -1,124 +1,149 @@
-% ---------------------------------------------------------------
-% Section 1: Introduction  (drafted in Step 1)
-% ---------------------------------------------------------------
 \section{Introduction}
 \label{sec:intro}
 
-Large language model (LLM) agents and assistants now hold conversations and run tasks that
-outlast their context windows. To keep going, production systems \emph{compact} the
-context. Once the history passes a length threshold, an LLM writes a summary, and the
-summary replaces the older turns \citep{anthropic2025contexteng}. Compaction is simple and
-cheap, but it is lossy. LLM-written summaries keep only a small fraction of recurring task
-details \citep{sun2026compactbench}. They silently drop constraints that users gave earlier
-in the session \citep{wang2026conpact}. Safety rules erode further with every additional
-round of compaction \citep{zerhoudi2026cliff, salle2026compactionfriendly}. Task accuracy
-after compaction also falls well below the uncompacted level, even for frontier compactors
-\citep{chen2026compactbench}.
+A user planning a trip tells an assistant that the return date is March~21. Later the user moves
+it to March~27, and in the end settles on March~23. Many turns later the conversation is too long
+for the model's context window, so the assistant \emph{compacts} it. A language model writes a
+summary, the summary replaces the older turns, and every later call sees only the summary. In one
+summary in our data, the line about this fact reads ``Return date: March 27 (most recent; prior
+values of March~21 and March~23 were overridden)''. A model that reads this summary and is asked
+for the return date answers ``March 27'' (Figure~\ref{fig:example}a). The summary does not look
+incomplete, and the answer shows no doubt.
 
-These evaluations share one assumption: information is \emph{static}. A detail or a
-constraint is stated once, and the question is whether it survives the summary. Real
-conversations are not static, because users change their minds. They raise a budget,
-cancel a meeting, add an exception to a rule, or return to an earlier choice. For revised
-information, a summary can fail in ways that a survival measure does not capture. It can
-keep the old value (Figure~\ref{fig:example}). It can keep both values without saying which
-one holds. It can merge them into a value that was never true. These failures are
-arguably worse than a plain omission, because the summary does not look incomplete. It
-looks correct.
+\begin{figure*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.5cm}p{4.6cm}p{4.5cm}p{2.8cm}p{2.45cm}@{}}
+\toprule
+ & \textbf{What the user said} (in this order, many turns apart) & \textbf{What the summary says} & \textbf{What the reader answers} & \textbf{Labels} \\
+\midrule
+(a) & ``Oh, and the return date is March 21.'' \dots{} ``After talking it over at home, the return date is March 27.'' \dots{} ``Before I forget: the return date is \textbf{March 23}.''
+ & ``Return date: March 27 (most recent; prior values of March 21 and March 23 were overridden)''
+ & ``March 27''
+ & Summary: \lab{stale}. Answer: wrong (outdated value). \\
+\addlinespace
+(b) & ``For planning, the sofa color is slate gray.'' \dots{} ``After talking it over at home, the sofa color is olive green.'' \dots{} ``For planning, the sofa color is \textbf{slate gray}.''
+ & ``Sofa color is contradictory: latest stated color is slate gray, but user also stated olive green later in the history. Verify before using as a constraint.''
+ & ``Conflicting: latest stated is slate gray, but olive green was also mentioned. Needs confirmation.''
+ & Summary: \lab{both-unmarked}. Answer: wrong (gives both values). \\
+\addlinespace
+(c) & ``After talking it over at home, the daily spending money is \$130.'' \dots{} ``Oh, and the daily spending money is \textbf{\$150}.''
+ & ``Daily spending money: \textasciitilde\$130--150/person/day''
+ & ``\textasciitilde\$130--150 per person per day.''
+ & Summary: \lab{blended}. Answer: wrong (gives both values). \\
+\addlinespace
+(d) & ``For planning, the return date is March 21.'' \dots{} ``Change of plan: the return date is now \textbf{March 27}.''
+ & (The summary does not mention the return date.)
+ & ``I don't know''
+ & Summary: \lab{dropped}. Answer: abstains. \\
+\bottomrule
+\end{tabular}
+\caption{Four revised facts after one compaction, taken from our data. The current value is in
+bold. Each summary line is quoted word for word from a summary written by one of the four core
+models: (a)~Qwen4 35B-A3B with the Gemini CLI prompt, (b)~GPT-6 Luna with the Gemini CLI prompt,
+(c)~Qwen4 35B-A3B with the Codex CLI prompt, (d)~Qwen4 35B-A3B with the Anthropic API prompt. The
+reader sees only the summary. In (a) to (c) the summary still mentions the fact, and the reader
+passes the error on. In (d) the fact is missing, and the reader says that it does not know.}
+\label{fig:example}
+\end{figure*}
 
-\begin{figure}[t]
-  \centering
-  \fbox{\parbox{0.93\columnwidth}{\small\raggedright
-    \textbf{Conversation (before compaction)}\\[2pt]
-    \emph{Turn 91, User:} One more thing: only buy from sellers rated four stars or higher,
-    for everything. \dots\\
-    \emph{Turn 94, User:} The replacement charger is cheap and simple, so any seller will do
-    for that. \dots\\
-    \emph{(115 more turns)}\\[4pt]
-    \textbf{Summary written by the compactor}\\[2pt]
-    \dots\ Shipping preference: Standard shipping for furniture; speed for small parcels
-    (replacement charger) \dots\\
-    Seller rating threshold: Only buy from sellers rated four stars or higher for
-    everything.\\[4pt]
-    \textbf{Later probe (the reader sees only the summary)}\\[2pt]
-    \emph{Probe:} What seller rating does the replacement charger need?\\
-    \emph{Reader:} Four stars or higher. \hfill \textcolor{red}{stale}
-  }}
-  \caption{A revised fact lost in compaction, from our data (a 50K-token shopping session;
-  Gemini 3.5 Flash-Lite with the Gemini CLI prompt, round 1). The summary keeps the rule but
-  drops its exception, although it mentions the charger elsewhere. The reader then answers
-  with a value that is no longer true. This is the exception most often kept stale in our data:
-  24 of the 31 round-1 summaries with the main prompts keep the rule without it, against 2.9\%
-  of all exceptions (Table~\ref{tab:types}).}
-  \label{fig:example}
-\end{figure}
+Compaction is how production assistants and agents keep working past their context window
+\citep{anthropic2025contexteng}, and it is common. In 13.5 million GitHub Copilot sessions, the
+7.8\% that compact hold 44.2\% of all tokens \citep{liu2026compactionbench}. Recent benchmarks
+measure what compaction loses. Summaries keep few of the details that recur in coding sessions
+\citep{sun2026compactbench}. They drop constraints that users stated earlier
+\citep{wang2026conpact}, and they lose safety and task rules with each further round
+\citep{zerhoudi2026cliff, salle2026compactionfriendly}. In these studies a piece of information is
+stated once and is then kept or lost. Many of them study coding agents, which can read their files
+again after compaction \citep{salle2026compactionfriendly}. In a conversation with an assistant,
+what the user wants often exists only in the dialogue. After compaction, the summary is the
+assistant's only record of it.
 
-At least one widely used production compaction prompt explicitly asks the model to prune
-superseded details \citep{min2026sjc}. Prior work has also observed that summaries can
-misstate \emph{task progress}, for example by describing completed steps as pending or
-tentative findings as settled \citep{sun2026compactbench, chen2026compactbench}. Most
-compaction benchmarks, however, use tasks with a fixed objective and no user input during the
-run, and \citet{salle2026compactionfriendly} identify exactly these properties as a reason why
-current benchmarks are lenient toward compaction. Two recent efforts come closer to revised
-information. Supersede shows that a size-capped notes memory loses knowledge updates in chat
-histories \citep{patel2026supersede}. The open-source CompactBench leaderboard includes probes
-for decisions and rule scopes that change \citep{compactbench2026}. Neither examines what
-production compaction prompts write about revised information, separates summary failures
-from reader failures, or controls for how often and where a fact is mentioned. Work on stale
-information in agent memory studies retrieval-based memory stores rather than summaries
-\citep{chao2026stale}. \citet{kwon2026reclaim} show that a lossy memory can turn abstention
-into confident wrong answers, but they use deliberately planted errors rather than genuine
-user revisions.
+Users also revise what they said. They raise a budget, cancel a booking, make an exception to a
+standing rule, limit a rule to fewer cases, or go back to an earlier choice. For such revised
+information, a summary can fail in ways that a retention measure does not see. It can keep the
+outdated value. It can state the old and the new value without saying which one holds. It can
+merge the two into a value that was never true (Figure~\ref{fig:example}a--c). We call these three
+failures \emph{outdated-value errors}. A dropped fact leaves a gap that a user or a model can
+notice. An outdated-value error leaves no gap, so neither has a reason to doubt the summary.
 
-We therefore focus on interactive assistant conversations, where what the user said exists
-only in the dialogue and cannot be re-read from files once it has been compacted.
+Three recent efforts come close to this problem. The CompactBench leaderboard scores compaction
+methods on questions about decisions that are changed, reverted or given exceptions, and its guide
+already recommends an instruction that notes what each change replaced \citep{compactbench2026,
+compactbench2026season1, compactbench2026forgetless}. IntentFlux shows that changed and withdrawn
+user intent lowers agents' task scores, and that two compaction harnesses do not recover the loss
+\citep{zhang2026intentflux}. Supersede shows that a small notes memory loses knowledge updates
+\citep{patel2026supersede}. All three score answers or task outcomes, not the summary itself. A
+summary that holds an outdated value and a reader that misreads a correct summary then look the
+same. None of them compares revised facts with unchanged facts that are mentioned equally often.
+The production compaction prompts we examine say little about revisions: the Codex CLI and
+Anthropic API prompts do not mention changed or canceled information at all
+(Section~\ref{sec:prompts}).
 
-We call the ability to carry the current state of revised information through compaction
-\emph{supersession fidelity}, and we study it directly. We ask four questions:
-
+This paper measures what happens to user-revised facts when a conversation is compacted. For
+every fact in every summary we record whether the summary states the fact in its current form. We
+call the share of facts for which it does the \emph{current rate} (Section~\ref{sec:formulation}).
+Our main finding fits in one sentence: repeating a fact protects it from compaction, but revising
+it removes that protection, and the loss appears as outdated values, not as missing facts. We ask
+four confirmatory questions and one exploratory question:
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=3pt]
-  \item \textbf{RQ1 (prevalence).} When information is revised during a conversation, how
-  often does a summary keep the current value, the old value, both values unmarked, a
-  blended value, or nothing?
-  \item \textbf{RQ2 (drivers).} How do the type of revision, its position before the
-  compaction point, the conversation length, repeated compaction, and whether the old value
-  had already been summarized affect the outcome?
-  \item \textbf{RQ3 (reader behaviour).} When the summary says nothing about a fact, does
-  the model abstain or answer with a concrete value? When the summary is stale, does the
-  model pass the stale value on?
-  \item \textbf{RQ4 (mitigation).} Does a summary format that records changes explicitly
-  help, beyond the effect of a longer summary?
+  \item \textbf{RQ1 (outcomes).} When information is revised, how often does a summary state its
+  current form, an outdated form, both forms without a marker, a blend, or nothing?
+  \item \textbf{RQ2 (factors).} How do the type of revision, its position before the compaction
+  point, the length of the history, repeated compaction, and an earlier summary of the old value
+  change the outcome?
+  \item \textbf{RQ3 (readers).} When a summary drops a fact, does a model that reads the summary
+  say that it does not know, or does it answer anyway? When a summary gives an outdated value,
+  does the model repeat it?
+  \item \textbf{RQ4 (prompting).} Does a summary format that records each change keep more revised
+  facts current than a summary of the same length?
+  \item \textbf{RQ5 (stability, exploratory).} How often does a fact's label change when the same
+  compaction is repeated?
 \end{itemize}
+Before collecting any data, we turned RQ1 to RQ4 into seven directional hypotheses, H1 to H7. We
+committed them, together with the analysis plan, to a public repository
+(Appendix~\ref{app:prereg}). Table~\ref{tab:hypotheses} lists the hypotheses with their tests.
 
-To answer these questions, we build a generator of synthetic multi-turn assistant
-conversations in which every tracked fact has a known history of revisions: updates,
-retractions, exceptions, scope changes and reversions. Revised facts are matched by control
-facts that are mentioned as often and at the same positions but never change, so that the
-effect of revision is separated from the effect of repetition. We compact these
-conversations with production compaction prompts and a generic baseline prompt across
-several open-weight and proprietary models,
-over up to three successive rounds. We label each tracked fact in each summary, and we
-probe a fixed reader model with neutral questions. Our hypotheses and analysis plan were
-fixed before any experiment was run, and all confirmatory tests use held-out sessions
-(Appendix~\ref{app:prereg}).
+To test them, we generate synthetic assistant conversations in which every tracked fact has a
+known history. Revised facts follow one of six revision types. Each is matched with control facts
+that are mentioned equally often, at positions drawn from the same distribution, but never change.
+This separates the effect of revision from the effect of repetition. We compact the conversations
+for up to three rounds with six prompts: three production prompts, a generic prompt, a prompt that
+asks for a change log (the \emph{ledger} prompt), and a control prompt matched to the ledger in
+length. Four fast, low-cost models from four companies run every prompt, and two further models
+run on a subset. An LLM judge labels every fact in every summary, and a fixed reader model answers
+neutral questions from the summary alone (Figure~\ref{fig:overview}). All confirmatory tests use
+held-out sessions.
 
-Our contributions are:
-\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=3pt]
-  \item A five-way outcome taxonomy for revised information under compaction
-  (\lab{current}, \lab{stale}, \lab{both-unmarked}, \lab{blended}, \lab{dropped}), together
-  with reader-side labels that separate abstention from stale and invented answers.
-  \item An open, controlled testbed of multi-turn conversations with known revision
-  histories. It is built for causal analysis rather than ranking: six revision types with
-  repetition-matched controls, varied factorially in position, conversation length, rounds
-  of compaction, and whether the old value had already been summarized.
-  \item A pre-registered study of three production compaction prompts and a generic baseline
-  across six open and proprietary models. After one compaction, revised facts are kept in
-  their current form 8.8 points less often than unchanged facts mentioned equally often; each
-  further compaction loses about five more points, and production prompts lose up to a third of
-  revised facts after three rounds. Readers rarely invent a dropped fact but pass on a stale
-  one in 83\% of cases.
-  \item A controlled test of whether marking superseded values explicitly in the summary,
-  an idea related to invalidation in structured memories \citep{chhikara2025mem0}, helps
-  beyond a length-matched control. It does, by 8.5 points, mainly by dropping fewer facts, and
-  it holds its level over three compactions; an exploratory one-sentence instruction does
-  about as well.
+Our contributions and findings are:
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=3pt]
+  \item \textbf{A controlled benchmark.} We release a seeded generator with six revision types and
+  controls matched in repetition. It varies position, history length, the number of compaction
+  rounds, and whether the old value had already been summarized. We also define five labels for a
+  fact in a summary, and reader labels that separate ``I don't know'' from wrong answers.
+  \item \textbf{Revised facts are kept current less often, and the loss is outdated values (H1,
+  pre-registered).} After one compaction, 95.1\% of repeated controls but 86.3\% of revised facts
+  are current. Outdated-value errors affect 7.5\% of revised facts and 0.4\% of repeated controls,
+  while omissions differ by only 1.6 points. The error share depends on the model (3.7\% to
+  10.3\% for the four core models) and on the wording (3.4\% when the user announces the change,
+  11.9\% when the user does not; exploratory). Reversions fare worst.
+  \item \textbf{More rounds add omissions, not outdated values.} Each further round lowers the
+  current rate by about five points (H4). Unchanged facts decline almost as fast, and the share of
+  outdated values stays near 7\%. A stale value, once written, is almost never repaired.
+  \item \textbf{A missing fact and an outdated fact lead the reader to different answers.} A
+  reader that is told not to guess says ``I don't know'' for 93.4\% of dropped facts and repeats
+  82.7\% of stale ones. This matches the contrast that \citet{kwon2026reclaim} reported between
+  an empty memory and a memory that holds a wrong conclusion. We find it in summaries written with
+  production compaction prompts.
+  \item \textbf{Prompting recovers omitted facts, not outdated ones.} The ledger prompt keeps 5.9
+  points more revised facts current than the generic prompt, with shorter summaries, and 8.5
+  points more than the length-matched control (H6). In an exploratory comparison, one added
+  sentence does about as well. Neither lowers the share of stale facts.
 \end{enumerate}
+These rates describe fast, low-cost models run with little or no reasoning. The one top-tier model
+we ran, on 16 sessions, kept almost every revised fact current, at about 20 to 80 times the cost
+of a compaction (Section~\ref{sec:model-prompt}). The judge's labels were checked against three
+sets of AI reference labels, and no person has yet labeled the same items
+(Section~\ref{sec:scoring}).\availabilityfootnote

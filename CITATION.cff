@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, code or data, please cite the paper."
+title: "Outdated Facts After Context Compaction: A Controlled Study of User-Revised Information in LLM Assistants"
+type: software
+authors:
+  - family-names: Haroon
+    given-names: Muhammad Arslan
+    affiliation: "FOIT, University of Central Punjab, Lahore, Pakistan"
+  - family-names: Mustaqeem
+    given-names: Anam
+    affiliation: "FOIT, University of Central Punjab, Lahore, Pakistan"
+repository-code: "https://github.com/ArslanJajja1/stale-after-summary"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25233726"
+    description: "Model outputs and labels (Zenodo, all versions)"
+license:
+  - MIT
+  - CC-BY-4.0
+date-released: "2026-12-15"
+keywords:
+  - context compaction
+  - summarization
+  - LLM agents
+  - benchmark
+  - knowledge updates
+preferred-citation:
+  type: article
+  title: "Outdated Facts After Context Compaction: A Controlled Study of User-Revised Information in LLM Assistants"
+  authors:
+    - family-names: Haroon
+      given-names: Muhammad Arslan
+    - family-names: Mustaqeem
+      given-names: Anam
+  year: 2026
+  url: "https://github.com/ArslanJajja1/stale-after-summary"
+  notes: "Preprint. The arXiv identifier is added once the paper is posted."

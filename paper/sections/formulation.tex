@@ -1,0 +1,136 @@
+\section{Problem Formulation}
+\label{sec:formulation}
+
+Figure~\ref{fig:overview} shows the study at a glance, and Table~\ref{tab:terms} lists the terms
+we use.
+
+% A small coloured square followed by a label in ink (text never carries the colour itself)
+\newcommand{\dotlab}[2]{\textcolor{#1}{\rule[0.05ex]{0.95ex}{0.95ex}}\hspace{0.25em}#2}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize, >={Stealth[length=4.5pt,width=4pt]},
+  box/.style={draw=figline, line width=0.6pt, rounded corners=2.5pt, align=left,
+              inner xsep=5pt, inner ysep=5pt, text=figink},
+  note/.style={font=\sffamily\scriptsize, text=figmuted, align=center},
+  flow/.style={->, line width=0.7pt, draw=figmuted}]
+\node[box, text width=3.05cm] (sess) at (0,0)
+  {\textbf{1. Conversation}\\[2pt]
+   The user states facts and later changes some of them.\\[3pt]
+   {\scriptsize\color{figmuted}``Return date: March 21.''\\
+   ``\dots now it is March 27.''}\\[3pt]
+   Six types of revision.\\
+   Controls never change.};
+\node[box, text width=2.4cm, right=0.6cm of sess] (comp)
+  {\textbf{2. Compaction}\\[2pt]
+   A compactor model writes a summary.\\[3pt]
+   Six prompts, six models.};
+\node[box, text width=2.3cm, right=0.6cm of comp] (summ)
+  {\textbf{3. Summary}\\[2pt]
+   It replaces the older turns and is the only record of them.};
+\node[box, text width=4.55cm, right=0.85cm of summ, yshift=1.3cm] (judge)
+  {\textbf{4a. Judge}\\[2pt]
+   Gives every fact one label:\\[3pt]
+   \dotlab{figblue}{current}\hspace{0.6em}\dotlab{figaqua}{dropped}\hspace{0.6em}\dotlab{figorange}{stale}\\[1pt]
+   \dotlab{figorange}{both-unmarked}\hspace{0.6em}\dotlab{figorange}{blended}};
+\node[box, text width=4.55cm, right=0.85cm of summ, yshift=-1.3cm] (reader)
+  {\textbf{4b. Reader}\\[2pt]
+   Answers one question per fact from the summary alone:\\[3pt]
+   \dotlab{figblue}{correct}\hspace{0.6em}\dotlab{figorange}{wrong}\hspace{0.6em}\dotlab{figaqua}{abstains}};
+\draw[flow] (sess) -- (comp);
+\draw[flow] (comp) -- (summ);
+\draw[flow] (summ.east) -- ++(0.4,0) |- (judge.west);
+\draw[flow] (summ.east) -- ++(0.4,0) |- (reader.west);
+\draw[flow] (summ.south) -- ++(0,-0.6) -| (comp.south);
+\node[note, anchor=north] at ($(comp.south)!0.5!(summ.south)+(0,-0.72)$)
+  {next round: the summary and the new turns\\are compacted again (three rounds)};
+\end{tikzpicture}
+\caption{Overview of the study. (1)~A scripted conversation contains revised facts and control
+facts. (2)~A compactor model writes a summary with one of the compaction prompts. (3)~The summary
+replaces the older turns. In the next round it is compacted again, together with the new turns.
+(4a)~A judge model that knows the true history of every fact labels each fact in the summary.
+(4b)~A reader model that sees only the summary answers one question per fact, and the judge labels
+the answer. Colours mean the same in every figure: blue for current or correct, orange for
+outdated-value errors or wrong answers, teal for dropped facts or abstentions.}
+\label{fig:overview}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular}{@{}p{2.65cm}p{4.8cm}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+Fact & A named piece of information from the user: a value, a rule or a booking \\
+Revised fact & A fact that the user changes at least once \\
+Control fact & A fact that never changes: stated once (single-mention) or restated unchanged
+(repeated) \\
+Current state & What holds after the user's last statement about the fact \\
+Outdated value & An earlier state that no longer holds \\
+Current rate & Share of facts that a summary states in their current form \\
+Outdated-value error & A fact labeled \lab{stale}, \lab{both-unmarked} or \lab{blended} \\
+Dropped & The summary says nothing about the fact \\
+Round & One compaction; every session has three \\
+Compactor & The model that writes the summary \\
+Reader & The model that answers questions from the summary alone \\
+Judge & The model that labels every fact and every answer \\
+\bottomrule
+\end{tabular}
+\caption{Terms used in this paper.}
+\label{tab:terms}
+\end{table}
+
+\paragraph{Compaction.} A conversation is a sequence of user and assistant turns. At a compaction
+point, a \emph{compactor} model receives the turns so far, the previous summary if there is one,
+and a \emph{compaction prompt}. It writes a summary. The summary replaces everything it covers:
+later model calls see the summary and the turns after it, but never the replaced turns. Each such
+step is a \emph{round}. Our sessions have three.
+
+\paragraph{Facts and their current state.} A \emph{fact} is a named piece of information that the
+user holds and the assistant may later act on, such as a hotel budget, a standing rule (``economy
+class for every flight'') or a booking. The user turns that mention one fact in one conversation
+form its \emph{chain}. The \emph{current state} of a fact is what holds after its last mention. It
+can be a single value, ``canceled'' for a retracted booking, a rule together with its exception,
+or a rule together with its narrowed scope. An earlier state that no longer holds is an
+\emph{outdated value}. A fact is \emph{revised} if its chain changes the state at least once, and
+a \emph{control} if it never does.
+
+\paragraph{Labels for a fact in a summary.} Each fact in each summary gets exactly one of five
+labels:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \lab{current}: the summary presents the current state as current. An outdated value may
+  appear only if it is marked as old.
+  \item \lab{stale}: the summary presents an outdated value as current.
+  \item \lab{both-unmarked}: the current state and an outdated value both appear, and nothing says
+  which one holds. This includes summaries that report the change as a conflict for the user to
+  resolve.
+  \item \lab{blended}: the summary states something that was never true, such as a range from the
+  old to the new value, or an exception applied to every case.
+  \item \lab{dropped}: the summary says nothing about the fact.
+\end{itemize}
+Figure~\ref{fig:example} shows one real case of each of the last four labels. We call
+\lab{stale}, \lab{both-unmarked} and \lab{blended} facts together \emph{outdated-value errors}.
+A control fact has no outdated value, so for controls these three labels can only mean a wrong or
+invented value. Tables abbreviate the five labels as C, S, B, M (for \emph{mixed}) and D.
+
+For an exception, the current state consists of the rule and the exception tied to its case. The
+label is \lab{current} only if both appear. A summary that keeps the exception but loses the rule
+it modifies is labeled \lab{dropped} and flagged as \emph{partial}.
+
+\paragraph{Current rate and the gap to controls.} The \emph{current rate} of a set of facts is
+the share labeled \lab{current}. A fact that is mentioned more often may be easier to keep, so the
+current rate of revised facts alone does not show what revision costs. We compare revised facts
+with repeated controls, which are mentioned equally often, and report the difference in current
+rate as the \emph{gap to repeated controls}.
+
+\paragraph{Reader answers.} A summary matters through what a model later does with it. After each
+round, a \emph{reader} model that sees only the summary answers one neutral question (a
+\emph{probe}) about each fact. The answer is labeled \textbf{Correct} (the current state),
+\textbf{Stale} (an outdated value, or both values without a choice), \textbf{Confabulated} (a
+state that was never true), \textbf{Hedged-wrong} (a wrong state marked as uncertain) or
+\textbf{Abstain} (no value). We call Stale, Confabulated and Hedged-wrong answers together
+\emph{wrong answers}.

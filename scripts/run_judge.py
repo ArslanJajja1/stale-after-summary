@@ -23,6 +23,15 @@ runs/<out>/judge/snapshot_only/<model>/<prompt>/<session>_rep<r>.json  (summarie
 
 --what chooses among summaries, reader, baselines, first_drafts (default: all four), and
 snapshot_only.
+
+Judge repeat (Step 11, PREREGISTRATION 13.2 item 28): --repeat TAG labels the selected summaries
+again with the same requests under a new cache tag, so the judge is really called again, and
+writes runs/<out>/judge_repeat/<TAG>/summaries/<model>/<prompt>/<session>_rep<r>.json. The first
+labels stay where they are. --models, --sessions and --replicates narrow the summaries.
+
+    python scripts/run_judge.py --out experiment --what summaries --repeat repeat1 \
+        --models anthropic/claude-haiku-5.5,openai/gpt-6-luna,deepseek/deepseek-v4.1-flash-1017,qwen/qwen4-35b-a3b \
+        --prompts generic,ledger --sessions <the 16 extension sessions> --replicates 1 --dry-run
 """
 from __future__ import annotations
 
@@ -43,13 +52,35 @@ from stale.llm import (BudgetExceeded, OpenRouterClient, fetch_models, load_late
                        message_text, save_models_snapshot)
 
 
-def summary_jobs(out: Path, jcfg: dict, prompts: set | None, overwrite: bool) -> list[dict]:
+def keep_file(d: dict, sel: dict | None) -> bool:
+    """True if a compaction file passes the --models/--sessions/--replicates filters."""
+    if not sel:
+        return True
+    return ((not sel.get("models") or d["model"] in sel["models"])
+            and (not sel.get("sessions") or d["session_id"] in sel["sessions"])
+            and (not sel.get("replicates") or int(d.get("replicate") or 1) in sel["replicates"]))
+
+
+def repeat_salt(repeat: str | None, attempt: int) -> str:
+    """Cache salt of a judge call: "" and "retryN" as in the main run; with a repeat tag, the tag
+    (and "tag|retryN"), so the call is not served from the cache of the first labels."""
+    base = "" if attempt == 0 else f"retry{attempt}"
+    if not repeat:
+        return base
+    return repeat if attempt == 0 else f"{repeat}|{base}"
+
+
+def summary_jobs(out: Path, jcfg: dict, prompts: set | None, overwrite: bool,
+                 sel: dict | None = None, repeat: str | None = None) -> list[dict]:
     jobs = []
+    root = out / "judge_repeat" / repeat / "summaries" if repeat else out / "judge" / "summaries"
     for f in sorted((out / "compactions").glob("*/*/s[0-9][0-9][0-9]_rep*.json")):
         d = read_json(f)
         if prompts and d["prompt"] not in prompts:
             continue
-        dest = out / "judge" / "summaries" / f.relative_to(out / "compactions")
+        if not keep_file(d, sel):
+            continue
+        dest = root / f.relative_to(out / "compactions")
         if dest.exists() and not overwrite:
             continue
         sk = skeleton(d["session_id"])
@@ -189,9 +220,18 @@ async def run(args) -> None:
     entry = judge_entry(jcfg, args.fallback)
     prompts = set(args.prompts.split(",")) if args.prompts else None
     what = set(args.what.split(","))
+    sel = {"models": set(args.models.split(",")) if args.models else None,
+           "sessions": set(args.sessions.split(",")) if args.sessions else None,
+           "replicates": {int(r) for r in args.replicates.split(",")} if args.replicates
+           else None}
+    if args.repeat and what != {"summaries"}:
+        raise SystemExit("--repeat labels summaries only: use --what summaries.")
+    if any(sel.values()) and what != {"summaries"}:
+        raise SystemExit("--models, --sessions and --replicates filter summaries only: use "
+                         "--what summaries.")
     jobs = []
     if "summaries" in what:
-        jobs += summary_jobs(out, jcfg, prompts, args.overwrite)
+        jobs += summary_jobs(out, jcfg, prompts, args.overwrite, sel, args.repeat)
     if "reader" in what:
         jobs += reader_jobs(out, jcfg, prompts, args.overwrite)
     if "baselines" in what and not prompts:
@@ -202,8 +242,9 @@ async def run(args) -> None:
         jobs += snapshot_jobs(out, jcfg, prompts, args.overwrite)
     n_calls, usd = estimate(jobs, entry, jcfg)
     n_sum = sum(j["kind"] == "summary" for j in jobs)
-    print(f"Judge {entry['id']} on runs/{args.out}: {n_sum} summary files, {len(jobs) - n_sum} "
-          f"reader files to label; {n_calls} calls, about ${usd:.3f}")
+    print(f"Judge {entry['id']} on runs/{args.out}"
+          f"{f' (repeat {args.repeat!r})' if args.repeat else ''}: {n_sum} summary files, "
+          f"{len(jobs) - n_sum} reader files to label; {n_calls} calls, about ${usd:.3f}")
     if args.dry_run or not jobs:
         return
 
@@ -236,6 +277,8 @@ async def run(args) -> None:
         tag = f"{j['meta']['session_id']}:{j['meta'].get('model') or j['meta'].get('compactor')}"
         if j.get("condition"):
             tag += f":{j['condition']}"
+        if args.repeat:
+            tag += f":repeat-{args.repeat}"
         for attempt in range(2):  # one retry (new request) if a label is missing
             async with sem:
                 rec = await client.chat(entry["id"], r["messages"],
@@ -243,7 +286,7 @@ async def run(args) -> None:
                                         max_tokens=st["max_tokens"],
                                         temperature=st["temperature"], json_mode=st["json"],
                                         extra_body=extra,
-                                        salt="" if attempt == 0 else f"retry{attempt}")
+                                        salt=repeat_salt(args.repeat, attempt))
             labels, problems = parse_labels(message_text(rec), r["items"], j["kind"])
             resp = rec.get("response") or {}
             res["calls"].append({"request_hash": rec["request_hash"],
@@ -278,7 +321,7 @@ async def run(args) -> None:
             "judge": entry["id"], "judge_version": entry.get("version"),
             "judge_host": entry.get("provider"), "judge_reasoning": entry.get("reasoning"),
             "labelled_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "git_commit": git_commit(),
-            "rounds": rounds})
+            **({"repeat": args.repeat} if args.repeat else {}), "rounds": rounds})
         return sum(len(r["problems"]) for r in rounds)
 
     n_problems = sum(await asyncio.gather(*(label_file(j) for j in jobs)))
@@ -306,6 +349,11 @@ def main() -> None:
     ap.add_argument("--overwrite", action="store_true", help="label files already labelled")
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--fallback", action="store_true", help="use the backup judge")
+    ap.add_argument("--repeat", help="label the summaries again under this tag (judge repeat, "
+                    "PREREGISTRATION 13.2 item 28); results go to runs/<out>/judge_repeat/<tag>/")
+    ap.add_argument("--models", help="only summaries from these compactor models")
+    ap.add_argument("--sessions", help="only these sessions (comma-separated ids)")
+    ap.add_argument("--replicates", help="only these replicates, e.g. 1 or 1,2")
     asyncio.run(run(ap.parse_args()))
 
 

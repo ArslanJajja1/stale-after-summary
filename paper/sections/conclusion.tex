@@ -1,23 +1,15 @@
-% Section 8: Conclusion (Step 9)
+% Section 9: Conclusion
 \section{Conclusion}
 \label{sec:conclusion}
 
-The compactors we tested have limited supersession fidelity. With repetition and position held
-equal, a revised fact is about nine points less likely than an unchanged one to reach the summary
-in its current form. Reversions fare worst and exceptions next; reversions and multi-step updates
-are the revisions most often kept stale. Revisions whose original statement was already
-summarized also fare worse, mostly because the earlier summary had already lost that statement.
-The losses grow with every round of compaction and are rarely repaired. They also matter
-downstream. A summary that drops a fact mostly leads to an honest ``I don't know'', but a summary
-that keeps the old value leads to a confident wrong answer in more than four cases out of five.
-
-The loss is not inevitable. A ledger that states each fact's current form and records each
-change with the value it replaced keeps about 90\% of revised facts current over three rounds, at
-about the cost of the generic prompt and with a gain that does not come from length. In our
-exploratory comparison, a single sentence telling the compactor that changes matter did about as
-well. Three lessons follow for those who build and evaluate compaction. Benchmarks should include
-information that changes, not only information that is stated once. Compaction prompts should
-say that a later statement replaces an earlier one and ask for the current version of anything
-the user changed. For facts that change more than once, prompting alone may not be enough, since
-even the ledger reverses some reversions; keeping revisions outside the summary is a natural next
-step. We release our benchmark and code to support this work.
+We measured what happens to user-revised facts when an LLM compacts a conversation. In synthetic
+conversations with matched controls, and with fast, low-cost compactor models, revised facts are
+kept current less often than facts that are repeated without change. The difference is outdated
+values: stale, both-unmarked and blended facts that a summary presents as if they held, and that
+a reader repeats. Further rounds of compaction add omissions to revised and unchanged facts
+alike, while stale values, once written, are almost never repaired. Telling the compactor that
+changes matter, with a structured ledger or with one sentence, recovers most omissions but leaves
+the stale values in place. The one top-tier model we ran avoided almost all of these errors on a
+small sample, at a much higher cost. Whether these results hold for real conversations, for other
+strong models and under labels checked by people remains to be tested. We release the benchmark
+generator, code and data so that others can test compactors and prompts in the same way.
