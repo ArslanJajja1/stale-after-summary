@@ -793,3 +793,11 @@ run.** Exact values: `configs/experiment.yaml`, prompt texts in `prompts/`; full
     result depends on the two prompts written for this study or on the filter-stopped summaries,
     whether the position effect is specific to revised facts, what the reader does with dropped
     facts of each type, and for names a reader can follow without the pre-registration.
+35. **2026-12-18, clarification of items 31 and 33: the authors reviewed the AI reference
+    labels.** The first author states that the authors reviewed all AI-generated reference labels
+    used to check the judge: the two sets on development items and the 480 labels by Claude Fable
+    5.2 on test items. This was a review of existing AI labels. It is not the blind, independent
+    human labeling of item 29, which is still not done. No label, agreement figure, test or
+    exclusion changes; the paper's agreement figures use the original AI labels. The dates, the
+    procedure and the number of labels the authors disagreed with are not recorded here. Reason:
+    the paper now reports this review.

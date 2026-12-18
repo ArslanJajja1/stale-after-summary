@@ -95,7 +95,7 @@ procedure. The AI judge labels everything, with the deterministic matcher as a c
 control gets a new corrective procedure (item~20). And the main run uses one replicate instead of
 three (item~24).
 
-Items~25 to~34 were logged after the test data had been collected. Item~25 says that it was logged
+Items~25 to~35 were logged after the test data had been collected. Item~25 says that it was logged
 before the confirmatory models were fitted. The repository history shows that the confirmatory
 results were committed two minutes before it (item~27), so its choices cannot be shown to precede
 the results. Item~26 lists the post-hoc analyses added after a first internal review. Item~28 adds
@@ -105,11 +105,11 @@ labeling, makes the first author its only annotator. Item~31, logged after the l
 and before their analysis, records that they come from an AI annotator (Claude Fable), so the
 check is a third AI reference and not a human one. Item~32 records the model version stated by
 the first author (Fable~5.2). Item~33 records that no human labeling had been done at that point.
-The authors subsequently reviewed all AI-generated reference labels used in the judge check.
-The agreement statistics reported here use the original AI labels.
 Item~34 lists the analyses added after a second review, and the plainer names of
 Table~\ref{tab:names}. All analyses of items~26 and~34 are exploratory or descriptive, and none
-changes a confirmatory test or a label.
+changes a confirmatory test or a label. Item~35 records that the authors reviewed all AI-generated
+reference labels used in the judge check. The agreement statistics reported here use the original AI
+labels.
 
 \begin{table*}[tp]
 \centering
@@ -154,6 +154,7 @@ changes a confirmatory test or a label.
 32 & 12-16 & clarification & Model version of item~31: Claude Fable~5.2, as stated by the first author & after analysis \\
 33 & 12-16 & procedure & No human labeling of item~29's sample for this version; left to future work & after analysis \\
 34 & 12-18 & added exploratory & Second review: the main result on subsets of the data and by type with intervals; position for control facts; reader answers by label and for dropped facts by type; what the filter-stopped summaries contain; the instruction-only prompt over all facts and rounds; the cost of a compaction on the same 16 sessions; plainer names for terms and research questions & after results \\
+35 & 12-18 & clarification & The authors reviewed all AI reference labels used in the judge check; the agreement figures still use the original AI labels & after analysis \\
 \bottomrule
 \end{tabular}
 \caption{Every entry in the pre-registration's list of deviations and clarifications (all dates in
@@ -257,8 +258,9 @@ the population. The labeling tool hides the model, the prompt and the judge's la
 of the error analysis are not in the sample.
 
 The labels were made by Claude Fable~5.2 (Anthropic) through a browser extension, and the 480
-items were labeled in about seven minutes. The authors reviewed all 480 labels. Its dated version and settings were not recorded, and
-no raw responses were saved. It comes from the same company as one compactor.
+items were labeled in about seven minutes. Its dated version and settings were not recorded, and
+no raw responses were saved. It comes from the same company as one compactor. The authors reviewed
+all 480 labels.
 Table~\ref{tab:fable} gives the results. Fable reads 17 of the judge's 60 B facts and 17 of its 60
 M facts as current. It confirms the judge's Correct, Abstain and Stale answers at 84 to 100\%, but
 only 51\% of its Confabulated answers (22 to 82; six of the 20 it reads as correct). Cohen's
