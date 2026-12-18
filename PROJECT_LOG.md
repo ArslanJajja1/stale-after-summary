@@ -17,7 +17,7 @@ section.
 | 8 | Analysis and statistics | Results; Mitigation; Error Analysis | **Approved 2026-12-15** (tag `step-8-approved`) |
 | 9 | Final writing | Abstract; Conclusion; Limitations; Ethics | **Approved 2026-12-15** (tag `step-9-approved`) |
 | 10 | Release | Reproducibility; README; arXiv | In review (branch `step-10`) |
-| 11 | Journal revision, Phase 1 (venue-neutral) | Whole paper | In review (branch `step-11`) |
+| 11 | Journal revision, Phases 1 and 2 (venue-neutral) | Whole paper | In review (branch `step-11`) |
 
 ## Budget
 
@@ -1313,3 +1313,105 @@ the dated model version, the settings and the raw responses.
   assistant's only memory and the kept value outdated; the stale label is defined as a superseded,
   outdated state; keywords add conversational AI and outdated information (stale information and
   dialogue state tracking removed). Abstract 246 words. No numbers changed; PDFs 32 pages, clean.
+
+## Step 11, Phase 2: second journal-style review and revision (2026-12-18, branch `step-11`)
+
+No API calls, no cost. The researcher asked Claude (Fable 5.2 in Claude Code) to review the paper
+as a senior reviewer of a big journal would: does the paper follow the story its title promises,
+is the English simple, is there any plagiarism, and is the quality good enough. The verdict was
+"major revision", with 52 items in seven groups. The researcher then said "fix all these issues".
+Item-by-item log: `docs/step11_revision_log.md` (Phase 2). The note for the supervisor has an
+update of 18 December: `docs/step11_supervisor_note.md`.
+
+- **What the review checked before judging the text:**
+  - the headline numbers, recomputed from the label files: all match the paper;
+  - all 29 arXiv references: they exist, with the right authors (one title was out of date);
+  - word overlap with the abstracts of the cited papers: no copied text, apart from one phrase
+    that was the title of a cited paper;
+  - numbers taken from other papers, against their full texts or web pages: correct.
+- **New analyses (free, exploratory or descriptive):** `scripts/review2_analyses.py` writes
+  `runs/experiment/analysis/review2.json` and `review2.md` from the saved data. It first
+  reproduces the H1 effect in `results.json`. `results.json` (SHA-256 `22d9affd...`) and
+  `extra.json` (`e4c710be...`) are unchanged. Logged as `PREREGISTRATION.md` item 34 (additions
+  only). Main results:
+  - The gap between revised facts and repeated controls does not depend on our own two prompts or
+    on the failed run: -8.8 points with everything, -9.1 without the ledger and the length-matched
+    control, -8.8 without the filter-stopped summaries, -9.2 without both.
+  - The share of outdated-value errors (7.5% pooled) ranges from 3.4% (explicit wording) to 11.9%
+    (implicit), and from 3.7% to 10.3% across the four core models.
+  - The position effect of H3 is not specific to revised facts: +2.9 points for revised facts,
+    +5.2 for repeated controls, +13.8 for single-mention controls.
+  - The reader abstains on at least 99.2% of dropped facts of every type except exceptions
+    (70.8%).
+  - Claude Haiku 5.5 with the Gemini CLI prompt: of the 284 filter-stopped rounds, 210 kept a
+    short new snapshot, 42 a reply without a snapshot, and 32 nothing.
+  - On the same 16 sessions and with the Codex CLI prompt, a compaction with GPT-6.2 Sol costs 20
+    to 80 times as much as with a core model ($0.227 against $0.003 to $0.011). The paper said
+    "20 to 100" before, which compared 16 sessions with 96.
+- **Paper rewritten in plainer English.** Every section was rewritten with shorter sentences and
+  fewer codes. Measured on the main text: reading ease (Flesch) 48.5 to 56.9; words per sentence
+  20.6 to 15.2; sentences over 35 words 58 to 20; "therefore" 12 to 0; semicolons 95 to 40. The
+  abstract has 250 words.
+- **New title (proposed by the review; the first author still has to confirm it):** *Outdated
+  Facts After Context Compaction: A Controlled Study of User-Revised Information in LLM
+  Assistants.* It replaces the title that the first author chose earlier on 2026-12-18. Updated in
+  the paper, `README.md`, `CITATION.cff` and the supervisor note. To go back, change `\papertitle`
+  in `paper/main.tex` and the title lines in those three files.
+- **Plainer names** (only the names change; Appendix A of the paper maps them to the
+  pre-registration and the data): current rate (C rate), outdated-value errors (supersession
+  errors, S+B+M), outdated value (superseded value), ledger prompt (supersession ledger), fact
+  (slot), additional models and 16-session subset (extension models and sessions). RQ tags:
+  outcomes, factors, readers, prompting.
+- **Claims narrowed to the evidence:** results are stated for fast, low-cost models; the reader
+  result is that of a reader told not to guess, and the paper says that a dropped fact is not
+  shown to be harmless; the 7.5% is called a property of this benchmark; the paper says which
+  supported hypotheses are specific to revised facts (H1, H2) and which are not (H3, H4; H6 and
+  H7 in part); "pre-registered" is explained (own repository, 34 logged items); the abstract, the
+  Limitations and the Conclusion say that no person has checked the judge's labels.
+- **Structure:** the Discussion answers RQ1 to RQ5 one by one; details on position, session
+  length, H7, stability and the length-matched control moved to Appendix E; new table of terms
+  (Table 2), table of names (Table 8), table of dated model versions (Table 12), the main result
+  on subsets (Table 15) and position by group (Table 18).
+- **Figures** (`scripts/make_result_figures.py`, and one drawn in the paper source): new overview
+  of the study (Figure 2), main result with intervals (Figure 3), three rounds redrawn (Figure 4),
+  reader answers by label (Figure 5), gap by model and prompt (Figure 6). One colour language
+  throughout: blue for current or correct, orange for outdated-value errors or wrong answers,
+  teal for dropped or abstains.
+- **Citations:** all 58 entries are cited and every citation has an entry; Woolford's new title;
+  workshop venues and access dates added; the ICLR 2026 venue of Laban et al. and the CompactBench
+  numbers were confirmed on the web on 2026-12-18.
+- **Small corrections:** the cost in the Ethics Statement and in `README.md` is now US$67.85
+  (was $63.07, the total before the two Step 11 checks); 68,666 against 71,702 facts explained;
+  22.7% and 15.8% defined; the prompts table has a column for the difference from the generic
+  prompt and word headers.
+- **Checks:** both PDFs build to 35 pages with no errors, undefined references or overfull lines.
+  The main text ends on page 18, Limitations, Ethics and references on page 22. The anonymous PDF
+  has no names, affiliation, emails, links, DOI or commit hash. 148 tests pass. Every number in
+  the rewritten sections was matched against the earlier text, the tables or the analysis files.
+  The arXiv script builds from the new paper in a scratch copy (35 files, 35 pages); the Step 10
+  package in `release/` was not overwritten.
+- **Reproduction docs:** `README.md` and `docs/DATA_RELEASE.md` now list `review2_analyses.py`,
+  which the table and figure scripts need.
+- A copy of the draft PDFs that were in the folder before this revision is in
+  `runs/paper_drafts/2026-12-18_1259_uncommitted/` (not in git).
+
+Fingerprints (SHA-256): `paper/main.pdf` 386fd55b..., `paper/main_anon.pdf` 26161f63...,
+`PREREGISTRATION.md` cc1c948f..., `review2.json` 0dac583a..., `scripts/review2_analyses.py`
+36bdc55b..., `scripts/make_result_tables.py` 2d80cd6e..., `scripts/make_result_figures.py`
+2633401a....
+
+**Open (needs the authors):**
+- confirm or change the new title;
+- blind labeling by people of the 480-item sample (review A1; the tool and the guide are ready);
+- a similarity scan (Turnitin or iThenticate) through the university;
+- the authors' own wording of the abstract, Introduction, Discussion and Conclusion, and a full
+  read of this version by both authors (the Ethics Statement says they reviewed and approved each
+  section);
+- venue, its template and statements, and its policy on AI use;
+- corresponding author, a university email for the first author, "FOIT" spelled out;
+- optional paid checks, each after a cost estimate and approval: the reader without the "do not
+  guess" instruction and a second reader; a second top-tier model or a model with more reasoning;
+  summaries with a length cap; a small test on conversations written by people;
+- the next Zenodo version should add `extra.json`, `review2.json`, `step11_checks.json`,
+  `runs/step11_sol_generic/`, `runs/experiment/judge_repeat/` and `runs/human_validation/`, and
+  its card (`docs/DATA_RELEASE.md`) needs the new title and the total of $67.85.

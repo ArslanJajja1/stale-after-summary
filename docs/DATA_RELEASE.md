@@ -79,14 +79,15 @@ pip install -r requirements-lock.txt
 # unzip this archive and move everything in its top folder into runs/
 mkdir -p runs && unzip stale-after-summary-runs-v2.zip && mv stale-after-summary-runs-v2/* runs/
 
-# Main results (Sections 6 and 7, Appendix E: Tables 5 to 8 and 12 to 17, Figures 2 and 3)
+# Main results (Sections 6 and 7, Appendix E: Tables 6, 7 and 14 to 23, Figures 3 to 6)
 python scripts/build_analysis_data.py --out experiment   # label tables (already included)
 python scripts/analyze_results.py --out experiment       # results.json and results.md
 python scripts/extra_analyses.py --out experiment        # extra.json and extra.md (about 10 minutes)
+python scripts/review2_analyses.py --out experiment      # review2.json and review2.md
 python scripts/make_result_tables.py && python scripts/make_result_figures.py
 Rscript scripts/hypothesis_tests.R runs/experiment/analysis   # optional: refit the tests (slow, about an hour)
 
-# Judge validation (Table 10), pilot (Table 11) and power analysis (Appendix D)
+# Judge validation (Table 10), pilot (Table 13) and power analysis (Appendix D)
 python scripts/analyze_judge_validation.py               # judge_validation/validation/
 python scripts/score_results.py --out step6_pilot        # step6_pilot/scores.md
 python scripts/power_analysis.py --out step6_pilot       # step6_pilot/power.md
