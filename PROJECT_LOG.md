@@ -1309,3 +1309,7 @@ the dated model version, the settings and the raw responses.
   `CITATION.cff` and the supervisor note. The project name stays Stale After Summary;
   `PREREGISTRATION.md` keeps its working title, and `docs/DATA_RELEASE.md` changes with the next
   Zenodo version. The second author's email was added to the title block.
+- Title terms linked in the text (2026-12-18): the abstract and Introduction now call the summary the
+  assistant's only memory and the kept value outdated; the stale label is defined as a superseded,
+  outdated state; keywords add conversational AI and outdated information (stale information and
+  dialogue state tracking removed). Abstract 246 words. No numbers changed; PDFs 32 pages, clean.
