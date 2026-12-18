@@ -1554,3 +1554,33 @@ These fingerprints replace the ones above for the changed files:
   `bc825d6011824e0eb8d4c6270759b18eb06912fd2a01144fc1b569635d19f376`.
 - SHA-256 of `paper/sections/appendix.tex`:
   `23b084bc4ed9dda7fb0f9a22dfb1a42bcfb36587c1d404886a7c9901d2279e8f`.
+
+### Step 11 follow-up 2: label review logged, both PDFs rebuilt (2026-12-18)
+
+Merged and pushed to `main` at the researcher's request. Edit commit `387465a`, merge commit
+`5b3ba6d676d5c039976f208012a7a9a8e331c57e`.
+PREREGISTRATION item 35 records, as stated by the first author, that the authors reviewed all AI
+reference labels; the paper now counts 35 logged items. The Ethics Statement again says what the AI
+assistants did, including drafting and rewriting the text. `paper/main_anon.pdf` was rebuilt and
+matches `paper/main.pdf`. No data, label, analysis or result changed. 148 tests pass.
+
+These fingerprints replace the ones above for the changed files:
+
+- SHA-256 of `PREREGISTRATION.md`:
+  `517ec30da60ecebeb48d77ce06ced0cb8b49264cfd869e8b59581dc6652e1257`.
+- SHA-256 of `docs/step11_revision_log.md`:
+  `60a6dc5ad59c299baddfae3a36acb672fc16ed63dda1e3cc0973b9e0ec81f062`.
+- SHA-256 of `paper/main.pdf`:
+  `61626790e8841009304ff93077111a7695b65c24cd5c09b6380cb023fd2324ff`.
+- SHA-256 of `paper/main_anon.pdf`:
+  `e61be6600cab00ebde0d33a6b04a53ee2e7b13f4634f049e7babdc79b299679e`.
+- SHA-256 of `paper/sections/abstract.tex`:
+  `25e747e8e992dabedac3c9a3ae2721490b5de9633059b2c82b2e760bca0776e1`.
+- SHA-256 of `paper/sections/setup.tex`:
+  `b4e1259b90aff60de86515c7cc77d7aa4f88fa7cec1bcde4f4d85f67b26e2a1a`.
+- SHA-256 of `paper/sections/limitations.tex`:
+  `636f34b35d286c3048480e4b13881ccb3d02b10b504bce71268656f974aa1045`.
+- SHA-256 of `paper/sections/ethics.tex`:
+  `ed50e5211f482d6ceb348acb1095deb6d12b6c7e9312ffb29d021b3ad9301db3`.
+- SHA-256 of `paper/sections/appendix.tex`:
+  `3e6fa7eefd6d4254256232e424d3c31717196f33b5d90ad6b71db080dc6e2223`.
