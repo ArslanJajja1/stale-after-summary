@@ -1523,3 +1523,34 @@ log-only commit right after the merge), from GitHub.
 **Next:** the open items in the list above. Before a submission the release tasks of Step 10
 also have to be done again for this version: a new Zenodo version, the GitHub release and the
 arXiv package.
+
+### Step 11 follow-up: label-check and AI-use wording (2026-12-18)
+
+Merged and pushed to `main` at the researcher's request ("please merge and push to main").
+Edit commit `b743827`, merge commit `a845bd09e991f23bdb2ca978279d3d512e99a2e3`.
+Only the paper text changed; no data, label, analysis or number changed. The text now says that
+the authors reviewed all AI-generated reference labels, where the version above said that no
+person had checked the labels. The paragraph on the use of AI assistants in the Ethics Statement
+was rewritten and shortened. `paper/main_anon.pdf` was not rebuilt and still holds the earlier
+text. 148 tests pass on these files.
+
+These fingerprints replace the ones above for the changed files:
+
+- SHA-256 of `paper/main.pdf`:
+  `98b18cec35a94eb0c60cc99929fa8e098cf01656213d2dd34dbf3229c7a8e4f1`.
+- SHA-256 of `paper/sections/abstract.tex`:
+  `62baa1449edea2044bcfe7b831c06ed43f5296b30da9648e500be97d852a94f7`.
+- SHA-256 of `paper/sections/introduction.tex`:
+  `83c8b2d596b0195a2a1ed57018aa359b522976594dbfed72dca1de4770801c1f`.
+- SHA-256 of `paper/sections/related_work.tex`:
+  `b6515561756423d7779689742786d4b546531e2fdcd54c3055fa742329cf644f`.
+- SHA-256 of `paper/sections/setup.tex`:
+  `3e508d1e9d2d23be667d8ad762b32fde8e49e7829399ebf20b28893e0d9c97fa`.
+- SHA-256 of `paper/sections/conclusion.tex`:
+  `d19bd151179145982a7711cbde0956216df8a0dc91dcbe9f08d873d68e646020`.
+- SHA-256 of `paper/sections/limitations.tex`:
+  `02114212b32ebd2f96422a52a20cb31d655bec7728d8297f1257562424796ba8`.
+- SHA-256 of `paper/sections/ethics.tex`:
+  `bc825d6011824e0eb8d4c6270759b18eb06912fd2a01144fc1b569635d19f376`.
+- SHA-256 of `paper/sections/appendix.tex`:
+  `23b084bc4ed9dda7fb0f9a22dfb1a42bcfb36587c1d404886a7c9901d2279e8f`.
