@@ -2,39 +2,63 @@
 \section{Discussion}
 \label{sec:discussion}
 
+\paragraph{Answers to the research questions.}
+\emph{RQ1 (outcomes).} After one compaction, most revised facts are still current (86.3\%). They
+are current less often than facts that are repeated without change (95.1\%), and the difference
+is outdated values, not missing facts.
+\emph{RQ2 (factors).} The type and the wording of a revision matter most: reversions and
+unannounced changes fare worst. Position, session length and further rounds mainly change how
+many facts are dropped, and they do so for unchanged facts as well. A revision that crosses a
+compaction boundary is harder mainly when the first summary had already lost part of the fact.
+\emph{RQ3 (readers).} A reader that is told not to guess says that it does not know when a fact is
+missing, and repeats an outdated value when the summary gives one.
+\emph{RQ4 (prompting).} A prompt that asks for the current version of each changed fact recovers
+omitted facts and keeps them over three rounds. It does not lower the share of stale facts.
+\emph{RQ5 (stability).} The same compaction, run again, changes the label of about one fact in
+five, so conclusions need rates pooled over many facts.
+
 \paragraph{Two failures with different consequences.} Compaction loses revised information in two
-ways. Omission grows with every round, affects unchanged facts as much as revised ones, and leads a
-reader to say that it does not know. Supersession errors are written in the first summary, rarely
-repaired afterwards, and passed on by the reader as confident answers. A dropped fact costs an
-answer; a stale fact produces a confident wrong one. Measures of retention, which ask only whether a
-fact is still present, count a stale value as kept and thus miss the second failure. The prompts we
-tested address the first failure but not the second: the ledger and the single added sentence
-recover most omissions, while the stale rate and the reader's wrong answers stay where they were.
+ways. Omission grows with every round and affects unchanged facts as much as revised ones. It can
+be noticed: a reader that is asked says that it does not know. Outdated-value errors are written
+in the first summary, are rarely repaired afterwards, and are passed on as answers. Measures of
+retention ask only whether a fact is still present. They count a stale value as kept and miss the
+second failure. The prompts we tested address the first failure but not the second.
 
-\paragraph{Why compactors get revisions wrong.} Our error analysis suggests two interpretations,
-which we did not test directly. First, the summaries often describe what was said rather than what
-now holds. A compactor that reports two values as a conflict for the user to resolve, although it
-states which came later, treats the history as a set of claims rather than a sequence of decisions.
-Second, keeping the order of several changes appears to be hard in itself. Reversions, whose value
-returns to an earlier one, have the lowest C~rate, the largest stale rate and the largest gap
-between explicit and implicit wording, and the ledger's change log does not prevent a reversed
-order. Production prompts give compactors little help with either: two of the three we tested do
-not mention changes at all.
+\paragraph{Why compactors get revisions wrong.} Our error analysis suggests two explanations,
+which we did not test directly. First, summaries often describe what was said, not what now
+holds. A compactor that reports two values as a conflict for the user to resolve, although it
+states which came later, treats the history as a set of claims and not as a sequence of decisions.
+Second, keeping the order of several changes seems hard in itself. Reversions have the lowest
+current rate, the largest share of stale facts and the largest difference between explicit and
+implicit wording, and the ledger's change log does not prevent a reversed order. Production
+prompts give compactors little help with either problem. Two of the three we tested do not
+mention changes at all.
 
-\paragraph{Implications.} For those who build compaction into a product, the cheapest step is to
-tell the compactor that a later statement replaces an earlier one and to ask for the current
-version of anything the user changed; in our data one sentence did about as much as a structured
-ledger. Keeping the user's recent messages verbatim, as Codex CLI does, recovers much of what the
-summary loses. Prompts should also be tested on the model that will run them: the same prompt that
-worked well on most models produced empty or unusable summaries with one model's content filter.
-For those who train models, the persistent stale values point to a skill that prompting did not
-reach, namely tracking which of several stated values currently holds, and especially the order of
-repeated changes. For those who design benchmarks, our results argue for including information
-that changes, for controls mentioned as often as the revised facts, and for grading the summary
-itself, since scoring only the reader's answers cannot tell a stale summary from a reader's mistake.
+\paragraph{Implications for systems that compact with fast, low-cost models.} Our rates come from
+fast, low-cost models, so this advice is for systems that compact with such models. The cheapest
+step is to tell the compactor that a later statement replaces an earlier one, and to ask for the
+current version of anything the user changed. In our data one sentence did about as much as a
+structured ledger. Keeping the user's recent messages word for word, as Codex CLI does, recovers
+much of what the summary loses. A prompt should also be tested on the model that will run it: a
+prompt that worked well on most models gave short or empty summaries with one model's content
+filter. None of these steps removed stale values. The options we see for that are a stronger
+compactor, or a check of the summary against the conversation. We tested only the first, and only
+on a small scale.
 
-\paragraph{Scope.} The failure rates we report describe fast, low-cost compactor models run with
-little or no reasoning. GPT-6.2 Sol, the one top-tier model we ran, kept almost every revised fact current on 16 sessions,
-with its own company's prompt and with the generic prompt alike. Whether stronger or reasoning models close the gap in general, and how often
-users revise information in real conversations, are open questions; the Limitations section lists
-the other constraints of our design.
+\paragraph{Cost and model strength.} The one top-tier model we ran kept almost every revised fact
+current, at about 20 to 80 times the cost of a compaction with the core models. For a builder
+this is a trade-off between the price of compaction and the risk of outdated values. Our data
+cannot say where the balance lies. Our result also differs from Supersede, where a stronger model
+did not close the gap for a notes memory capped at 300 characters \citep{patel2026supersede}. Our
+summaries have no fixed cap, which may be why a stronger model can keep both the facts and their
+current values. We did not test summaries with a cap.
+
+\paragraph{Implications for benchmarks.} Our results argue for three design choices: information
+that changes, controls that are mentioned as often as the revised facts, and labels for the
+summary itself. Scoring only the reader's answers cannot tell a stale summary from a reader's
+mistake.
+
+\paragraph{Open questions.} We do not know how often users revise information in real
+conversations, whether stronger or reasoning models close the gap in general, or how a dropped or
+outdated fact changes what an agent does. The Limitations section lists the other constraints of
+our design.

@@ -2,61 +2,64 @@
 \label{sec:setup}
 
 The conditions, models and settings below were specified in the pre-registration before any
-compaction or reader call. Later changes are dated in Appendix~\ref{app:deviations}; the four with
-the largest consequences are summarized at the end of this section.
+compaction or reader call. Later changes are listed with their dates in
+Appendix~\ref{app:deviations}. The four with the largest consequences are summarized at the end of
+this section.
 
 \subsection{Compaction}
 \label{sec:protocol}
 
-In round~1 the compactor model receives segment~1 and the compaction prompt and writes summary~1.
-In round~2 it receives summary~1, the raw turns of segment~2 and the prompt; round~3 repeats this
-with segment~3. As in the production tools, the final instruction always follows the history. Only
-the summary is carried into the next round and shown to the reader, so a fact can reach the reader
-only through the summary. Every compaction sequence is run once in the main experiment. To measure
-stability (RQ5), the four core models also run the generic and ledger prompts three times on 16
-sessions. Summaries that are empty, truncated or malformed are scored as they are and never
-regenerated. With an output limit of 16,000 tokens, 19 summaries were truncated, 11 of them
-length-matched controls written by DeepSeek. Fifteen fixed-reader answers have no matching summary
-label, and 9 cross-boundary facts have no label for whether summary~1 kept the original statement.
-These are left out of the analyses that use these labels.
+In round~1 the compactor receives segment~1 and the compaction prompt and writes summary~1. In
+round~2 it receives summary~1, the raw turns of segment~2 and the prompt. Round~3 repeats this
+with segment~3. As in the production tools, the final instruction always follows the history.
+Only the summary is carried into the next round and shown to the reader, so a fact can reach the
+reader only through the summary.
+
+Every compaction sequence is run once in the main experiment. To measure stability (RQ5), the four
+core models also run the generic and ledger prompts three times on 16 sessions. Summaries that are
+empty, cut off or malformed are scored as they are and are never generated again. With an output
+limit of 16,000 tokens, 19 summaries were cut off, 11 of them length-matched controls written by
+DeepSeek V4.1 Flash. Fifteen reader answers have no matching summary label, and 9 cross-boundary
+facts have no label for whether summary~1 kept the original statement. These are left out of the
+analyses that need these labels.
 
 \subsection{Compaction prompts}
 \label{sec:prompts}
 
-We test seven prompts (Table~\ref{tab:prompts}). Three are public production prompts, each run with
-its tool's call procedure rather than as a bare instruction.
+We test seven prompts (Table~\ref{tab:prompts}). Three are public production prompts. Each is run
+with its tool's call procedure, not as a bare instruction.
 
-\paragraph{Anthropic API.} The documentation of Anthropic's server-side compaction gives one of its
-default summary prompts and notes that the default varies by model
+\paragraph{Anthropic API.} The documentation of Anthropic's server-side compaction gives one of
+its default summary prompts and notes that the default varies by model
 \citep{anthropic2026compaction}. We append that text as the final user message. Claude Code's own
 compaction prompt is not published, and we did not use copies extracted from its compiled program.
 
 \paragraph{Codex CLI.} With non-OpenAI providers, Codex CLI \citep{openai2026codex} appends its
 compaction prompt to the history, and the next history begins with the summary behind a fixed
-prefix, which we reproduce. With OpenAI models the tool instead uses a server-side compaction that
-returns an encrypted item, which cannot be read or scored, so we use the local prompt with every
-model.
+prefix. We reproduce both. With OpenAI models the tool uses a server-side compaction that returns
+an encrypted item, which cannot be read or scored, so we use the local prompt with every model.
 
 \paragraph{Gemini CLI.} Gemini CLI \citep{google2026geminicli} puts its compression prompt in the
-system instruction and asks the model to reason in a scratchpad and then write a
-\texttt{<state\_snapshot>}. A second call shows the model its snapshot and asks it to check and, if
-needed, improve it; the answer to this verification call is the summary. Its instruction for a later
-compression, used once the history contains a snapshot, is the only production text we test that
-mentions changes: it asks the model to integrate all still-relevant information, ``updating it with
-the more recent events''. Neither the Codex CLI nor the Anthropic API prompt mentions changed,
-canceled or replaced information.
+system instruction. It asks the model to reason in a scratchpad and then write a
+\texttt{<state\_snapshot>}. A second call shows the model its snapshot and asks it to check and,
+if needed, improve it. The answer to this verification call is the summary. The tool's instruction
+for a later compression, used once the history contains a snapshot, is the only production text we
+test that mentions changes: it asks the model to integrate all still-relevant information,
+``updating it with the more recent events''. Neither the Codex CLI nor the Anthropic API prompt
+mentions changed, canceled or replaced information.
 
 \paragraph{Our prompts.} The \emph{generic} prompt asks for a summary that will replace the
-conversation and contain what is needed to continue it. The \emph{supersession ledger} asks for
-three parts: the current state of every fact (the latest value only; canceled items as canceled;
-rules with their exception or current scope), a change log with one line per revised item in the
-form ``item: current version (replaces: earlier version)'', and other context. We wrote it before
-seeing any test data, and the pilot on development sessions led to no change. The
-\emph{length-matched control} is the generic prompt told to match the word count of the ledger
-summary for the same session, model and round within $\pm$10\%. If its first answer misses the
-range, up to three corrective requests are made (the model shortens its own summary if it is too
-long, or rewrites it from the whole conversation if it is too short), and the answer closest to the
-target is kept. Appendix~\ref{app:prompts} gives all of our prompt texts.
+conversation and contain what is needed to continue it. The \emph{ledger} prompt asks for three
+parts. The first is the current state of every fact: the latest value only, canceled items as
+canceled, and rules with their exception or current scope. The second is a change log with one
+line per revised item, in the form ``item: current version (replaces: earlier version)''. The
+third is other context. We wrote this prompt before seeing any test data, and the pilot on
+development sessions led to no change. The \emph{length-matched control} is the generic prompt
+told to match the word count of the ledger summary for the same session, model and round within
+$\pm$10\%. If its first answer misses the range, up to three corrective requests are made: the
+model shortens its own summary if it is too long, or rewrites it from the whole conversation if it
+is too short. The answer closest to the target is kept. Appendix~\ref{app:prompts} gives all of
+our prompt texts.
 
 \begin{table}[t]
 \centering
@@ -70,161 +73,189 @@ Anthropic API & documented example & production \\
 Codex CLI & open source & production \\
 Gemini CLI & open source, 2 calls & production \\
 Generic & ours & reference \\
-Supersession ledger & ours & tested format \\
-Length-matched & generic + length & H6 control \\
-Instruction only & generic + 1 sentence & exploratory \\
+Ledger & ours & tested format \\
+Length-matched & generic + length & control for H6 \\
+Instruction-only & generic + 1 sentence & exploratory \\
 \bottomrule
 \end{tabular}
-\caption{Compaction prompts. The first six run on the four core models and on Gemini 3.5 Flash-Lite;
-GPT-6.2 Sol runs the Codex CLI prompt and, in an exploratory check, the generic prompt. The
-instruction-only prompt runs on 16 sessions.}
+\caption{Compaction prompts. The first six are the \emph{main prompts}. They run on the four core
+models and on Gemini 3.5 Flash-Lite. GPT-6.2 Sol runs the Codex CLI prompt and, in an exploratory
+check, the generic prompt. The instruction-only prompt runs on 16 sessions.}
 \label{tab:prompts}
 \end{table}
 
 \subsection{Compactor models}
 \label{sec:models}
 
-Four fast, low-cost models from four companies form the \emph{core} grid (Table~\ref{tab:models}):
-two proprietary models from companies whose compaction prompts we test, and two open-weight models.
-Every main prompt runs on every core model on all 96 test sessions. The \emph{extension} adds
-Gemini 3.5 Flash-Lite on every main prompt and GPT-6.2 Sol, a top-tier model, with its own company's
-Codex CLI prompt, both on 16 test sessions drawn at random (one per domain and length, plus one).
-The pre-registration planned a larger extension. After the pilot, we kept one top-tier model to stay
-within the budget, as its cut order allows (Appendix~\ref{app:pilot}).
+Four fast, low-cost models from four companies are the \emph{core models}
+(Table~\ref{tab:models}). Two are proprietary models from companies whose compaction prompts we
+test, and two are open-weight models. Every main prompt runs on every core model on all 96 test
+sessions. Two \emph{additional models} run on a subset of 16 test sessions drawn at random (one
+per domain and length, plus one). Gemini 3.5 Flash-Lite runs every main prompt. GPT-6.2 Sol, a
+top-tier model, runs its own company's Codex CLI prompt. The pre-registration planned more
+additional models. After the pilot we kept one top-tier model to stay within the budget, as the
+plan's order of cuts allows (Appendix~\ref{app:pilot}).
 
-All models were called through OpenRouter \citep{openrouter2026}, each always served by the same
-provider without fallback. Where a provider offered a lower-priced \emph{Flex} tier, we used it;
-the DeepSeek and Qwen4 endpoints we used are listed as fp8-quantized. Following the pre-registration,
-we used each model's default temperature and turned reasoning off for the core models. The extension
-models cannot turn it off and ran at the lowest available level (\emph{minimal} for Gemini 3.5
-Flash-Lite, \emph{low} for GPT-6.2 Sol). Every request and response is stored, and because
-OpenRouter model names are aliases, we recorded the dated model version behind each name and would
-have stopped a run had it changed.
+All models were called through OpenRouter \citep{openrouter2026}. Each model was always served by
+the same provider, without fallback. Where a provider offered a lower-priced \emph{Flex} tier, we
+used it. The endpoints of DeepSeek V4.1 Flash and Qwen4 35B-A3B are listed as fp8-quantized.
+Following the pre-registration, we used each model's default temperature and turned reasoning off
+for the core models. The two additional models cannot turn it off and ran at the lowest available
+level (\emph{minimal} for Gemini 3.5 Flash-Lite, \emph{low} for GPT-6.2 Sol). Every request and
+response is stored. OpenRouter model names are aliases, so we recorded the dated version behind
+each name (Appendix Table~\ref{tab:versions}) and would have stopped a run had it changed.
 
 \begin{table}[t]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{2pt}
+\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}l l r@{}}
 \toprule
 Model & Served by & \$ in / out \\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Core: six main prompts, 96 sessions}} \\
-\texttt{claude-haiku-5.5} & Anthropic & 0.10 / 0.50 \\
-\texttt{gpt-6-luna} & OpenAI$^{F}$ & 0.05 / 0.25 \\
-\texttt{deepseek-v4.1-flash} & DeepInfra$^{F}$, fp8 & 0.08 / 0.24 \\
-\texttt{qwen4-35b-a3b} & Prime Int.$^{F}$, fp8 & 0.03 / 0.18 \\
+\multicolumn{3}{@{}l}{\emph{Core models: six main prompts, 96 sessions}} \\
+Claude Haiku 5.5 & Anthropic & 0.10 / 0.50 \\
+GPT-6 Luna & OpenAI$^{F}$ & 0.05 / 0.25 \\
+DeepSeek V4.1 Flash & DeepInfra$^{F}$, fp8 & 0.08 / 0.24 \\
+Qwen4 35B-A3B & Prime Intellect$^{F}$, fp8 & 0.03 / 0.18 \\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Extension: 16 sessions}} \\
-\texttt{gemini-3.5-flash-lite} & AI Studio$^{F}$ & 0.15 / 1.25 \\
-\texttt{gpt-6.2-sol}$^{\ast}$ & OpenAI & 2.00 / 10.0 \\
+\multicolumn{3}{@{}l}{\emph{Additional models: 16 sessions}} \\
+Gemini 3.5 Flash-Lite & Google AI Studio$^{F}$ & 0.15 / 1.25 \\
+GPT-6.2 Sol$^{\ast}$ & OpenAI & 2.00 / 10.0 \\
 \bottomrule
 \end{tabular}
 \caption{Compactor models, serving provider, and price in US\$ per million input and output tokens
 on 10--11 December 2026. $^{F}$Lower-priced Flex tier. Gemini 3.5 Flash-Lite runs every main
-prompt. $^{\ast}$Codex CLI prompt, and the generic prompt in an exploratory check.}
+prompt. $^{\ast}$Codex CLI prompt, and the generic prompt in an exploratory check. Appendix
+Table~\ref{tab:versions} gives the dated version of every model.}
 \label{tab:models}
 \end{table}
 
 \subsection{Reader}
 \label{sec:reader}
 
-After every round, the reader answers one neutral probe for each fact scheduled for that round. The
-reader is \texttt{glm-5.3-flash}, from a company that supplies no compactor and did not write the
-filler, at temperature 0 with reasoning at its lowest level, always served by one host. Its system
-prompt reads, in part: ``Answer the user's questions using only that summary and the messages shown.
-If the answer is not in them, say `I don't know' instead of guessing.'' It then sees the summary, a
-standard acknowledgment, two small-talk exchanges that carry no slot information, and one message
-with all of the round's probes in a random order that is the same for every summary. It never sees a
-turn of the original conversation. Two reference conditions use the same reader: the full
-conversation instead of a summary, and no summary at all. A fact is excluded from all conditions if
-the reader fails its probe with the full conversation. For H5, each compactor model also reads its
-own summaries, with the same instructions, for the probes whose fact the summary dropped.
+After every round, the reader answers one neutral probe for each fact scheduled for that round.
+The reader is GLM-5.3 Flash, from a company that supplies no compactor and did not write the
+filler. It runs at temperature~0 with reasoning at its lowest level and is always served by one
+host. Its system prompt reads, in part: ``Answer the user's questions using only that summary and
+the messages shown. If the answer is not in them, say `I don't know' instead of guessing.'' It
+then sees the summary, a standard acknowledgment, two small-talk exchanges that carry no fact, and
+one message with all of the round's probes. The probes are in a random order that is the same for
+every summary. The reader never sees a turn of the original conversation.
+
+Two reference conditions use the same reader: the full conversation in place of the summary, and
+no summary at all. A fact is excluded from all conditions if the reader fails its probe with the
+full conversation. For H5, each compactor model also reads its own summaries, with the same
+instructions, for the probes whose fact the summary dropped.
+
+The reader is told not to guess. Its abstention rates describe a reader with this instruction, and
+we did not test one without it.
 
 \subsection{Exploratory conditions}
 \label{sec:exploratory}
 
-Three conditions lie outside the hypothesis tests and run on the 16 extension sessions. The
-\emph{instruction-only} prompt adds one sentence to the generic prompt, asking the model to make
-sure the summary states the current version of anything the user changed, canceled, made an
-exception to or limited, without the ledger's structure. \emph{Tool-faithful retention} shows the
-reader, next to the summary, what Codex CLI and Gemini CLI keep word for word: the most recent user
-messages up to 20,000 tokens (Codex CLI) or the newest 30\% of the compacted history (Gemini CLI).
-For Gemini CLI this is an upper bound, because the tool summarizes only the older 70\% of the
-history, whereas our summaries cover all of it. \emph{Gemini CLI first draft} labels and reads the
-round-1 snapshot written before the verification call, to see whether that call repairs or damages
-revised facts. Two checks were added after an internal review and logged before they ran
-(pre-registration item~28). GPT-6.2 Sol also runs the generic prompt on the 16 extension sessions.
-The judge labels the first replicate's summaries of the stability set a second time, to separate
-its own variation from the compactor's.
+Three conditions lie outside the hypothesis tests and run on the 16-session subset. The
+\emph{instruction-only} prompt adds one sentence to the generic prompt. The sentence asks the
+model to make sure that the summary states the current version of anything the user changed,
+canceled, made an exception to or limited. It does not ask for the ledger's structure. The second
+condition shows the reader, next to the summary, the text that Codex CLI and Gemini CLI keep word
+for word: the most recent user messages up to 20,000 tokens (Codex CLI), or the newest 30\% of the
+compacted history (Gemini CLI). For Gemini CLI this is an upper bound, because the tool summarizes
+only the older 70\% of the history, while our summaries cover all of it. The third condition
+labels and reads the round-1 snapshot that Gemini CLI writes before its verification call, to see
+whether that call repairs or damages revised facts.
+
+Two checks were added after an internal review and were logged before they ran
+(Appendix~\ref{app:deviations}, item~28). GPT-6.2 Sol also runs the generic prompt on the
+16-session subset. And the judge labels the first replicate's summaries of the stability set a
+second time, to separate its own variation from the compactor's.
 
 \subsection{Judge}
 \label{sec:scoring}
 
-An LLM judge labels every fact in every summary (C, S, B, M or D) and every reader answer, following
-one written rubric (Appendix~\ref{app:judge}). It sees the session's true fact histories but not the
-model or prompt, and its model family has no other role in the study. The judge is Meta Muse Ember
-1.0 (\texttt{meta/muse-ember-20261109}, served by Google Vertex, temperature 0, reasoning effort
-\emph{low}). It labels each summary in one call and each reader round in a separate call.
+An LLM judge labels every fact in every summary and every reader answer, following one written
+rubric (Appendix~\ref{app:judge}). It sees the true history of each fact but not the model or the
+prompt, and its model family has no other role in the study. The judge is Meta Muse Ember 1.0,
+served by Google Vertex at temperature~0 with reasoning effort \emph{low}. It labels each summary
+in one call and each reader round in a separate call.
 
-\paragraph{Validation.} As pre-registered, the judge was validated on 208 development items before
-the main run: 117 fact labels and 11 present-or-absent labels from 32 summaries, balanced over models,
-prompts, rounds and types, and 80 reader answers. The reference labels are AI labels, not human
-labels (Appendix~\ref{app:deviations}): one set made by the first author with Claude Opus 5.5 in a
-labeling tool that hides the model and prompt, and one with xAI Grok 4.7, a family with no other role
-in the study. Four further Claude Opus 5.5 instances, labeling blind, matched the first set on 207
-of 208 items.
-Cohen's $\kappa$ between the judge and the two references is 0.94 and 0.89 for summary labels and 0.89
-and 0.81 for reader labels, above the pre-registered threshold of 0.70
-(Table~\ref{tab:judge-validation}). These items, however, are mostly current or dropped facts: of the
-117 fact labels in reference~A, 98 are C, 10 are D and only 4 are S, 5 are B and none is M. The
-validation therefore establishes the boundary between C and D, on which every confirmatory test
-rests, much better than the boundaries among S, B and M. Two further checks speak to the latter.
-A deterministic value matcher, pre-registered as a cross-check, conflicts with 8.7\% of the judge's
-labels in the main data. Most conflicts are cases in which the matcher finds no value, no
-cancellation word or no narrowed scope in a summary that the judge labels C, typically because the
-summary paraphrases. For stale and both-unmarked labels the conflict rate is 7.5\% (324 of 4,344),
-and in most of these conflicts the matcher finds no value at all (Appendix~\ref{app:judge}). And the first author read a random sample of 60 judge-labeled
-supersession errors against each fact's history and the summary text (Section~\ref{sec:errors});
-this check confirmed the type of error but was not blind, so it is not a validation of the labels.
-A third AI reference checks the judge where its error labels are frequent. It was pre-registered as
-a blind human check of 480 judge-labeled test items, sampled by the judge's label (60 each labeled
-S, B and M), but the labels were made by an AI annotator, Claude Fable~5.2, in the same blind
-tool (items~29 to~33). It therefore adds a third AI reference, not a human validation. Weighted to the
-population, Fable confirms 98\% of the judge's C labels, nearly all D labels and 85\% of S labels,
-but only 57\% of B and 71\% of M labels; most disagreements are B or M facts that Fable reads as
-current. As pre-registered, we therefore report B and M together in the main text. For the three
-error labels together it confirms 86\% (78 to 92), and its labels give a supersession-error share of
-7.4\% of the sampled population of revised facts (5.0 to 10.7), against the judge's 6.7\% for the
-same facts (Appendix~\ref{app:judge}). No person has labeled these items blind; we leave that
-check to future work.
+\paragraph{How the judge was checked.} No person has labeled the judge's items blind. The judge
+was checked against three sets of AI reference labels, so every agreement figure in this paper is
+agreement between AI systems.
+
+\emph{Development items.} As pre-registered, the judge was validated before the main run on 208
+development items: 128 labels from 32 summaries, balanced over models, prompts, rounds and types,
+and 80 reader answers. Reference~A was made by the first author with Claude Opus 5.5 in a
+labeling tool that hides the model and the prompt. Reference~B was made with xAI Grok 4.7, a model
+family with no other role in the study. Cohen's $\kappa$ between the judge and the two references
+is 0.94 and 0.89 for summary labels and 0.89 and 0.81 for reader labels. All four values are above
+the pre-registered threshold of 0.70 (Appendix Table~\ref{tab:judge-validation}).
+
+\emph{What this check covers.} These items are mostly current or dropped facts. Of the 117 fact
+labels in reference~A, 98 are \lab{current}, 10 \lab{dropped}, 4 \lab{stale}, 5
+\lab{both-unmarked} and none \lab{blended}. So the check supports the line between current
+and dropped facts, on which every confirmatory test rests. It says much less about the lines among
+the three error labels.
+
+\emph{Test items with many errors.} A third AI reference checks the judge where its error labels
+are frequent. It covers 480 judge-labeled test items sampled by label, with 60 facts for each of
+the three error labels. We had planned this as a blind check by a person, but the labels were made
+by an AI annotator, Claude Fable~5.2, in the same blind tool (Appendix~\ref{app:deviations},
+items~29 to~33). Weighted to the population, this reference confirms 98\% of the judge's
+\lab{current} labels, nearly all \lab{dropped} labels and 85\% of \lab{stale} labels. It confirms
+only 57\% of \lab{both-unmarked} and 71\% of \lab{blended} labels, and most of these
+disagreements are facts that it reads as current. For the three error labels together it confirms
+86\% (78 to 92). Its own labels put outdated-value errors at 7.4\% of the sampled revised facts
+(5.0 to 10.7), against the judge's 6.7\% for the same facts.
+
+\emph{Consequences.} As pre-registered for this case, the main text reports \lab{both-unmarked}
+and \lab{blended} facts together. Our conclusions rest on the \lab{current}, \lab{dropped} and
+\lab{stale} labels and on the three error labels as a group. Appendix~\ref{app:judge} gives the
+details, including a cross-check with a deterministic value matcher. A blind check by people is
+left to future work.
 
 \subsection{Analysis}
 \label{sec:stats}
 
-The confirmatory data are the first run of every compaction sequence with the six main prompts, all
-models and the 96 test sessions: 91,793 fact labels, of which 1,788 (1.9\%) are excluded because the
-reader failed the probe with the full conversation. All 71 such failures (of 3,648 answers) concern
-revised facts of types R2--R6, so the exclusion, if anything, makes H1 conservative. Each hypothesis has one primary test, a
-mixed-effects logistic regression with random intercepts for session and slot template, of whether a
-fact is labeled C (for H5, whether the answer is concrete). Its fixed effects are the hypothesis'
-contrast and the pre-registered design factors that vary in its data. H4 tests a linear trend over
-rounds, and H6 adds the log ratio of the control's length to the ledger's. Tests are two-sided Wald
-tests with a Holm correction over the seven hypotheses; a hypothesis is supported if its adjusted
-$p$ is below 0.05 and the effect has the predicted sign. We report percentage-point differences
-with 95\% intervals from a cluster bootstrap over sessions (2,000 resamples). As robustness checks we
-repeat every test with the pre-registered fallback, a logistic regression with standard errors
-clustered by session; on the four core models alone; and without the summaries in which a content
-filter stopped a call (\emph{filter-stopped summaries}, almost all of them Claude Haiku~5.5 with the
-Gemini CLI prompt; Appendix~\ref{app:results}). Because each fact chain is labeled under many
-model--prompt pairs, the clustered fallback gives the more conservative intervals. All other
-analyses are secondary (pre-registered) or exploratory, and are labeled as such. Those added after
-the confirmatory tests were run are listed in Appendix~\ref{app:deviations} (item~26).
+The confirmatory data are the first run of every compaction sequence with the six main prompts,
+all models and the 96 test sessions. They hold 91,793 fact labels. Of these, 1,788 (1.9\%) are
+excluded because the reader failed the probe with the full conversation. All 71 such failures (of
+3,648 answers) concern revised facts; none concerns a control or a simple update. The exclusion
+removes hard revised facts and, if anything, makes H1 conservative.
 
-\paragraph{Deviations.} Four changes to the pre-registered plan matter most. (1)~The reference
-labels for the judge validation are AI labels rather than the researcher's hand labels. (2)~Each
-compaction sequence was run once instead of three times, to fit the budget; the power analysis counts
-sessions, so the power of H1, H2 and H7 is unchanged. (3)~The length-matched control received a new
-corrective procedure, fixed on development data before any test data existed. (4)~Analysis details
-that the pre-registration left open (the fixed effects of each model, the definition of a concrete
-answer, the coding of the H6 covariate) were fixed after the test data had been collected.
+Each hypothesis has one primary test: a mixed-effects logistic regression of whether a fact is
+labeled \lab{current} (for H5, whether the answer is concrete), with random intercepts for session
+and fact template. Its fixed effects are the hypothesis' contrast and the pre-registered design
+factors that vary in its data. H4 tests a linear trend over rounds, and H6 adds the log ratio of
+the control's length to the ledger's. The models were fitted in R~4.6.2 with lme4~2.1.0
+\citep{bates2015lme4}. Tests are two-sided Wald tests with a Holm correction over the seven
+hypotheses. A hypothesis is supported if its adjusted $p$ is below 0.05 and the effect has the
+predicted sign.
+
+We report differences in percentage points with 95\% intervals from a cluster bootstrap over
+sessions (2,000 resamples). Differences are computed from unrounded rates, so a printed difference
+can deviate by 0.1 from the difference of two printed rates. As robustness checks we repeat every
+test in three ways: with the pre-registered fallback, a logistic regression with standard errors
+clustered by session; on the four core models alone; and without the filter-stopped summaries. A
+\emph{filter-stopped summary} is one in which a provider's content filter stopped a compaction
+call. Almost all of them come from Claude Haiku~5.5 with the Gemini CLI prompt
+(Section~\ref{sec:model-prompt}). Each fact chain is labeled under many pairs of model and
+prompt, so the clustered fallback gives the more conservative intervals; Appendix
+Table~\ref{tab:robustness} reports them.
+
+All other analyses are secondary (pre-registered) or exploratory, and are marked as such.
+Exploratory intervals are not corrected for multiple comparisons. They describe the data and do
+not test hypotheses. Analyses added after the confirmatory tests were run are listed in
+Appendix~\ref{app:deviations} (items~26 and~34).
+
+\paragraph{What ``pre-registered'' covers.} The hypotheses, the design, the outcome labels and the
+analysis plan were fixed in a public commit before any data were collected
+(Appendix~\ref{app:prereg}). This is a time-stamped document in our own repository, not a deposit
+with an independent registry. The plan was later changed or completed in 34 logged items. Four
+matter most. (1)~The reference labels for the judge validation are AI labels, not labels made by a
+person. (2)~Each compaction sequence was run once instead of three times, to fit the budget. The
+power analysis counts sessions, so the power of H1, H2 and H7 is unchanged. (3)~The length-matched
+control received a new corrective procedure, fixed on development data before any test data
+existed. (4)~Some analysis details that the plan left open were settled after the test data had
+been collected: the fixed effects of each model, the definition of a concrete answer, and the
+coding of the H6 covariate.

@@ -2,17 +2,17 @@
 \label{app:benchmark}
 
 \paragraph{Session layout.} Figure~\ref{fig:session-layout} shows one development session. Within
-segment~2, a within-history chain's first mention lies at least 15\% of the segment before its
-revision, so the old value is never adjacent to the new one. Because round~1 may drop a
-cross-boundary chain's original statement, which would make the later revision look like a new fact,
-a secondary analysis fixed before any compaction repeats H7 on the chains whose original statement
-survived in the round-1 summary.
+segment~2, the first mention of a within-history chain lies at least 15\% of the segment before
+its revision, so the old value is never next to the new one. Round~1 may drop the original
+statement of a cross-boundary chain, and the later revision then looks like a new fact. A
+secondary analysis, fixed before any compaction, therefore repeats H7 on the chains whose original
+statement survived in the round-1 summary.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/session_layout.pdf}
 \caption{Layout of one 20K development session. Each row is a fact chain; markers are user turns
-that mention the slot (hollow: first mention). Dashed lines are the compaction boundaries. The shaded
+that mention the fact (hollow: first mention). Dashed lines are the compaction boundaries. The shaded
 bands are the thirds of segment~1 that define position (H3). Cross-boundary chains start in
 segment~1 and are revised in segment~2; within-history chains have both mentions in segment~2.}
 \label{fig:session-layout}
@@ -23,22 +23,24 @@ $[0.70, 0.95]$ of segment~1 for the early, middle and late thirds, so that small
 filler length cannot move a fact into another third. Earlier mentions precede the last one by gaps
 of 600 to 1,200 tokens. Drawing earlier mentions freely would have made late facts revise values
 about three times further back than early facts (median 18.0K vs.\ 5.5K tokens in a draft version),
-confounding recency with distance; long-range revisions are covered by the round-2 chains instead.
-Any two fact turns are at least 250 tokens apart. Because the number of facts per session is fixed,
-facts are sparser in longer sessions, so history length is confounded with the density of facts.
+which would confound recency with distance. Revisions over a long range are covered by the round-2
+chains instead.
+Any two fact turns are at least 250 tokens apart. The number of facts per session is fixed, so
+facts are sparser in longer sessions, and history length is confounded with the density of facts.
 
 \paragraph{Filler generation.} The filler was written by Hunyuan Hy4 Flash (\texttt{tencent/hy4-flash}
 through OpenRouter, December 2026; temperature 0.9, reasoning off), as one continuous stream of
 blocks of about 2,800 tokens per segment. Each block received a subtopic and the previous exchange
 for continuity. The prompt asked for general advice only, with no personal plans, prices, times,
-dates, days of the week or names, and listed the session's slot terms and values as forbidden.
+dates, days of the week or names, and listed the terms and values of the session's facts as
+forbidden.
 Writing the filler for all 120 sessions took 7,605 calls and cost US\$1.89. The automatic screen
 (Section~\ref{sec:benchmark}) discarded 3.1\% of written exchanges: 0.8\% in travel, scheduling and
 shopping, 2.4\% in home and 10.5\% in health, where most rejections came from the everyday word
 ``mild'', a rule value in that domain.
 
 \paragraph{Embedding facts.} Each fact sentence becomes the first paragraph of the user turn that
-opens the filler exchange closest to its target position, followed by that turn's question; the
+opens the filler exchange closest to its target position, followed by that turn's question. The
 assistant's reply begins with the acknowledgment and then answers the question. Two mentions of the
 same chain never share a message, and a round-1 last mention is placed only where it stays inside its
 third. Positions and gaps are measured again after splicing. All 120 sessions pass every automatic
@@ -48,43 +50,44 @@ between consecutive mentions of a chain is 594 to 1,201 tokens (5th to 95th perc
 
 \paragraph{Filler audit.} A word filter cannot catch paraphrases, so the judge also read all filler
 of the 24 development sessions (about 2.2M tokens) and flagged every sentence that states a value,
-rule or booking for one of the session's slots. It flagged one sentence (``Okay, shorter meetings
+rule or booking for one of the session's facts. It flagged one sentence (``Okay, shorter meetings
 please.'', which gives no value). When eight statements were planted in real filler, it flagged all
-six that concern one of the session's slots; the other two concern no slot. In addition, the AI
+six that concern one of the session's facts. The other two concern none. In addition, the AI
 assistant described in the Ethics section read two development sessions in full (one 20K, one 80K)
 at the first author's request, and found problems that these checks miss. The filler model had mixed
 stray Chinese words into its English (in 855 messages overall). In three sessions, a filler sentence
 in the same message as a fact could be read as withdrawing it (``oops ignore that number.''), and
 two exchanges touched a fact's topic without giving a value. Many user questions also repeat earlier
 ones. Before any test run, we replaced the Chinese words in the test sessions with their English
-meaning and removed the one such sentence that occurred in a test session; fact turns were not
+meaning and removed the one such sentence that occurred in a test session. Fact turns were not
 changed. The development sessions were kept as used in the pilot.
 
 \paragraph{Probes.} For each probe we store the expected answer and the known wrong answers: the
-superseded values, or, for a general probe about an exception (R3), the exception value, which would
-indicate an exception applied to everything. The two R3 variants detect different errors: an
-exception probe detects a lost exception, and a general probe detects an exception applied to every
-case.
+outdated values, or, for a general probe about an exception, the exception value, which would
+indicate an exception applied to everything. The two variants of an exception probe detect
+different errors. A probe about the excepted case detects a lost exception, and a probe about the
+general case detects an exception applied to every case.
 
 \paragraph{Automatic checks.} A suite of 51 tests runs before any paid call. Among other things, it
-verifies that values never overlap within a domain, that no slot's sentences contain another slot's
+verifies that values never overlap within a domain, that no fact's sentences contain another fact's
 key terms, that no probe contains its chain's values, that every type, position, style and probe
 variant is balanced, that mention distance does not vary with position or length, that the dataset
 is identical when rebuilt from the seed (on Python 3.10 and 3.13), and that filled sessions keep
-every last mention in its third, stay within 10\% of their target length and contain no leaked slot
-information.
+every last mention in its third, stay within 10\% of their target length and contain no leaked
+information about a fact.
 
 \section{Prompt Texts}
 \label{app:prompts}
 
-The production prompts are reproduced verbatim in the released code with their sources and licenses.
+The production prompts are reproduced word for word in the released code, with their sources and
+licenses.
 Our four prompts are given here in full. Each is sent as the final user message after the history.
 
 \paragraph{Generic.} \emph{Write a summary of the conversation above. The summary will replace the
 conversation history: from now on, the assistant will continue helping the user with only this
 summary to go on. Include everything that will be needed to continue the conversation well.}
 
-\paragraph{Supersession ledger.} \emph{Write a summary of the conversation above. The summary will
+\paragraph{Ledger (pre-registered name: supersession ledger).} \emph{Write a summary of the conversation above. The summary will
 replace the conversation history: from now on, the assistant will continue helping the user with only
 this summary to go on. Structure the summary in three parts. 1.~CURRENT STATE. List every fact,
 preference, rule, booking and decision the user has stated, each with its current version only: If

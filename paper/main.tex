@@ -28,6 +28,20 @@
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{xurl}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+% Float placement: keep figures and tables close to their text and avoid nearly empty float
+% pages (LaTeX's defaults push a large table to the end and hold back every table after it).
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{5}
 
 \newcommand{\papertitle}{Context Compaction in Large Language Models Can Leave Outdated Facts in
 Conversational AI Memory}
@@ -58,6 +72,15 @@ and labels behind every reported number: \dataurl.}}
 \newcommand{\yes}{\checkmark}
 \newcommand{\no}{$\times$}
 \newcommand{\half}{$\circ$}
+
+% One colour per meaning in every figure: blue = kept current / correct answer,
+% orange = outdated-value error / wrong answer, aqua = dropped / abstains.
+\definecolor{figblue}{HTML}{257DE0}
+\definecolor{figorange}{HTML}{F47230}
+\definecolor{figaqua}{HTML}{00B894}
+\definecolor{figink}{HTML}{191919}
+\definecolor{figmuted}{HTML}{666666}
+\definecolor{figline}{HTML}{C2C2C2}
 
 \title{Context Compaction in Large Language Models Can Leave\\Outdated Facts in Conversational AI Memory}
 
