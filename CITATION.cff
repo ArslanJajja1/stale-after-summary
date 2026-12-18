@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this benchmark, code or data, please cite the paper."
-title: "Stale After Summary: Do LLM Context Compactors Keep Track of What Is Still True?"
+title: "Context Compaction in Large Language Models Can Leave Outdated Facts in Conversational AI Memory"
 type: software
 authors:
   - family-names: Haroon
@@ -26,7 +26,7 @@ keywords:
   - knowledge updates
 preferred-citation:
   type: article
-  title: "Stale After Summary: Do LLM Context Compactors Keep Track of What Is Still True?"
+  title: "Context Compaction in Large Language Models Can Leave Outdated Facts in Conversational AI Memory"
   authors:
     - family-names: Haroon
       given-names: Muhammad Arslan

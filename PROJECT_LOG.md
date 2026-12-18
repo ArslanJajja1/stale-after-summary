@@ -1304,3 +1304,8 @@ the dated model version, the settings and the raw responses.
 - Decision (2026-12-16, PREREGISTRATION item 33): no human labeling for this version. Review
   issue C1 stays open and is named as a limitation and future work (Section 5.4, Limitations,
   Appendix B row 33). Supervisor note and revision log updated.
+- New paper title (2026-12-18, chosen by the first author): *Context Compaction in Large Language
+  Models Can Leave Outdated Facts in Conversational AI Memory.* Updated in the paper, README,
+  `CITATION.cff` and the supervisor note. The project name stays Stale After Summary;
+  `PREREGISTRATION.md` keeps its working title, and `docs/DATA_RELEASE.md` changes with the next
+  Zenodo version. The second author's email was added to the title block.

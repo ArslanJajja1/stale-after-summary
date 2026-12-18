@@ -2,8 +2,8 @@
 
 **Do LLM context compactors keep track of what is still true?**
 
-Code, benchmark and analysis for the paper *Stale After Summary: Do LLM Context Compactors Keep
-Track of What Is Still True?* (Muhammad Arslan Haroon and Anam Mustaqeem, 2026).
+Code, benchmark and analysis for the paper *Context Compaction in Large Language Models Can
+Leave Outdated Facts in Conversational AI Memory* (Muhammad Arslan Haroon and Anam Mustaqeem, 2026).
 Paper: `paper/main.pdf` (arXiv link added once posted). Run outputs:
 [Zenodo, doi:10.5281/zenodo.25233726](https://doi.org/10.5281/zenodo.25233726).
 

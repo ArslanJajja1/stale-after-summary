@@ -9,8 +9,8 @@ The paper was reviewed as if submitted to a journal, and Phase 1 of that review 
 paid runs were made. All new numbers come from the saved data, and the frozen `results.json` is
 unchanged.
 
-- **New title:** *Stale After Summary: Measuring Whether LLM Context Compaction Keeps Revised
-  Information Current.*
+- **New title:** *Context Compaction in Large Language Models Can Leave Outdated Facts in
+  Conversational AI Memory.*
 - **One clear message:** compactors lose revised facts in two ways. They drop them, and the reader
   then says "I don't know". Or they keep a stale value, and the reader passes it on with
   confidence. Prompting fixes the first problem, not the second.
