@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+ & \multicolumn{3}{c}{Current rate (\%)} & Dropped \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-5}
+Facts & Late & Early & Late minus early [95\% CI] & Late minus early [95\% CI] \\
+\midrule
+Revised facts & 88.1 & 85.3 & $+2.9$ [$+0.6$, $+5.2$] & $-2.0$ [$-3.5$, $-0.6$] \\
+Repeated controls & 97.7 & 92.5 & $+5.2$ [$+2.1$, $+8.6$] & $-4.7$ [$-7.9$, $-1.7$] \\
+Single-mention controls & 92.9 & 79.0 & $+13.8$ [$+7.9$, $+20.3$] & $-13.7$ [$-20.4$, $-7.8$] \\
+\bottomrule
+\end{tabular}
+\caption{Position of the last mention before the first compaction (round~1, all models and main prompts; exploratory). The first row is the H3 comparison. Facts mentioned late are dropped less often, and this holds for unchanged facts even more than for revised ones. The share of outdated-value errors among revised facts does not depend on position: 6.8\% late against 7.7\% early (difference $-0.9$ [$-3.1$, $+1.4$]).}
+\label{tab:position}
+\end{table*}
